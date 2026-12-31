@@ -1657,6 +1657,31 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   .wallet-setting-row > button { width:100%; min-height:40px; }
 }
 
+/* Wallet settings layout: one clear card row per wallet on mobile. */
+.wallet-setting-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(180px,1.15fr) auto auto;
+  align-items:end;
+  gap:12px;
+  padding:14px;
+  margin:0 0 10px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--surface-2);
+}
+.wallet-setting-name { align-self:center; min-width:0; }
+.wallet-setting-name strong { display:block; font-size:14px; line-height:1.35; }
+.wallet-setting-balance { width:100%; max-width:none; }
+.wallet-amount-wrap { min-width:0; }
+.wallet-amount-wrap > .money-wrap { width:100%; }
+.wallet-amount-wrap > .money-wrap > input { min-height:44px; }
+.wallet-setting-row > button { min-height:42px; white-space:nowrap; }
+@media (max-width:560px) {
+  .wallet-setting-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding:13px; }
+  .wallet-setting-name { grid-column:1 / -1; padding-bottom:2px; }
+  .wallet-setting-balance { grid-column:1 / -1; }
+  .wallet-setting-row > button { width:100%; min-width:0; }
+}
 /* Batch 3.1: notification center and local reminder controls */
 #btn-bell { position: relative; }
 #hamburger-badge { min-width: 17px; height: 17px; padding: 0 4px; align-items: center; justify-content: center; font-size: 10px; }
@@ -2095,7 +2120,6 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       <div class="page-head">
         <div>
           <h2 class="page-title">Pengaturan</h2>
-          <p class="page-desc">Pasang aplikasi, tema warna, saldo awal, cadangan JSON/CSV, dan kategori.</p>
         </div>
       </div>
 
@@ -2171,8 +2195,9 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
             <span class="badge badge-neutral" id="notif-local-status">Belum diaktifkan</span>
           </div>
           <div class="field" style="margin-top:14px">
-            <label for="notif-time">Waktu pemeriksaan harian</label>
+            <label for="notif-time">Waktu pengingat harian</label>
             <input type="time" id="notif-time" class="input" value="09:00">
+            <small class="text-muted">Jika aplikasi sedang terbuka pada atau setelah waktu ini, Arta Baki memeriksa pengingat dan mengirim maksimal satu ringkasan per hari.</small>
           </div>
           <div class="row-wrap" style="margin-top:10px">
             <button type="button" class="btn btn-primary" id="btn-notif-enable">Aktifkan pengingat lokal</button>
@@ -2182,7 +2207,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
           <div class="divider" style="margin:14px 0"></div>
           <div class="small-strong">Web Push</div>
           <p class="text-muted" id="webpush-status" style="font-size:12px;margin:5px 0 8px">Belum aktif. Memerlukan konfigurasi VAPID dan layanan pengirim di server sebelum notifikasi dapat dikirim saat aplikasi tertutup.</p>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-webpush-setup" disabled>Daftarkan Web Push (belum tersedia)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-webpush-setup" hidden>Daftarkan perangkat untuk Web Push</button>
         </article>
 
                 <!-- Sinkronisasi Google Sheets -->
@@ -3709,7 +3734,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       <div class="wallet-setting-row" data-wallet-index="${i}">
         <div class="wallet-setting-name"><strong>${esc(w.name)}</strong><div class="text-muted">${w.isPocket === false ? 'Metode non-saldo' : 'Kantong saldo'}</div></div>
         <div class="field wallet-setting-balance"><label for="wallet-initial-${i}">Saldo awal</label>
-          <div class="wallet-amount-wrap"><span aria-hidden="true">Rp</span><input type="number" id="wallet-initial-${i}" class="input tabular" min="0" step="1" inputmode="numeric" placeholder="0" value="${Number(w.initial)||0}" data-wallet-initial="${i}"></div>
+          <div class="wallet-amount-wrap"><input type="number" id="wallet-initial-${i}" class="input tabular" min="0" step="1" inputmode="numeric" placeholder="Contoh: 500.000" value="${Number(w.initial)||0}" data-wallet-initial="${i}"></div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" data-wallet-edit="${i}">Ubah</button>
         <button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${i}" ${state.wallets.length<=1?'disabled':''}>Hapus</button>
@@ -4589,10 +4614,12 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   }
   function openAboutChangelog() {
     const c=aboutConfig();
+    const releaseDate = c.APP_RELEASE_DATE
+      ? new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(`${c.APP_RELEASE_DATE}T00:00:00Z`))
+      : 'Tanggal tidak tersedia';
     openModal('Catatan Perubahan',`<div class="stack-md">
-      <div><strong>v${c.APP_VERSION||'1.0.0'} · Batch 3</strong><p class="text-muted">Penyempurnaan logo resmi, tampilan dompet, form Utang &amp; Piutang, serta halaman Tentang Arta Baki.</p></div>
-      <div><strong>Batch 2</strong><p class="text-muted">Dompet kustom, kategori fleksibel, Google Sheets, dan pengelolaan Utang &amp; Piutang.</p></div>
-      <div><strong>Batch 1</strong><p class="text-muted">Login Google, privasi, keamanan akun, dan fondasi aplikasi.</p></div>
+      <div><strong>v${c.APP_VERSION||'1.1.0'} · ${releaseDate}</strong><p class="text-muted">Pusat notifikasi dan pengingat lokal, fondasi penerimaan Web Push, penyempurnaan input nominal, perapian tampilan dompet, serta pembaruan pengalaman penggunaan.</p></div>
+      <div><strong>v1.0.0 · Rilis sebelumnya</strong><p class="text-muted">Penyempurnaan identitas Arta Baki, dompet kustom, kategori fleksibel, Google Sheets, pengelolaan Utang &amp; Piutang, login Google, privasi, dan fondasi aplikasi.</p></div>
     </div>`);
   }
 
@@ -5456,19 +5483,24 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
         ? 'Konfigurasi endpoint ditemukan. Pendaftaran harus diuji pada HTTPS sebelum status Web Push dinyatakan aktif.'
         : 'Browser mendukung penerimaan Web Push, tetapi pengiriman belum aktif karena server VAPID dan endpoint pengirim belum dikonfigurasi serta diuji.';
     if (pushBtn) {
-      pushBtn.disabled = !pushSupported || !webPushConfigured;
-      pushBtn.textContent = webPushConfigured ? 'Daftarkan perangkat untuk Web Push' : 'Daftarkan Web Push (belum tersedia)';
+      pushBtn.hidden = !webPushConfigured;
+      pushBtn.disabled = !pushSupported;
+      pushBtn.textContent = 'Daftarkan perangkat untuk Web Push';
     }
   }
   async function showSystemNotification(title, body, tag) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return false;
+    const lastAt = Number(lsGet(UKEY('last-system-notification-at')) || 0);
+    // Prevent bursts (for example, a daily reminder followed immediately by a test).
+    if (Date.now() - lastAt < 120000) return false;
     try {
       const reg = await navigator.serviceWorker.ready;
       await reg.showNotification(title, {
         body, tag: tag || 'arta-baki-reminder', icon: './icons/icon-192.png',
         badge: './icons/icon-monochrome-192.png',
-        data: { url: './' }, renotify: false
+        data: { url: './' }, renotify: false, silent: false
       });
+      lsSet(UKEY('last-system-notification-at'), String(Date.now()));
       return true;
     } catch (e) { return false; }
   }
@@ -5538,7 +5570,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
         if (permission !== 'granted') { renderNotificationSettings(); showToast('Izin notifikasi belum diberikan'); return; }
         setNotifPrefs({ enabled: true, lastSent: '' });
         showToast('Izin notifikasi diberikan. Pengingat lokal aktif saat aplikasi terbuka.');
-        await checkLocalReminders(true);
+        await checkLocalReminders(false);
       } catch (e) { showToast('Tidak dapat mengaktifkan notifikasi'); }
     });
     document.getElementById('notif-time')?.addEventListener('change', e => setNotifPrefs({ time: e.target.value || '09:00', lastSent: '' }));
@@ -5546,8 +5578,17 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     document.getElementById('btn-notif-test')?.addEventListener('click', async () => {
       if (!('Notification' in window)) { showToast('Notifikasi tidak didukung browser ini'); return; }
       if (Notification.permission !== 'granted') { showToast('Aktifkan izin notifikasi terlebih dahulu'); return; }
-      const ok = await showSystemNotification('Tes Arta Baki', 'Notifikasi sistem berhasil ditampilkan.', 'arta-baki-test');
-      showToast(ok ? 'Notifikasi tes berhasil dikirim ke browser' : 'Notifikasi tes gagal ditampilkan');
+      const lastTest = Number(lsGet(UKEY('last-notification-test-at')) || 0);
+      if (Date.now() - lastTest < 600000) {
+        const wait = Math.ceil((600000 - (Date.now() - lastTest)) / 60000);
+        showToast(`Tes notifikasi dibatasi. Coba lagi sekitar ${wait} menit.`);
+        return;
+      }
+      const ok = await showSystemNotification('Tes Arta Baki', 'Ini notifikasi uji satu kali dari Arta Baki.', 'arta-baki-test');
+      if (ok) {
+        lsSet(UKEY('last-notification-test-at'), String(Date.now()));
+        showToast('Notifikasi tes berhasil ditampilkan');
+      } else showToast('Notifikasi belum dapat ditampilkan. Tunggu 2 menit jika baru menerima notifikasi lain.');
     });
     checkLocalReminders(false);
     setInterval(() => checkLocalReminders(false), 60000);

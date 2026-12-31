@@ -29,13 +29,25 @@
     quick.className = 'money-quick';
     quick.innerHTML = [['+50rb', 50000], ['+100rb', 100000], ['000', 0]].map(([l, n]) => `<button type="button" class="btn btn-sm btn-outline" data-add="${n}">${l}</button>`).join('');
     wrap.after(quick);
+    // Keep the input focused while tapping the quick-add chips. Without this,
+    // mobile browsers blur the input on pointerdown, hide the chips, and cancel
+    // the click before the amount is applied.
+    quick.addEventListener('pointerdown', e => {
+      if (e.target.closest('[data-add]')) e.preventDefault();
+    });
+    quick.addEventListener('mousedown', e => {
+      if (e.target.closest('[data-add]')) e.preventDefault();
+    });
     quick.addEventListener('click', e => {
       const b = e.target.closest('[data-add]');
       if (!b) return;
+      const current = digits(native.get.call(el));
       const n = Number(b.dataset.add);
-      el.value = n ? Number(el.value) + n : el.value + '000';
+      const next = n ? String((Number(current) || 0) + n) : `${current}000`;
+      native.set.call(el, fmt(next));
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.focus({ preventScroll: true });
     });
     el.addEventListener('input', () => native.set.call(el, fmt(native.get.call(el))));
     el.addEventListener('focus', () => setTimeout(() => el.select(), 0));

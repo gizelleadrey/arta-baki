@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-v1.1.0-batch3-notifications';
+const CACHE_NAME = 'artabaki-v1.1.0-release-20270101';
 const APP_SHELL = [
   './auth.js',
   './config.js',
