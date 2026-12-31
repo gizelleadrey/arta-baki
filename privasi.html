@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6B1D35">
+  <meta name="description" content="Kebijakan Privasi Arta Baki — informasi tentang akses, penyimpanan, dan kendali data pengguna.">
+  <title>Kebijakan Privasi · Arta Baki</title>
+  <style>
+    :root{color-scheme:light;--bg:#FAF6F2;--surface:#fff;--text:#342C31;--muted:#71666B;--border:#E8D8C3;--primary:#6B1D35;--soft:#F5E9EC}
+    [data-theme="dark"]{color-scheme:dark;--bg:#17151C;--surface:#211D27;--text:#F2EAEF;--muted:#B7AAB1;--border:#49313D;--primary:#D59AAA;--soft:#382630}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .top{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);z-index:2}
+    .bar{max-width:860px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+    .logo{width:38px;height:38px;border-radius:11px;object-fit:cover}.brand{font-weight:750;color:var(--text);letter-spacing:-.02em}
+    .back{margin-left:auto;border:1px solid var(--border);border-radius:999px;padding:7px 13px;color:var(--primary);text-decoration:none;font-weight:650}
+    main{max-width:860px;margin:30px auto;padding:0 20px 48px}.hero{padding:26px 28px;border-radius:22px;background:var(--surface);border:1px solid var(--border);margin-bottom:18px}
+    h1{font-size:clamp(25px,5vw,34px);line-height:1.2;letter-spacing:-.035em;margin:0 0 8px;color:var(--primary)}
+    .updated{font-size:13px;color:var(--muted);margin:0}.intro{margin:14px 0 0}
+    article{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px 26px;margin:12px 0}
+    h2{font-size:17px;line-height:1.35;margin:0 0 8px;color:var(--primary)}p{margin:8px 0}ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
+    a{color:var(--primary);text-underline-offset:3px}.contact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+    .copy{border:1px solid var(--border);border-radius:999px;background:var(--soft);color:var(--primary);padding:8px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+    @media(max-width:520px){main{margin:18px auto;padding:0 14px 36px}.hero{padding:22px 20px}article{padding:19px 20px}.bar{padding:10px 14px}}
+  </style>
+  <script>
+    (function(){try{var m=localStorage.getItem('artabaki_theme_mode')||'system';var t=m==='system'?((matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'):m;if(t!=='dark'&&t!=='light')t='light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+  </script>
+</head>
+<body>
+  <header class="top"><div class="bar">
+    <img class="logo" src="./icons/icon-192.png" alt="">
+    <span class="brand">Arta Baki</span>
+    <a class="back" href="./" onclick="if(history.length>1){history.back();return false}">← Kembali</a>
+  </div></header>
+  <main>
+    <section class="hero">
+      <h1>Kebijakan Privasi</h1>
+      <p class="updated">Terakhir diperbarui: 31 Desember 2026</p>
+      <p class="intro">Kami menghargai privasi pengguna. Kebijakan ini menjelaskan informasi yang digunakan Arta Baki, cara data disimpan, serta pilihan yang tersedia bagi pengguna.</p>
+    </section>
+    <article>
+      <h2>1. Ringkasan Singkat</h2>
+      <p>Arta Baki adalah aplikasi pencatatan keuangan pribadi. Catatan transaksi dan informasi keuangan dikelola di perangkat pengguna. Jika pengguna mengaktifkan sinkronisasi, data dapat disimpan pada spreadsheet di Google Drive milik akun Google pengguna.</p>
+      <p>Pengembang tidak mengoperasikan server pihak ketiga untuk menyimpan atau menjual data keuangan pengguna. Aplikasi tidak menjual data pribadi maupun data keuangan kepada pihak lain.</p>
+    </article>
+    <article>
+      <h2>2. Informasi yang Diakses</h2>
+      <p>Untuk proses masuk dan pemisahan data per akun, Arta Baki dapat menerima informasi profil Google berikut:</p>
+      <ul><li>Nama akun Google;</li><li>Alamat email;</li><li>Foto profil, jika tersedia.</li></ul>
+      <p>Untuk fitur sinkronisasi, aplikasi meminta izin Google Drive dengan cakupan <code>https://www.googleapis.com/auth/drive.file</code>. Izin ini digunakan untuk membuat, membaca, dan memperbarui file spreadsheet yang dibuat atau dibuka melalui Arta Baki. Izin tersebut bukan izin untuk membaca seluruh file Drive pengguna.</p>
+      <p>Jika izin Drive tidak diberikan, pengguna tetap dapat menggunakan aplikasi dengan penyimpanan lokal pada perangkat. Sinkronisasi ke Google Drive tidak akan aktif sampai izin diberikan.</p>
+    </article>
+    <article>
+      <h2>3. Penyimpanan &amp; Keamanan Data</h2>
+      <p>Data aplikasi disimpan secara lokal pada browser/perangkat dan dipisahkan berdasarkan akun yang digunakan. Ketika pengguna memberikan izin serta menjalankan tindakan sinkronisasi, data dikirim ke spreadsheet pribadi pengguna di Google Drive melalui layanan Google.</p>
+      <p>Pengguna bertanggung jawab menjaga keamanan perangkat, akun Google, dan akses browser. Penghapusan data situs atau penggunaan perangkat bersama dapat memengaruhi data lokal yang tersimpan.</p>
+      <p>Arta Baki menggunakan koneksi HTTPS pada alamat aplikasi yang mendukungnya. Data yang disimpan di Google Drive tunduk pula pada ketentuan dan pengaturan keamanan akun Google pengguna.</p>
+    </article>
+    <article>
+      <h2>4. Kendali Pengguna &amp; Penghapusan Data</h2>
+      <p>Pengguna dapat mengelola atau menghapus data melalui langkah berikut:</p>
+      <ul>
+        <li><strong>Data lokal:</strong> hapus data situs Arta Baki melalui pengaturan browser. Tindakan ini dapat menghapus data yang belum disinkronkan.</li>
+        <li><strong>Data Google Drive:</strong> hapus spreadsheet Arta Baki dari Google Drive jika ingin menghapus salinan cloud.</li>
+        <li><strong>Izin Google:</strong> buka pengaturan keamanan Akun Google, cari koneksi atau akses pihak ketiga Arta Baki, lalu cabut akses jika tidak lagi digunakan.</li>
+      </ul>
+      <p>Sebelum menghapus data lokal atau spreadsheet, pastikan pengguna telah mengekspor atau mencadangkan informasi yang masih diperlukan.</p>
+    </article>
+    <article>
+      <h2>5. Perubahan Kebijakan &amp; Kontak Pengembang</h2>
+      <p>Kebijakan ini dapat diperbarui apabila fitur, ketentuan layanan, atau kebutuhan perlindungan data berubah. Versi terbaru akan ditampilkan pada halaman ini beserta tanggal pembaruannya.</p>
+      <p>Untuk pertanyaan, permintaan bantuan, atau hal terkait privasi, hubungi pengembang melalui email berikut.</p>
+      <div class="contact"><a id="support-email" href="mailto:thvalfia@gmail.com">thvalfia@gmail.com</a><button class="copy" type="button" id="copy-email">Salin Email</button></div>
+    </article>
+    <footer>© 2026 Arta Baki · Catat artamu, jaga bakimu.</footer>
+  </main>
+  <script>
+    document.getElementById('copy-email').addEventListener('click',async function(){try{await navigator.clipboard.writeText('thvalfia@gmail.com');this.textContent='Email disalin';setTimeout(()=>this.textContent='Salin Email',1800)}catch(e){location.href='mailto:thvalfia@gmail.com'}});
+  </script>
+</body></html>

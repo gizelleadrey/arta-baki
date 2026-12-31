@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-v3.0';
+const CACHE_NAME = 'artabaki-v3.1.0-batch1';
 const APP_SHELL = [
   './auth.js',
   './config.js',
@@ -8,6 +8,9 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './privasi.html',
+  './syarat.html',
+  './privacy.html',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -69,7 +72,13 @@ self.addEventListener('fetch', (event) => {
   const isNavigate = req.mode === 'navigate';
   const isManifest = url.pathname.endsWith('/manifest.json');
   if (isNavigate || isManifest) {
-    const cacheKey = isNavigate ? './index.html' : './manifest.json';
+    const path = url.pathname;
+    const cacheKey = isNavigate
+      ? (path.endsWith('/privasi.html') ? './privasi.html'
+        : path.endsWith('/syarat.html') ? './syarat.html'
+        : path.endsWith('/privacy.html') ? './privacy.html'
+        : './index.html')
+      : './manifest.json';
     event.respondWith(
       fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
