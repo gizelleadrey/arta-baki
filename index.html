@@ -5209,6 +5209,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     }, true);
   }
 
+  window.ArtaBaki = {
+    exportData: () => JSON.parse(JSON.stringify(state)),
+    importData: raw => { state = normalizeData(raw); saveState(); renderAll(); },
+    toast: m => showToast(m),
+    confirm: (t, m, ok) => askConfirm(t, m, ok)
+  };
+
   function initEvents() {
     const tokenInput = document.getElementById('sheets-token');
     tokenInput.value = SHEETS_SECRET_TOKEN;
@@ -5612,5 +5619,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   else init();
 })();
 </script>
+<script src="./drive.js"></script>
 </body>
 </html>

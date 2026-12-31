@@ -1,6 +1,7 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-v1.0';
+const CACHE_NAME = 'artabaki-v2.1';
 const APP_SHELL = [
+  './drive.js',
   './',
   './index.html',
   './manifest.json',
