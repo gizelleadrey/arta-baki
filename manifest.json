@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Arta Baki",
   "short_name": "Arta Baki",
-  "description": "Aplikasi pencatatan keuangan pribadi: saldo dompet, transaksi harian, anggaran bulanan, wishlist, transfer antar dompet, dan piutang.",
+  "description": "Catatan keuangan harian Arta Baki: transaksi, dompet, anggaran, utang & piutang, serta sinkronisasi Google Drive.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",

@@ -53,24 +53,28 @@
     box.id = 'saldo-pop';
     box.className = 'ask-overlay';
     box.innerHTML = `<form class="ask-box stack-md" style="max-height:90vh; overflow:auto"><h3>Isi saldo awal dompetmu</h3>
-      ${data.wallets.map((w, i) => `<div class="field"><label for="saldo-${i}">${esc(w.name)}</label><input type="number" id="saldo-${i}" class="input" value="${Number(w.initial) || ''}"></div>`).join('')}
+      <div id="wallet-edit-list">${data.wallets.map((w, i) => `<div class="field wallet-edit-row" data-wallet-index="${i}"><label for="saldo-${i}">${esc(w.name)}</label><div class="row-wrap"><input type="number" id="saldo-${i}" class="input" value="${Number(w.initial) || ''}" style="flex:1;min-width:0"><button type="button" class="btn btn-outline btn-sm" data-wallet-rename="${i}">Nama</button><button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${i}">Hapus</button></div></div>`).join('')}</div>
+      <div class="row-wrap"><input id="new-wallet-name" class="input" placeholder="Nama dompet baru" style="flex:1;min-width:0"><button type="button" class="btn btn-outline" id="add-wallet">+ Tambah dompet</button></div>
+      <div class="row-wrap" style="gap:6px">${['BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay'].map(n=>`<button type="button" class="btn btn-soft btn-sm" data-wallet-quick="${n}">+ ${n}</button>`).join('')}</div>
       <div class="ask-actions"><button type="button" class="btn btn-outline">Lewati</button><button type="submit" class="btn btn-primary">Simpan</button></div></form>`;
     document.body.appendChild(box);
     scan();
     box.querySelector('.ask-actions button').onclick = () => box.remove();
+    const addWallet = name => { name=String(name||'').trim(); if(!name) return; const next=app.exportData(); if(next.wallets.some(w=>w.name.toLowerCase()===name.toLowerCase())) return app.toast('Nama dompet sudah ada'); next.wallets.push({name,initial:0}); if(!next.paymentMethods.some(x=>x.toLowerCase()===name.toLowerCase())) next.paymentMethods.push(name); app.importData(next); box.remove(); openSaldo(); };
+    box.querySelector('#add-wallet').onclick = () => addWallet(box.querySelector('#new-wallet-name').value);
+    box.querySelectorAll('[data-wallet-quick]').forEach(b=>b.onclick=()=>addWallet(b.dataset.walletQuick));
+    box.querySelectorAll('[data-wallet-rename]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.walletRename), next=app.exportData(), name=prompt('Nama dompet baru',next.wallets[i].name); if(name&&name.trim()){const oldName=next.wallets[i].name; next.wallets[i].name=name.trim(); next.paymentMethods=next.paymentMethods.map(x=>x===oldName?name.trim():x); next.transactions.forEach(t=>{if(t.method===oldName)t.method=name.trim();}); next.transfers.forEach(t=>{if(t.from===oldName)t.from=name.trim();if(t.to===oldName)t.to=name.trim();}); next.debts.forEach(d=>{if(d.wallet===oldName)d.wallet=name.trim();}); app.importData(next);box.remove();openSaldo();}});
+    box.querySelectorAll('[data-wallet-delete]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.walletDelete), next=app.exportData(); if(next.wallets.length<=1)return app.toast('Minimal satu dompet harus tersedia'); if(!confirm('Hapus dompet ini? Riwayat transaksi lama tetap tersimpan.'))return; const removed=next.wallets.splice(i,1)[0]; if(removed && next.paymentMethods.length>1) next.paymentMethods=next.paymentMethods.filter(x=>x!==removed.name); app.importData(next);box.remove();openSaldo();});
     box.querySelector('form').onsubmit = e => {
-      e.preventDefault();
-      const next = app.exportData();
-      next.wallets.forEach((w, i) => { w.initial = Number(document.getElementById('saldo-' + i).value) || 0; });
-      app.importData(next);
-      box.remove();
-      app.toast('Saldo awal disimpan');
+      e.preventDefault(); const next = app.exportData();
+      next.wallets.forEach((w, i) => { const input=document.getElementById('saldo-' + i); if(input) w.initial = Number(input.value) || 0; });
+      app.importData(next); box.remove(); app.toast('Saldo awal disimpan');
     };
   }
 
   // Tombol Beranda membuka popup di tempat
   document.addEventListener('click', e => {
-    if (!e.target.closest('#btn-hint-wallet, #btn-adjust-saldo')) return;
+    if (!e.target.closest('#btn-hint-wallet, #btn-adjust-saldo, #btn-manage-wallets')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     openSaldo();
