@@ -2,7 +2,7 @@
 (() => {
   const C = window.ARTA_BAKI_CONFIG || {}, app = window.ArtaBaki;
   const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
-  const TABS = ['Transaksi', 'Piutang', 'Belanja', 'Data'];
+  const TABS = ['Ringkasan', 'Transaksi', 'Utang & Piutang', 'Belanja', 'Data'];
   const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const get = (k, s = localStorage) => { try { return s.getItem(k); } catch (e) { return null; } };
   const sub = get('artabaki_sub');
@@ -75,11 +75,89 @@
     return { id: f.spreadsheetId, isNew: true };
   }
 
+  async function formatSpreadsheet(id) {
+    const meta = await api(`${SHEETS}/${id}?fields=sheets.properties`);
+    const sheets = meta.sheets || [];
+    const byTitle = title => sheets.find(x => x.properties.title === title);
+    const requests = [];
+    const summary = byTitle('Ringkasan');
+    if (!summary) requests.push({ addSheet: { properties: { title: 'Ringkasan', gridProperties: { hideGridlines: true, rowCount: 24, columnCount: 8 } } } });
+    const oldDebt = byTitle('Piutang');
+    const newDebt = byTitle('Utang & Piutang');
+    if (oldDebt && !newDebt) requests.push({ updateSheetProperties: { properties: { sheetId: oldDebt.properties.sheetId, title: 'Utang & Piutang' }, fields: 'title' } });
+    if (!newDebt && !oldDebt) requests.push({ addSheet: { properties: { title: 'Utang & Piutang', gridProperties: { frozenRowCount: 1 } } } });
+    if (requests.length) await api(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests });
+    const latest = await api(`${SHEETS}/${id}?fields=sheets.properties,sheets.bandedRanges,sheets.conditionalFormats`);
+    const sheetMeta = Object.fromEntries((latest.sheets || []).map(x => [x.properties.title, x]));
+    const map = Object.fromEntries((latest.sheets || []).map(x => [x.properties.title, x.properties.sheetId]));
+    const burgundy = { red: 0.4196, green: 0.1137, blue: 0.2078 };
+    const ivory = { red: 0.9804, green: 0.9647, blue: 0.949 };
+    const champagne = { red: 0.9098, green: 0.8471, blue: 0.7647 };
+    const req = [];
+    ['Ringkasan','Transaksi','Utang & Piutang','Belanja','Data'].forEach((title, index) => {
+      if (map[title] != null) req.push({ updateSheetProperties: { properties: { sheetId: map[title], index }, fields: 'index' } });
+    });
+    const headers = {
+      'Transaksi': ['Tanggal','Tipe','Kategori','Deskripsi','Metode','Nominal','Status'],
+      'Utang & Piutang': ['ID','Jenis','Nama Pihak','Tanggal','Jatuh Tempo','Nominal','Terbayar','Sisa','Status','Dompet','Catatan'],
+      'Belanja': ['Platform','Tanggal','Barang','Total','Status']
+    };
+    Object.entries(headers).forEach(([title, values]) => {
+      const sid = map[title]; if (sid == null) return;
+      req.push({ updateSheetProperties: { properties: { sheetId: sid, gridProperties: { frozenRowCount: 1 } }, fields: 'gridProperties.frozenRowCount' } });
+      req.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: {
+        backgroundColor: burgundy, horizontalAlignment: 'CENTER', verticalAlignment: 'MIDDLE',
+        textFormat: { foregroundColor: { red: 1, green: 1, blue: 1 }, bold: true, fontSize: 10 }
+      } }, fields: 'userEnteredFormat(backgroundColor,horizontalAlignment,verticalAlignment,textFormat)' } });
+      req.push({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'ROWS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 38 }, fields: 'pixelSize' } });
+      req.push({ setBasicFilter: { filter: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1000, startColumnIndex: 0, endColumnIndex: values.length } } } });
+      if (!(sheetMeta[title].bandedRanges || []).length) req.push({ addBanding: { bandedRange: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1000, startColumnIndex: 0, endColumnIndex: values.length }, rowProperties: {
+        headerColor: burgundy, firstBandColor: { red: 1, green: 1, blue: 1 }, secondBandColor: ivory
+      } } } });
+      values.forEach((_, i) => req.push({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'COLUMNS', startIndex: i, endIndex: i + 1 }, properties: { pixelSize: [125,110,170,220,150,130,130,130,120,150,220][i] || 140 }, fields: 'pixelSize' } }));
+      const moneyCols = title === 'Transaksi' ? [5] : title === 'Utang & Piutang' ? [5,6,7] : [3];
+      moneyCols.forEach(col => req.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 1, startColumnIndex: col, endColumnIndex: col + 1 }, cell: { userEnteredFormat: { numberFormat: { type: 'CURRENCY', pattern: '"Rp"#,##0' }, horizontalAlignment: 'RIGHT' } }, fields: 'userEnteredFormat(numberFormat,horizontalAlignment)' } }));
+      const dateCols = title === 'Transaksi' ? [0] : title === 'Utang & Piutang' ? [3,4] : [1];
+      dateCols.forEach(col => req.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 1, startColumnIndex: col, endColumnIndex: col + 1 }, cell: { userEnteredFormat: { numberFormat: { type: 'DATE', pattern: 'dd mmm yyyy' } } }, fields: 'userEnteredFormat.numberFormat' } }));
+    });
+    const sid = map['Ringkasan'];
+    if (sid != null) {
+      req.push({ updateSheetProperties: { properties: { sheetId: sid, gridProperties: { hideGridlines: true } }, fields: 'gridProperties.hideGridlines' } });
+      req.push({ mergeCells: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 6 }, mergeType: 'MERGE_ALL' } }, { mergeCells: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 6 }, mergeType: 'MERGE_ALL' } });
+      req.push({ updateCells: { range: { sheetId: sid, startRowIndex: 0, startColumnIndex: 0 }, rows: [
+        { values: [{ userEnteredValue: { stringValue: 'ARTA BAKI — Ringkasan Keuangan' }, userEnteredFormat: { backgroundColor: burgundy, textFormat: { foregroundColor: { red: 1, green: 1, blue: 1 }, bold: true, fontSize: 16 }, verticalAlignment: 'MIDDLE' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Catat artamu, jaga bakimu.' }, userEnteredFormat: { backgroundColor: burgundy, textFormat: { foregroundColor: champagne, italic: true, fontSize: 10 } } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Total Saldo Awal' } }, { userEnteredValue: { formulaValue: "=SUM(Data!E:E)" } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Total Pemasukan' } }, { userEnteredValue: { formulaValue: '=SUMIFS(Transaksi!F:F,Transaksi!B:B,"Pemasukan",Transaksi!G:G,"Lunas")' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Total Pengeluaran' } }, { userEnteredValue: { formulaValue: '=SUMIFS(Transaksi!F:F,Transaksi!B:B,"Pengeluaran",Transaksi!G:G,"Lunas")' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Saldo Saat Ini' } }, { userEnteredValue: { formulaValue: '=B3+B4-B5' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Total Piutang Aktif' } }, { userEnteredValue: { formulaValue: '=SUMIFS(\'Utang & Piutang\'!H:H,\'Utang & Piutang\'!B:B,"piutang")' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Total Utang Aktif' } }, { userEnteredValue: { formulaValue: '=SUMIFS(\'Utang & Piutang\'!H:H,\'Utang & Piutang\'!B:B,"utang")' } }] },
+        { values: [{ userEnteredValue: { stringValue: 'Pesanan Aktif' } }, { userEnteredValue: { formulaValue: '=COUNTIF(Belanja!E:E,"Belum diterima")+COUNTIF(Belanja!E:E,"COD")' } }] }
+      ], fields: 'userEnteredValue,userEnteredFormat' } });
+      req.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 2, endRowIndex: 9, startColumnIndex: 0, endColumnIndex: 2 }, cell: { userEnteredFormat: { backgroundColor: ivory, textFormat: { foregroundColor: burgundy, bold: true }, padding: { top: 8, bottom: 8, left: 10, right: 10 } } }, fields: 'userEnteredFormat' } });
+      req.push({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'COLUMNS', startIndex: 0, endIndex: 2 }, properties: { pixelSize: 220 }, fields: 'pixelSize' } });
+      req.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 2, endRowIndex: 8, startColumnIndex: 1, endColumnIndex: 2 }, cell: { userEnteredFormat: { numberFormat: { type: 'CURRENCY', pattern: '"Rp"#,##0' }, horizontalAlignment: 'RIGHT', textFormat: { bold: true } } }, fields: 'userEnteredFormat(numberFormat,horizontalAlignment,textFormat)' } });
+      req.push({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'ROWS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 42 }, fields: 'pixelSize' } });
+      req.push({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'ROWS', startIndex: 1, endIndex: 2 }, properties: { pixelSize: 26 }, fields: 'pixelSize' } });
+    }
+    if (map['Data'] != null) req.push({ repeatCell: { range: { sheetId: map['Data'], startRowIndex: 0, endRowIndex: 1, startColumnIndex: 3, endColumnIndex: 8 }, cell: { userEnteredFormat: { backgroundColor: burgundy, textFormat: { foregroundColor: { red: 1, green: 1, blue: 1 }, bold: true }, verticalAlignment: 'MIDDLE' } }, fields: 'userEnteredFormat' } });
+    const sage = { red: 0.902, green: 0.941, blue: 0.918 }, sageText = { red: 0.176, green: 0.416, blue: 0.31 };
+    const amber = { red: 0.984, green: 0.953, blue: 0.878 }, amberText = { red: 0.573, green: 0.384, blue: 0.102 };
+    const rose = { red: 0.961, green: 0.914, blue: 0.925 };
+    if (map['Utang & Piutang'] != null && !(sheetMeta['Utang & Piutang'].conditionalFormats || []).length) {
+      req.push({ addConditionalFormatRule: { index: 0, rule: { ranges: [{ sheetId: map['Utang & Piutang'], startRowIndex: 1, startColumnIndex: 8, endColumnIndex: 9 }], booleanRule: { condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'Lunas' }] }, format: { backgroundColor: sage, textFormat: { foregroundColor: sageText } } } } } });
+      req.push({ addConditionalFormatRule: { index: 0, rule: { ranges: [{ sheetId: map['Utang & Piutang'], startRowIndex: 1, startColumnIndex: 8, endColumnIndex: 9 }], booleanRule: { condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'Aktif' }] }, format: { backgroundColor: amber, textFormat: { foregroundColor: amberText } } } } } });
+      req.push({ addConditionalFormatRule: { index: 0, rule: { ranges: [{ sheetId: map['Utang & Piutang'], startRowIndex: 1, startColumnIndex: 1, endColumnIndex: 2 }], booleanRule: { condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'utang' }] }, format: { backgroundColor: rose, textFormat: { foregroundColor: burgundy } } } } } });
+    }
+    if (req.length) await api(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests: req });
+  }
+
   async function signIn() {
     const granted = await token(false);
     const p = await api('https://www.googleapis.com/oauth2/v3/userinfo');
     let file = { id: '', isNew: true };
-    if (granted) file = await findOrCreate();
+    if (granted) { file = await findOrCreate(); await formatSpreadsheet(file.id); }
     const k = n => `arta_baki_${p.sub}_${n}`;
     // Data lama di HP ini diwariskan ke akun pertama yang masuk.
     const old = get('artabaki_data_v1');
@@ -99,8 +177,7 @@
     box.innerHTML = `<div class="login-box stack-md">
       <img class="login-logo" src="./icons/icon-192.png" alt="Logo Arta Baki" width="76" height="76">
       <h1 style="margin:0">${esc(C.APP_NAME || 'Arta Baki')}</h1>
-      <p class="login-subtitle">Catat keuangan harian dengan tenang, langsung tersimpan di Google Drive-mu.</p>
-      <ul class="login-points"><li>Terpisah per akun Google</li><li>Sinkron antar perangkat</li></ul>
+      <p class="login-subtitle">Catat artamu, jaga bakimu.</p>
       <button type="button" class="btn btn-primary" id="login-btn" style="min-height:52px;width:100%">Lanjutkan dengan Google</button>
       <p class="text-muted" id="login-msg" role="alert">${configured ? '' : 'Konfigurasi belum lengkap: isi GOOGLE_CLIENT_ID di config.js.'}</p>
       <div class="login-warning" id="login-drive-warning" hidden>
@@ -158,7 +235,7 @@
     <p class="text-muted" style="margin:0 0 6px">Data disimpan di spreadsheet pribadi pada Google Drive-mu saat izin diberikan.</p>
     <p id="gd-status" style="margin:0 0 6px"></p>
     <p style="margin:0 0 12px"><a id="gd-open-link" href="${fileId ? 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(fileId) : '#'}" target="_blank" rel="noopener" ${fileId ? '' : 'hidden'}>Buka Spreadsheet di Drive</a></p>
-    <div class="row-wrap"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" id="gd-load">Ambil dari Drive</button></div>
+    <div class="row-wrap"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" id="gd-load">Ambil dari Drive</button><button type="button" class="btn btn-outline btn-sm" id="gd-format">Rapikan Format Sheet</button></div>
     <button type="button" class="btn btn-outline" id="gd-permission" style="margin-top:10px">Berikan Izin Drive</button>`;
   nick.closest('.card').after(card);
   const status = m => { document.getElementById('gd-status').textContent = m; };
@@ -191,18 +268,26 @@
   }
   async function save() {
     const id = await ensureDrive();
+    await formatSpreadsheet(id);
     const data = app.exportData();
     const remote = await readStamp(id);
     const warn = remote && remote !== get(key('stamp')) ? '\nPerhatian: isi Drive berubah sejak terakhir disinkronkan dari HP ini.' : '';
     if (!(await app.confirm('Simpan ke Drive?', `Isi spreadsheet akan diganti dengan ${summary(data)} dari HP ini.${warn}`, 'Simpan'))) return status(when());
     const stamp = new Date().toISOString();
     const chunks = JSON.stringify(data).match(/[\s\S]{1,40000}/g);
-    await api(`${SHEETS}/${id}/values:batchClear`, 'POST', { ranges: TABS });
+    await api(`${SHEETS}/${id}/values:batchClear`, 'POST', { ranges: ['Transaksi', "'Utang & Piutang'", 'Belanja', 'Data'] });
     await api(`${SHEETS}/${id}/values:batchUpdate`, 'POST', { valueInputOption: 'RAW', data: [
       { range: 'Transaksi!A1', values: [['Tanggal', 'Tipe', 'Kategori', 'Deskripsi', 'Metode', 'Nominal', 'Status'], ...data.transactions.map(t => [t.date, t.type, t.category, t.desc, t.method, t.amount, t.status])] },
-      { range: 'Piutang!A1', values: [['Nama', 'Keperluan', 'Tanggal', 'Pinjam', 'Dibayar'], ...data.debts.map(d => [d.name, d.desc, d.date, d.amount, d.paid])] },
+      { range: "'Utang & Piutang'!A1", values: [['ID','Jenis','Nama Pihak','Tanggal','Jatuh Tempo','Nominal','Terbayar','Sisa','Status','Dompet','Catatan'], ...data.debts.map(d => [d.id, d.type || 'piutang', d.name, d.date, d.dueDate || '', d.amount, d.paid, d.lunas ? 0 : Math.max(0,d.amount-d.paid), d.lunas ? 'Lunas' : 'Aktif', d.wallet || '', d.desc])] },
       { range: 'Belanja!A1', values: [['Platform', 'Tanggal', 'Barang', 'Total', 'Status'], ...data.onlineOrders.map(o => [o.platform, o.date, o.item, o.total, o.status])] },
-      { range: 'Data!A1', values: chunks.map((c, i) => i ? [c] : [c, stamp]) }
+      { range: 'Data!A1', values: chunks.map((c, i) => i ? [c] : [c, stamp]) },
+      { range: 'Data!D1', values: [
+        ['Saldo Awal Dompet','Saldo','Kategori Pengeluaran','Kategori Pemasukan','Metode Bayar'],
+        ...Array.from({ length: Math.max(data.wallets.length, data.categoriesExpense.length, data.categoriesIncome.length, data.paymentMethods.length) }, (_, i) => [
+          data.wallets[i]?.name || '', data.wallets[i]?.initial ?? '',
+          data.categoriesExpense[i] || '', data.categoriesIncome[i] || '', data.paymentMethods[i] || ''
+        ])
+      ] }
     ] });
     localStorage.setItem(key('stamp'), stamp);
     refreshDriveUI();
@@ -212,8 +297,24 @@
   async function load() {
     const id = await ensureDrive();
     const r = await api(`${SHEETS}/${id}/values/Data!A:A`);
-    if (!r.values) return status('Belum ada data di Drive.');
-    const data = JSON.parse(r.values.map(v => v[0]).join(''));
+    let data;
+    if (r.values && r.values.length) {
+      try { data = JSON.parse(r.values.map(v => v[0]).join('')); } catch (e) { data = null; }
+    }
+    // Compatibility fallback for legacy spreadsheets that only contain the old Piutang table.
+    if (!data) {
+      const legacy = await api(`${SHEETS}/${id}/values/'Utang & Piutang'!A:E`);
+      const rows = (legacy.values || []).slice(1);
+      data = app.exportData();
+      data.debts = rows.filter(row => row[0]).map((row, i) => ({
+        id: 'legacy-piutang-' + (i + 1), type: 'piutang', name: String(row[0] || ''),
+        desc: String(row[1] || ''), date: String(row[2] || ''), dueDate: '',
+        amount: Number(row[3]) || 0, paid: Number(row[4]) || 0,
+        lunas: (Number(row[3]) || 0) > 0 && (Number(row[4]) || 0) >= (Number(row[3]) || 0),
+        wallet: '', autoRecord: false
+      }));
+      if (!data.debts.length) return status('Belum ada data yang bisa dibaca dari Drive.');
+    }
     const stamp = await readStamp(id);
     if (!(await app.confirm('Ambil dari Drive?', `Data di HP ini akan diganti dengan ${summary(data)} dari Drive.`, 'Ambil'))) return status(when());
     app.importData(data);
@@ -223,7 +324,7 @@
     app.toast('Data diambil dari Drive');
   }
 
-  [['gd-save', save], ['gd-load', load]].forEach(([btnId, job]) => {
+  [['gd-save', save], ['gd-load', load], ['gd-format', async () => { const id = await ensureDrive(); await formatSpreadsheet(id); app.toast('Format Spreadsheet dirapikan'); }]].forEach(([btnId, job]) => {
     const btn = document.getElementById(btnId);
     btn.addEventListener('click', () => {
       btn.disabled = true;
@@ -238,6 +339,7 @@
     token(true).then(async granted => {
       if (!granted) throw new Error('scope');
       const file = await findOrCreate();
+      await formatSpreadsheet(file.id);
       localStorage.setItem(key('file'), file.id);
       refreshDriveUI();
       app.toast('Izin Google Drive berhasil diberikan');

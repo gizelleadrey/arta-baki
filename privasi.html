@@ -9,7 +9,7 @@
   <style>
     :root{color-scheme:light;--bg:#FAF6F2;--surface:#fff;--text:#342C31;--muted:#71666B;--border:#E8D8C3;--primary:#6B1D35;--soft:#F5E9EC}
     [data-theme="dark"]{color-scheme:dark;--bg:#17151C;--surface:#211D27;--text:#F2EAEF;--muted:#B7AAB1;--border:#49313D;--primary:#D59AAA;--soft:#382630}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}main,article,.hero,p,li,code{min-width:0;max-width:100%;overflow-wrap:anywhere;word-wrap:break-word;word-break:normal}code{white-space:normal}
     .top{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);z-index:2}
     .bar{max-width:860px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
     .logo{width:38px;height:38px;border-radius:11px;object-fit:cover}.brand{font-weight:750;color:var(--text);letter-spacing:-.02em}
@@ -19,7 +19,7 @@
     .updated{font-size:13px;color:var(--muted);margin:0}.intro{margin:14px 0 0}
     article{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px 26px;margin:12px 0}
     h2{font-size:17px;line-height:1.35;margin:0 0 8px;color:var(--primary)}p{margin:8px 0}ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
-    a{color:var(--primary);text-underline-offset:3px}.contact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+    a{color:var(--primary);text-underline-offset:3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.contact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
     .copy{border:1px solid var(--border);border-radius:999px;background:var(--soft);color:var(--primary);padding:8px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
     @media(max-width:520px){main{margin:18px auto;padding:0 14px 36px}.hero{padding:22px 20px}article{padding:19px 20px}.bar{padding:10px 14px}}

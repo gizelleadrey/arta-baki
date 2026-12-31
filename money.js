@@ -48,20 +48,43 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function openSaldo() {
     if (document.getElementById('saldo-pop')) return;
-    const data = app.exportData();
+    let data = app.exportData();
     const box = document.createElement('div');
     box.id = 'saldo-pop';
     box.className = 'ask-overlay';
-    box.innerHTML = `<form class="ask-box stack-md" style="max-height:90vh; overflow:auto"><h3>Isi saldo awal dompetmu</h3>
-      ${data.wallets.map((w, i) => `<div class="field"><label for="saldo-${i}">${esc(w.name)}</label><input type="number" id="saldo-${i}" class="input" value="${Number(w.initial) || ''}"></div>`).join('')}
-      <div class="ask-actions"><button type="button" class="btn btn-outline">Lewati</button><button type="submit" class="btn btn-primary">Simpan</button></div></form>`;
+    const render = () => {
+      data = app.exportData();
+      box.querySelector('.saldo-wallet-fields').innerHTML = data.wallets.map((w, i) => `
+        <div class="field"><label for="saldo-${i}">${esc(w.name)}</label>
+          <input type="number" id="saldo-${i}" class="input" min="0" step="1" value="${Number(w.initial)||0}"></div>`).join('');
+    };
+    box.innerHTML = `<form class="ask-box stack-md" style="max-height:90vh;overflow:auto">
+      <h3>Isi saldo awal dompetmu</h3><div class="saldo-wallet-fields"></div>
+      <div class="field"><label for="saldo-new-wallet">Tambah dompet baru</label>
+        <div style="display:flex;gap:8px"><input id="saldo-new-wallet" class="input" maxlength="36" placeholder="Misalnya: BCA atau Celengan" style="min-width:0;flex:1"><button type="button" class="btn btn-outline" id="saldo-add-wallet">Tambah</button></div>
+        <div class="row-wrap" style="gap:6px;margin-top:7px">${['BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay'].map(q=>`<button type="button" class="btn btn-sm btn-soft" data-saldo-suggest="${q}">+ ${q}</button>`).join('')}</div>
+      </div>
+      <div class="ask-actions"><button type="button" class="btn btn-outline">Lewati</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+    </form>`;
     document.body.appendChild(box);
-    scan();
+    render();
+    const addWallet = name => {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      if (data.wallets.some(w => w.name.toLowerCase() === clean.toLowerCase())) return app.toast('Nama dompet sudah ada');
+      data.wallets.push({ name: clean, initial: 0, type: 'wallet', isPocket: true });
+      if (!data.paymentMethods.includes(clean)) data.paymentMethods.push(clean);
+      app.importData(data);
+      box.querySelector('#saldo-new-wallet').value = '';
+      render();
+    };
+    box.querySelector('#saldo-add-wallet').onclick = () => addWallet(box.querySelector('#saldo-new-wallet').value);
+    box.querySelectorAll('[data-saldo-suggest]').forEach(btn => btn.onclick = () => addWallet(btn.dataset.saldoSuggest));
     box.querySelector('.ask-actions button').onclick = () => box.remove();
     box.querySelector('form').onsubmit = e => {
       e.preventDefault();
       const next = app.exportData();
-      next.wallets.forEach((w, i) => { w.initial = Number(document.getElementById('saldo-' + i).value) || 0; });
+      next.wallets.forEach((w, i) => { w.initial = Math.max(0, Number(box.querySelector('#saldo-' + i)?.value) || 0); });
       app.importData(next);
       box.remove();
       app.toast('Saldo awal disimpan');

@@ -1561,7 +1561,15 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
 .login-box { width: min(100%, 410px); padding: 28px 24px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-md); }
 .login-logo { display:block; width:76px; height:76px; object-fit:cover; border-radius:20px; margin:0 auto 18px; }
 .login-box h1 { letter-spacing:-.035em; }
-.login-box .login-subtitle { color:var(--muted); line-height:1.65; margin:10px 0 20px; }
+.login-box .login-subtitle {
+  color:var(--primary); line-height:1.55; margin:12px 0 26px;
+  font-family: Georgia, "Times New Roman", serif; font-size:clamp(17px,4.4vw,20px);
+  font-style:italic; font-weight:500; letter-spacing:.015em;
+}
+.login-box .login-subtitle::before, .login-box .login-subtitle::after {
+  content:""; display:inline-block; width:18px; height:1px; vertical-align:middle;
+  background:var(--champagne); margin:0 9px 5px;
+}
 .login-points { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; padding:0; margin:0 0 22px; list-style:none; }
 .login-points li { margin:0; padding:7px 10px; border-radius:999px; background:var(--primary-soft); color:var(--text-soft); font-size:12px; }
 .login-note { font-size:12px; line-height:1.6; margin:16px 0 0; color:var(--muted); }
@@ -1574,6 +1582,17 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   .login-logo { width:68px; height:68px; border-radius:18px; }
 }
 
+
+/* Batch 2: custom wallet and Drive spreadsheet details */
+#gd-open-link { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.money-quick { display: none; }
+.money-wrap:focus-within + .money-quick { display: flex; }
+.wallet-setting-row .field { margin: 0; }
+.wallet-setting-row .input { min-height: 40px; }
+@media (max-width: 480px) {
+  .wallet-setting-row { align-items: stretch !important; }
+  .wallet-setting-row .field { min-width: 100px !important; }
+}
 </style>
 <script>if (!localStorage.getItem('artabaki_sub')) document.documentElement.classList.add('locked');</script>
 <style>html.locked body > :not(#login-screen) { display: none !important; }</style>
@@ -1654,7 +1673,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="piutang" aria-selected="false">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Piutang</span>
+        <span>Utang &amp; Piutang</span>
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="belanja" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span>Belanja Online</span><span class="queue-badge" id="sidebar-orders-badge" style="display:none;margin-left:auto"></span></button>
       <button type="button" class="nav-btn" role="tab" data-view="atur" aria-selected="false">
@@ -1946,7 +1965,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       </div>
     </section>
 
-    <!-- VIEW 4: PIUTANG -->
+    <!-- VIEW 4: UTANG & PIUTANG -->
     <section id="view-belanja" class="view-panel" role="tabpanel" aria-label="Belanja Online">
       <div class="page-head"><div><h2 class="page-title">Belanja Online</h2><p class="page-desc">Pantau pesanan aktif, pengiriman, dan pembayaranmu.</p></div>
         <button type="button" class="btn btn-primary" id="btn-add-order">+ Catat pesanan</button></div>
@@ -1958,16 +1977,20 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       </div>
     </section>
 
-    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Piutang">
+    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Utang & Piutang">
       <div class="page-head">
         <div>
-          <h2 class="page-title">Catatan Piutang</h2>
-          <p class="page-desc">Lacak pinjaman ke orang lain, cicilan masuk, dan pelunasan.</p>
+          <h2 class="page-title">Utang &amp; Piutang</h2>
+          <p class="page-desc">Kelola uang yang dipinjam orang lain dan kewajiban bayarmu.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-add-debt">+ Catat piutang</button>
+        <button type="button" class="btn btn-primary" id="btn-add-debt">+ Catat baru</button>
       </div>
 
       <div class="stack-md">
+        <div class="quick-chips" role="group" aria-label="Jenis catatan">
+          <button type="button" class="chip-btn" data-debt-type="piutang" aria-pressed="true">Piutang · Orang pinjam ke saya</button>
+          <button type="button" class="chip-btn" data-debt-type="utang" aria-pressed="false">Utang · Saya pinjam ke orang</button>
+        </div>
         <div class="debt-kpi">
           <div class="metric-cell">
             <span class="metric-label">Total Pernah Dipinjam</span>
@@ -1987,6 +2010,10 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
           <button type="button" class="chip-btn" data-debt-filter="all" aria-pressed="true">Semua</button>
           <button type="button" class="chip-btn" data-debt-filter="aktif" aria-pressed="false">Aktif</button>
           <button type="button" class="chip-btn" data-debt-filter="lunas" aria-pressed="false">Lunas</button>
+        </div>
+        <div class="row-wrap" style="gap:7px">
+          <button type="button" class="btn btn-sm btn-soft" data-debt-quick="utang-in">+ Pinjaman Masuk (Utang)</button>
+          <button type="button" class="btn btn-sm btn-soft" data-debt-quick="utang-out">+ Bayar Utang</button>
         </div>
 
         <div class="card" style="padding:12px">
@@ -2062,23 +2089,10 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
             </div>
           </div>
           <p class="text-muted mb-3" style="margin-top:0">Nilai dasar sebelum dihitung dengan transaksi yang sudah tercatat dan transfer.</p>
-          <form id="form-wallets" class="grid-3">
-            <div class="field">
-              <label for="w-tunai">Tunai / Cash</label>
-              <input type="number" id="w-tunai" class="input tabular" min="0" step="1" required>
-            </div>
-            <div class="field">
-              <label for="w-bank">Rekening Bank</label>
-              <input type="number" id="w-bank" class="input tabular" min="0" step="1" required>
-            </div>
-            <div class="field">
-              <label for="w-ewallet">E-Wallet</label>
-              <input type="number" id="w-ewallet" class="input tabular" min="0" step="1" required>
-            </div>
-            <div style="grid-column: 1 / -1">
-              <button type="submit" class="btn btn-primary">Simpan saldo awal</button>
-            </div>
-          </form>
+          <div id="wallet-settings-list" class="stack-sm"></div>
+          <div class="row-wrap" style="margin-top:12px">
+            <button type="button" class="btn btn-outline" id="btn-add-wallet">+ Tambah dompet</button>
+          </div>
         </article>
 
                 <!-- Sinkronisasi Google Sheets -->
@@ -2103,7 +2117,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
         <!-- Backup & Restore -->
         <article class="card">
           <h2>Cadangan &amp; Ekspor Data</h2>
-          <p class="text-muted mt-2 mb-3">Selalu cadangkan file JSON secara berkala. Semua data disimpan lokal di HP kamu.</p>
+          <p class="text-muted mt-2 mb-3">Cadangkan file JSON secara berkala ke perangkatmu. Sinkronisasi Google Drive dikelola terpisah melalui kartu Sinkronisasi Google Drive.</p>
           <div class="row-wrap">
             <button type="button" class="btn btn-primary" id="btn-export-json">Cadangkan JSON</button>
             <label class="btn btn-outline" style="cursor:pointer">
@@ -2111,7 +2125,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
               <input type="file" id="input-import-json" accept="application/json,.json" style="display:none">
             </label>
             <button type="button" class="btn btn-outline" id="btn-export-tx-csv">CSV Transaksi</button>
-            <button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Piutang</button>
+            <button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Utang &amp; Piutang</button>
             <button type="button" class="btn btn-danger-outline" id="btn-reset-empty">Kosongkan Data</button>
           </div>
         </article>
@@ -2217,8 +2231,8 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </span>
           <span class="menu-nav-text">
-            <span class="menu-nav-title">Piutang</span>
-            <span class="menu-nav-sub">Lacak pinjaman, cicilan &amp; pelunasan</span>
+            <span class="menu-nav-title">Utang &amp; Piutang</span>
+            <span class="menu-nav-sub">Lacak pinjaman, utang, cicilan &amp; pelunasan</span>
           </span>
         </button>
         <button type="button" class="nav-btn menu-nav-btn" role="tab" data-view="belanja" aria-selected="false"><span class="menu-nav-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><span class="menu-nav-text"><span class="menu-nav-title">Belanja Online</span><span class="menu-nav-sub">Pantau pesanan, pengiriman &amp; pembayaran</span></span><span class="queue-badge" id="menu-orders-badge" style="display:none;margin-left:auto"></span></button>
@@ -2398,8 +2412,8 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       // 500.000 bawaan versi lama dianggap belum diatur
       spendingLimit: !raw.limitV2 && Number(raw.spendingLimit) === 500000 ? 0 : Math.max(0, Number(raw.spendingLimit) || 0),
       limitV2: true,
-      wallets: Array.isArray(raw.wallets) && raw.wallets.length >= 3
-        ? raw.wallets.map(w => ({ name: String(w.name || '').trim(), initial: Number(w.initial) || 0 })).filter(w => w.name)
+      wallets: Array.isArray(raw.wallets) && raw.wallets.length
+        ? raw.wallets.map(w => ({ name: String(w.name || '').trim(), initial: Number(w.initial) || 0, type: String(w.type || 'wallet'), isPocket: w.isPocket !== false })).filter(w => w.name)
         : base.wallets,
       transfers: Array.isArray(raw.transfers) ? raw.transfers.map((tr, i) => ({
         id: tr.id || ('tr-' + (i + 1) + '-' + Date.now()),
@@ -2493,6 +2507,10 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
           name: String(db.name || ''),
           desc: String(db.desc || ''),
           date: String(db.date || todayISO()),
+          dueDate: String(db.dueDate || ''),
+          type: db.type === 'utang' ? 'utang' : 'piutang',
+          wallet: String(db.wallet || ''),
+          autoRecord: Boolean(db.autoRecord),
           amount: amt,
           paid: Math.min(amt, paid),
           lunas: Boolean(db.lunas || (amt > 0 && paid >= amt))
@@ -2548,16 +2566,19 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   }
 
   function mapMethodToWallet(method) {
-    // Kartu kredit/PayLater belum mengurangi uang; catat saat tagihan dibayar
-    if (/paylater|kartu kredit/i.test(method)) return '';
-    if (/^(qris|e-wallet)$|gopay|dana$|shopeepay|ovo/i.test(method)) return 'E-Wallet';
-    if (/rekening|transfer|\bva\b|bca|mandiri|\bbri\b|seabank/i.test(method)) return 'Rekening Bank';
-    return 'Tunai / Cash';
+    const value = String(method || '');
+    if (/paylater|kartu kredit/i.test(value)) return '';
+    const exact = state.wallets.find(w => w.name.toLowerCase() === value.toLowerCase() && w.isPocket !== false);
+    if (exact) return exact.name;
+    if (/^qris$/i.test(value)) return '';
+    if (/^e-wallet$/i.test(value) || /gopay|dana$|shopeepay|ovo/i.test(value)) return state.wallets.some(w => w.name === 'E-Wallet') ? 'E-Wallet' : '';
+    if (/rekening|transfer|\bva\b|bca|mandiri|\bbri\b|seabank/i.test(value)) return state.wallets.some(w => w.name === 'Rekening Bank') ? 'Rekening Bank' : '';
+    return state.wallets.some(w => w.name === 'Tunai / Cash') ? 'Tunai / Cash' : (state.wallets.find(w => w.isPocket !== false)?.name || '');
   }
 
   function computeWalletBalances() {
     const bal = {};
-    state.wallets.forEach(w => { bal[w.name] = Number(w.initial) || 0; });
+    state.wallets.filter(w => w.isPocket !== false).forEach(w => { bal[w.name] = Number(w.initial) || 0; });
     state.transactions.forEach(t => {
       if (t.status !== 'Lunas') return;
       const wName = mapMethodToWallet(t.method);
@@ -2906,7 +2927,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     if (view === 'view-piutang') return null;
     if (view === 'view-beranda') return ['Catat transaksi baru', () => openTxModal()];
     if (view === 'view-belanja') return null; // sudah ada tombol Catat pesanan
-    if (view === 'view-piutang') return ['Catat piutang', () => openDebtModal()];
+    if (view === 'view-piutang') return ['Catat baru', () => openDebtModal()];
     if (!document.getElementById('panel-targets').hidden && view !== 'view-atur') return ['Tambah target', () => openTargetModal()];
     return null;
   }
@@ -3013,9 +3034,12 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     document.getElementById('kpi-safe-val').textContent = formatRupiah(activeBal - plannedTotal);
     document.getElementById('kpi-saldo-proyeksi').hidden = !plannedTotal;
 
-    document.querySelectorAll('.hero-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.hw === heroWallet);
-    });
+    const walletTabs = document.getElementById('hero-wallet-tabs');
+    if (walletTabs) {
+      if (heroWallet !== 'Semua' && !state.wallets.some(w => w.name === heroWallet)) heroWallet = 'Semua';
+      walletTabs.innerHTML = `<button type="button" class="hero-tab ${heroWallet==='Semua'?'active':''}" data-hw="Semua">Semua</button>` +
+        state.wallets.filter(w => w.isPocket !== false).map(w => `<button type="button" class="hero-tab ${heroWallet===w.name?'active':''}" data-hw="${esc(w.name)}">${esc(w.name)}</button>`).join('');
+    }
 
     // Monthly spending limit progress in Hero Card
     const expPeriodLunas = state.transactions
@@ -3078,7 +3102,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
 
     // Saldo Dompet
     const wEl = document.getElementById('dash-wallets');
-    wEl.innerHTML = state.wallets.map(w => {
+    wEl.innerHTML = state.wallets.filter(w => w.isPocket !== false).map(w => {
       const amt = bal[w.name] || 0;
       const cls = amt < 0 ? 'neg' : (amt === 0 ? 'zero' : '');
       const iconCls = w.name === 'Rekening Bank' ? 'bank' : (w.name === 'E-Wallet' ? 'ewallet' : '');
@@ -3096,7 +3120,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
 
     // Donut & Piutang
     renderDonut();
-    const dActive = state.debts.filter(d => !d.lunas);
+    const dActive = state.debts.filter(d => (d.type || 'piutang') === 'piutang' && !d.lunas);
     const dRemain = dActive.reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
     document.getElementById('dash-piutang-aktif').textContent = formatRupiah(dRemain);
     document.getElementById('dash-piutang-detail').textContent = dActive.length
@@ -3499,84 +3523,54 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
 
   /* ===== RENDER: PIUTANG ===== */
   function renderPiutang() {
-    const totalLoan = state.debts.reduce((a, d) => a + d.amount, 0);
-    const totalPaid = state.debts.reduce((a, d) => a + d.paid, 0);
-    const totalRemain = state.debts.filter(d => !d.lunas).reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
-
+    const type = window.__artaDebtType || 'piutang';
+    const rows = state.debts.filter(d => (d.type || 'piutang') === type);
+    const totalLoan = rows.reduce((a, d) => a + d.amount, 0);
+    const totalPaid = rows.reduce((a, d) => a + d.paid, 0);
+    const totalRemain = rows.filter(d => !d.lunas).reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
+    const labels = type === 'utang' ? ['Total Pinjaman', 'Sudah Dibayar', 'Sisa Utang Aktif'] : ['Total Dipinjamkan', 'Sudah Diterima', 'Sisa Piutang Aktif'];
+    document.querySelectorAll('#view-piutang .debt-kpi .metric-label').forEach((el, i) => { if (labels[i]) el.textContent = labels[i]; });
     document.getElementById('debt-total-loan').textContent = formatRupiah(totalLoan);
     document.getElementById('debt-total-paid').textContent = formatRupiah(totalPaid);
     document.getElementById('debt-total-remain').textContent = formatRupiah(totalRemain);
-
-    const list = state.debts.filter(d => {
-      if (debtFilter === 'aktif') return !d.lunas;
-      if (debtFilter === 'lunas') return d.lunas;
-      return true;
-    }).sort((a, b) => Number(a.lunas) - Number(b.lunas) || b.date.localeCompare(a.date));
-
-    const mob = document.getElementById('debt-list-mobile');
-    const desk = document.getElementById('debt-list-desktop');
-    if (list.length === 0) {
-      const empty = `<div class="empty-box">Belum ada catatan piutang di sini. Ketuk "Catat piutang" untuk menambah.</div>`;
-      mob.innerHTML = empty; desk.innerHTML = empty;
-      return;
+    document.querySelectorAll('[data-debt-type]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.debtType === type)));
+    const list = rows.filter(d => debtFilter === 'aktif' ? !d.lunas : debtFilter === 'lunas' ? d.lunas : true)
+      .sort((a, b) => Number(a.lunas) - Number(b.lunas) || b.date.localeCompare(a.date));
+    const mob = document.getElementById('debt-list-mobile'), desk = document.getElementById('debt-list-desktop');
+    const party = type === 'utang' ? 'Pemberi pinjaman' : 'Peminjam';
+    if (!list.length) {
+      const empty = `<div class="empty-box">Belum ada catatan ${type}. Ketuk "+ Catat baru" untuk menambah.</div>`;
+      mob.innerHTML = empty; desk.innerHTML = empty; return;
     }
-
     mob.innerHTML = list.map(d => {
       const sisa = d.lunas ? 0 : Math.max(0, d.amount - d.paid);
-      return `<div class="tx-card">
-        <div class="tx-card-top">
-          <div style="min-width:0; flex:1">
-            <div class="tx-title">${esc(d.name)}</div>
-            <div class="tx-meta">${formatDateID(d.date)} · ${esc(d.desc)}</div>
-          </div>
-          <span class="badge ${d.lunas ? 'badge-income' : 'badge-planned'}">${d.lunas ? 'Lunas' : 'Aktif'}</span>
-        </div>
-        <div class="row-between" style="font-size:12px">
-          <span class="text-muted">Pinjam <strong class="tabular money-val">${formatRupiah(d.amount)}</strong> · Bayar <strong class="tabular money-val val-income">${formatRupiah(d.paid)}</strong></span>
-          <span class="tabular money-val val-accent" style="font-weight:800">Sisa ${formatRupiah(sisa)}</span>
-        </div>
-        <div class="row-wrap" style="gap:6px; padding-top:4px">
-          ${!d.lunas ? `<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Catat Bayar</button>` : ''}
-          <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
-          <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button>
-        </div>
-      </div>`;
+      return `<div class="tx-card"><div class="tx-card-top"><div style="min-width:0;flex:1">
+        <div class="tx-title">${esc(d.name)}</div><div class="tx-meta">${formatDateID(d.date)}${d.dueDate ? ' · Jatuh tempo '+formatDateID(d.dueDate) : ''} · ${esc(d.desc)}</div>
+        </div><span class="badge ${d.lunas?'badge-income':'badge-planned'}">${d.lunas?'Lunas':'Aktif'}</span></div>
+        <div class="row-between" style="font-size:12px"><span class="text-muted">Nominal <strong class="tabular money-val">${formatRupiah(d.amount)}</strong> · ${type==='utang'?'Dibayar':'Diterima'} <strong class="tabular money-val val-income">${formatRupiah(d.paid)}</strong></span>
+        <span class="tabular money-val val-accent" style="font-weight:800">Sisa ${formatRupiah(sisa)}</span></div>
+        <div class="row-wrap" style="gap:6px;padding-top:4px">${!d.lunas?`<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">${type==='utang'?'Catat Bayar':'Catat Diterima'}</button>`:''}
+        <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button></div></div>`;
     }).join('');
-
-    desk.innerHTML = `<table>
-      <thead><tr><th>Peminjam</th><th>Keperluan</th><th>Tanggal</th><th class="num">Pinjam</th><th class="num">Dibayar</th><th class="num">Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
-      <tbody>
-        ${list.map(d => {
-          const sisa = d.lunas ? 0 : Math.max(0, d.amount - d.paid);
-          return `<tr>
-            <td style="font-weight:700">${esc(d.name)}</td>
-            <td>${esc(d.desc)}</td>
-            <td style="white-space:nowrap">${formatDateID(d.date)}</td>
-            <td class="num tabular money-val">${formatRupiah(d.amount)}</td>
-            <td class="num tabular money-val val-income">${formatRupiah(d.paid)}</td>
-            <td class="num tabular money-val val-accent" style="font-weight:700">${formatRupiah(sisa)}</td>
-            <td><span class="badge ${d.lunas ? 'badge-income' : 'badge-planned'}">${d.lunas ? 'Lunas' : 'Aktif'}</span></td>
-            <td style="white-space:nowrap">
-              ${!d.lunas ? `<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Bayar</button>` : ''}
-              <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
-              <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button>
-            </td>
-          </tr>`;
-        }).join('')}
-      </tbody>
-    </table>`;
+    desk.innerHTML = `<table><thead><tr><th>${party}</th><th>Keperluan</th><th>Tanggal</th><th>Jatuh Tempo</th><th class="num">Nominal</th><th class="num">${type==='utang'?'Dibayar':'Diterima'}</th><th class="num">Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${list.map(d=>{const sisa=d.lunas?0:Math.max(0,d.amount-d.paid);return `<tr><td style="font-weight:700">${esc(d.name)}</td><td>${esc(d.desc)}</td><td>${formatDateID(d.date)}</td><td>${d.dueDate?formatDateID(d.dueDate):'—'}</td>
+      <td class="num tabular money-val">${formatRupiah(d.amount)}</td><td class="num tabular money-val val-income">${formatRupiah(d.paid)}</td><td class="num tabular money-val val-accent">${formatRupiah(sisa)}</td>
+      <td><span class="badge ${d.lunas?'badge-income':'badge-planned'}">${d.lunas?'Lunas':'Aktif'}</span></td><td style="white-space:nowrap">${!d.lunas?`<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Bayar</button>`:''}
+      <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button><button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button></td></tr>`}).join('')}
+      </tbody></table>`;
   }
 
   /* ===== RENDER: ATUR ===== */
   function renderAtur() {
-    const wt = document.getElementById('w-tunai');
-    const wb = document.getElementById('w-bank');
-    const we = document.getElementById('w-ewallet');
-    const findW = (n) => (state.wallets.find(w => w.name === n) || { initial: 0 }).initial;
-    if (wt) wt.value = findW('Tunai / Cash');
-    if (wb) wb.value = findW('Rekening Bank');
-    if (we) we.value = findW('E-Wallet');
-
+    const list = document.getElementById('wallet-settings-list');
+    if (list) list.innerHTML = state.wallets.map((w, i) => `
+      <div class="wallet-setting-row" data-wallet-index="${i}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1;min-width:110px"><strong>${esc(w.name)}</strong><div class="text-muted" style="font-size:11px">${w.isPocket === false ? 'Metode non-saldo' : 'Kantong saldo'}</div></div>
+        <div class="field" style="min-width:130px;flex:1"><label for="wallet-initial-${i}">Saldo awal</label><input type="number" id="wallet-initial-${i}" class="input tabular" min="0" step="1" value="${Number(w.initial)||0}" data-wallet-initial="${i}"></div>
+        <button type="button" class="btn btn-outline btn-sm" data-wallet-edit="${i}">Ubah</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${i}" ${state.wallets.length<=1?'disabled':''}>Hapus</button>
+      </div>`).join('');
     const renderChips = (id, arr, kind) => {
       document.getElementById(id).innerHTML = arr.map((item, i) => `
         <span class="cat-chip">${esc(item)}<button type="button" data-action="del-ref" data-kind="${kind}" data-idx="${i}" aria-label="Hapus ${esc(item)}">&times;</button></span>
@@ -3927,7 +3921,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   }
 
   function openTransferModal() {
-    const opts = state.wallets.map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
+    const opts = state.wallets.filter(w => w.isPocket !== false).map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
     openModal('Transfer Antar Dompet', `
       <form id="form-transfer" class="stack-md">
         <div class="grid-2">
@@ -4023,7 +4017,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
   function openSplitModal(defaultMode) {
     const canTarget = state.targets.length >= 2;
     let mode = (defaultMode === 'target' && canTarget) ? 'target' : 'wallet';
-    const wOpts = state.wallets.map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
+    const wOpts = state.wallets.filter(w => w.isPocket !== false).map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
     const tOpts = state.targets.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
 
     openModal('Bagi Dua Kantong', `
@@ -4226,7 +4220,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
         ${amount('Terkumpul (Rp), opsional: saldo awal', 'saved', '0', '')}
         <div class="field"><label for="tg-deadline">Tenggat waktu *</label><input type="date" id="tg-deadline" class="input" value="${esc(v('deadline'))}" required></div>
         <div class="grid-2">${sel('Jenis target', 'kind', same(['Wishlist', 'Kebutuhan', 'Dana Darurat']), 'Wishlist')}${sel('Prioritas', 'priority', same(['Tinggi', 'Sedang', 'Rendah']), 'Sedang')}</div>
-        ${sel('Disimpan di', 'wallet', [['', 'Belum ditentukan'], ...state.wallets.map(w => [w.name, w.name])], '')}
+        ${sel('Disimpan di', 'wallet', [['', 'Belum ditentukan'], ...state.wallets.filter(w => w.isPocket !== false).map(w => [w.name, w.name])], '')}
         <details ${tg ? 'open' : ''}><summary style="cursor:pointer; font-weight:700; color:var(--primary)">Opsi tambahan</summary>
           <div class="stack-md" style="margin-top:12px">
             ${sel('Rencana setoran', 'freq', same(['Harian', 'Mingguan', 'Bulanan']), 'Bulanan')}
@@ -4257,59 +4251,99 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     });
   }
 
+  function openWalletModal(editIndex) {
+    const current = Number.isInteger(editIndex) ? state.wallets[editIndex] : null;
+    const quick = ['BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay','OVO'];
+    openModal(current ? 'Ubah Dompet' : 'Tambah Dompet', `
+      <form id="form-wallet-custom" class="stack-md">
+        <div class="field"><label for="wallet-name">Nama dompet / tempat saldo</label>
+          <input id="wallet-name" class="input" maxlength="36" required value="${current?esc(current.name):''}" placeholder="Misalnya: BCA, DANA, Celengan"></div>
+        <div class="field"><label for="wallet-kind">Jenis</label>
+          <select id="wallet-kind" class="select"><option value="wallet" ${!current||current.isPocket!==false?'selected':''}>Kantong saldo</option><option value="method" ${current&&current.isPocket===false?'selected':''}>Metode non-saldo (mis. QRIS)</option></select></div>
+        <div class="field"><label for="wallet-opening">Saldo awal (Rp)</label><input id="wallet-opening" type="number" class="input tabular" min="0" step="1" value="${current?Number(current.initial)||0:0}"></div>
+        ${current?'':`<div class="field"><label>Saran cepat</label><div class="row-wrap">${quick.map(q=>`<button type="button" class="btn btn-sm btn-soft" data-wallet-suggest="${q}">+ ${q}</button>`).join('')}</div></div>`}
+        <button type="submit" class="btn btn-primary">${current?'Simpan perubahan':'Tambah dompet'}</button>
+      </form>`);
+    const form=document.getElementById('form-wallet-custom');
+    form.querySelectorAll('[data-wallet-suggest]').forEach(btn=>btn.addEventListener('click',()=>{form.querySelector('#wallet-name').value=btn.dataset.walletSuggest;form.querySelector('#wallet-kind').value='wallet';}));
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const name=form.querySelector('#wallet-name').value.trim();
+      const isPocket=form.querySelector('#wallet-kind').value==='wallet';
+      const initial=Math.max(0,Math.round(Number(form.querySelector('#wallet-opening').value)||0));
+      const duplicate=state.wallets.some((w,i)=>w.name.toLowerCase()===name.toLowerCase()&&i!==editIndex);
+      if(!name)return;
+      if(duplicate){showToast('Nama dompet sudah digunakan');return;}
+      if(current){
+        const old=current.name;
+        current.name=name;current.initial=initial;current.isPocket=isPocket;
+        if(state.paymentMethods.includes(old)) state.paymentMethods=state.paymentMethods.map(x=>x===old?name:x);
+        else if(!state.paymentMethods.includes(name)) state.paymentMethods.push(name);
+      }else{
+        state.wallets.push({name,initial,type:'wallet',isPocket});
+        if(!state.paymentMethods.includes(name))state.paymentMethods.push(name);
+      }
+      saveState();closeModal();renderAll();showToast(current?'Dompet diperbarui':'Dompet ditambahkan');
+    });
+  }
+
   function openDebtModal(editId) {
     const d = editId ? state.debts.find(x => x.id === editId) : null;
-    openModal(d ? 'Edit Piutang' : 'Catat Piutang Baru', `
+    const type = d ? (d.type || 'piutang') : (window.__artaDebtType || 'piutang');
+    const wallets = state.wallets.filter(w => w.isPocket !== false);
+    openModal(d ? 'Edit Catatan' : 'Catat Utang / Piutang', `
       <form id="form-debt" class="stack-md">
-        <div class="field">
-          <label for="d-name">Nama Peminjam</label>
-          <input type="text" id="d-name" class="input" value="${d ? esc(d.name) : ''}" required>
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" id="d-type-piutang" aria-pressed="${type==='piutang'}">Piutang · Orang pinjam ke saya</button>
+          <button type="button" class="chip-btn" id="d-type-utang" aria-pressed="${type==='utang'}">Utang · Saya pinjam ke orang</button>
         </div>
-        <div class="field">
-          <label for="d-desc">Keperluan &amp; Rincian</label>
-          <input type="text" id="d-desc" class="input" value="${d ? esc(d.desc) : ''}" required>
+        <input type="hidden" id="d-type" value="${type}">
+        <div class="field"><label for="d-name" id="d-name-label">${type==='utang'?'Nama Pemberi Pinjaman':'Nama Peminjam'}</label>
+          <input type="text" id="d-name" class="input" value="${d?esc(d.name):''}" required></div>
+        <div class="field"><label for="d-desc">Keperluan &amp; Rincian</label><input type="text" id="d-desc" class="input" value="${d?esc(d.desc):''}" required></div>
+        <div class="grid-2">
+          <div class="field"><label for="d-date">Tanggal Pinjam</label><input type="date" id="d-date" class="input" value="${d?esc(d.date):todayISO()}" required></div>
+          <div class="field"><label for="d-due">Tanggal Jatuh Tempo (opsional)</label><input type="date" id="d-due" class="input" value="${d?esc(d.dueDate||''):''}"></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label for="d-date">Tanggal Pinjam</label>
-            <input type="date" id="d-date" class="input" value="${d ? esc(d.date) : todayISO()}" required>
-          </div>
-          <div class="field">
-            <label for="d-amt">Nominal Pinjam (Rp)</label>
-            <input type="number" id="d-amt" class="input tabular" min="1000" step="1" value="${d ? d.amount : ''}" required>
-          </div>
+          <div class="field"><label for="d-amt">Nominal (Rp)</label><input type="number" id="d-amt" class="input tabular" min="1000" step="1" value="${d?d.amount:''}" required></div>
+          <div class="field"><label for="d-paid">${type==='utang'?'Sudah Dibayar':'Sudah Diterima'} (Rp)</label><input type="number" id="d-paid" class="input tabular" min="0" step="1" value="${d?d.paid:0}"></div>
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="d-paid">Sudah Dibayar (Rp)</label>
-            <input type="number" id="d-paid" class="input tabular" min="0" step="1" value="${d ? d.paid : 0}">
-          </div>
-          <div class="field" style="justify-content:flex-end">
-            <label class="cek-label" style="padding-bottom:10px">
-              <input type="checkbox" id="d-lunas" ${d && d.lunas ? 'checked' : ''}>
-              <span>Tandai Lunas</span>
-            </label>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Simpan Piutang</button>
-      </form>
-    `);
-    document.getElementById('form-debt').addEventListener('submit', (e) => {
+        <div class="field"><label for="d-wallet">Dompet / Metode Bayar</label><select id="d-wallet" class="select"><option value="">Tidak ditentukan</option>${wallets.map(w=>`<option value="${esc(w.name)}" ${d&&d.wallet===w.name?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+        <label class="cek-label"><input type="checkbox" id="d-auto" ${d&&d.autoRecord?'checked':''}><span>Catat otomatis ke transaksi &amp; saldo</span></label>
+        <button type="submit" class="btn btn-primary">Simpan Catatan</button>
+      </form>`);
+    const form=document.getElementById('form-debt');
+    const syncType=next=>{
+      form.querySelector('#d-type').value=next;
+      form.querySelector('#d-name-label').textContent=next==='utang'?'Nama Pemberi Pinjaman':'Nama Peminjam';
+      form.querySelector('#d-paid').previousElementSibling.textContent=next==='utang'?'Sudah Dibayar (Rp)':'Sudah Diterima (Rp)';
+      form.querySelector('#d-type-piutang').setAttribute('aria-pressed',String(next==='piutang'));
+      form.querySelector('#d-type-utang').setAttribute('aria-pressed',String(next==='utang'));
+    };
+    form.querySelector('#d-type-piutang').onclick=()=>syncType('piutang');
+    form.querySelector('#d-type-utang').onclick=()=>syncType('utang');
+    form.addEventListener('submit',e=>{
       e.preventDefault();
-      const amount = Math.max(0, Math.round(Number(document.getElementById('d-amt').value) || 0));
-      const paid = Math.min(amount, Math.max(0, Math.round(Number(document.getElementById('d-paid').value) || 0)));
-      const lunas = document.getElementById('d-lunas').checked || (amount > 0 && paid >= amount);
-      const obj = {
-        id: d ? d.id : uid('d'),
-        name: document.getElementById('d-name').value.trim(),
-        desc: document.getElementById('d-desc').value.trim(),
-        date: document.getElementById('d-date').value || todayISO(),
-        amount, paid, lunas
-      };
-      if (d) { const i = state.debts.findIndex(x => x.id === d.id); if (i >= 0) state.debts[i] = { ...state.debts[i], ...obj }; }
-      else state.debts.push(obj);
-      saveState(); closeModal(); renderAll();
-      showToast('Piutang disimpan');
+      const nextType=form.querySelector('#d-type').value;
+      const amount=Math.max(0,Math.round(Number(form.querySelector('#d-amt').value)||0));
+      const paid=Math.min(amount,Math.max(0,Math.round(Number(form.querySelector('#d-paid').value)||0)));
+      const obj={id:d?d.id:uid('d'),type:nextType,name:form.querySelector('#d-name').value.trim(),desc:form.querySelector('#d-desc').value.trim(),
+        date:form.querySelector('#d-date').value||todayISO(),dueDate:form.querySelector('#d-due').value||'',wallet:form.querySelector('#d-wallet').value,
+        autoRecord:form.querySelector('#d-auto').checked,amount,paid,lunas:amount>0&&paid>=amount};
+      if(d){const i=state.debts.findIndex(x=>x.id===d.id);if(i>=0)state.debts[i]={...state.debts[i],...obj};}
+      else{
+        state.debts.push(obj);
+        if(obj.autoRecord&&obj.wallet&&obj.amount){
+          state.transactions.push({id:uid('tx'),date:obj.date,type:nextType==='piutang'?'Pengeluaran':'Pemasukan',
+            category:nextType==='piutang'?'Pinjaman Keluar (Piutang)':'Pinjaman Masuk (Utang)',desc:`${nextType==='piutang'?'Pinjaman ke':'Pinjaman dari'} ${obj.name}`,
+            method:obj.wallet,note:obj.desc,amount:obj.amount,status:'Lunas',cek:false});
+          if (obj.paid > 0) state.transactions.push({id:uid('tx'),date:obj.date,type:nextType==='piutang'?'Pemasukan':'Pengeluaran',
+            category:nextType==='piutang'?'Pelunasan Piutang':'Bayar Utang',desc:`${nextType==='piutang'?'Penerimaan piutang dari':'Pembayaran utang ke'} ${obj.name}`,
+            method:obj.wallet,note:obj.desc,amount:obj.paid,status:'Lunas',cek:false});
+        }
+      }
+      saveState();closeModal();renderAll();showToast('Catatan disimpan');
     });
   }
 
@@ -5465,7 +5499,7 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     });
     document.getElementById('btn-hint-wallet').addEventListener('click', () => {
       switchView('atur');
-      setTimeout(() => document.getElementById('w-tunai').focus(), 200);
+      setTimeout(() => document.getElementById('btn-add-wallet')?.focus(), 200);
     });
 
     // Period filters & KPI dot-matrix dropdowns
@@ -5507,6 +5541,13 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       });
     });
 
+    document.querySelectorAll('[data-debt-type]').forEach(btn => btn.addEventListener('click', () => {
+      window.__artaDebtType = btn.dataset.debtType;
+      debtFilter = 'all';
+      document.querySelectorAll('[data-debt-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.debtFilter === 'all')));
+      renderPiutang();
+    }));
+
     // Anggaran subtabs
     document.getElementById('subtab-budget').addEventListener('click', () => {
       setTimeout(updateFab, 0);
@@ -5523,15 +5564,30 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       document.getElementById('panel-budget').hidden = true;
     });
 
-    // Wallet initial balance form
-    document.getElementById('form-wallets').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.wallets = [
-        { name: 'Tunai / Cash', initial: Math.max(0, Math.round(Number(document.getElementById('w-tunai').value) || 0)) },
-        { name: 'Rekening Bank', initial: Math.max(0, Math.round(Number(document.getElementById('w-bank').value) || 0)) },
-        { name: 'E-Wallet', initial: Math.max(0, Math.round(Number(document.getElementById('w-ewallet').value) || 0)) }
-      ];
-      saveState(); renderAll(); showToast('Saldo awal dompet diperbarui ✓');
+    // Wallets are the shared source for opening balances and payment methods.
+    document.getElementById('btn-add-wallet')?.addEventListener('click', () => openWalletModal());
+    document.getElementById('wallet-settings-list')?.addEventListener('change', e => {
+      const input = e.target.closest('[data-wallet-initial]');
+      if (!input) return;
+      const w = state.wallets[Number(input.dataset.walletInitial)];
+      if (!w) return;
+      w.initial = Math.max(0, Math.round(Number(input.value) || 0));
+      saveState(); renderBeranda(); showToast('Saldo awal diperbarui');
+    });
+    document.getElementById('wallet-settings-list')?.addEventListener('click', e => {
+      const edit = e.target.closest('[data-wallet-edit]');
+      const del = e.target.closest('[data-wallet-delete]');
+      if (edit) return openWalletModal(Number(edit.dataset.walletEdit));
+      if (del) {
+        const i = Number(del.dataset.walletDelete), w = state.wallets[i];
+        if (!w || state.wallets.length <= 1) return;
+        askConfirm('Hapus dompet?', `Dompet "${w.name}" dihapus dari daftar saldo. Riwayat transaksi lama tetap menyimpan nama metode aslinya.`, 'Hapus', () => {
+          state.wallets.splice(i, 1);
+          state.paymentMethods = state.paymentMethods.filter(method => method !== w.name);
+          if (!state.paymentMethods.length) state.paymentMethods = ['Lainnya'];
+          saveState(); renderAll(); showToast('Dompet dihapus');
+        });
+      }
     });
 
     // Add category / method
@@ -5547,6 +5603,13 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
     document.getElementById('btn-add-cat-exp').addEventListener('click', () => addRef('new-cat-exp', state.categoriesExpense, 'Kategori'));
     document.getElementById('btn-add-cat-inc').addEventListener('click', () => addRef('new-cat-inc', state.categoriesIncome, 'Kategori'));
     document.getElementById('btn-add-method').addEventListener('click', () => addRef('new-method', state.paymentMethods, 'Metode bayar'));
+    document.querySelectorAll('[data-debt-quick]').forEach(btn => btn.addEventListener('click', () => {
+      const item = btn.dataset.debtQuick;
+      const target = item === 'utang-in' ? state.categoriesIncome : state.categoriesExpense;
+      const name = item === 'utang-in' ? 'Pinjaman Masuk (Utang)' : 'Bayar Utang';
+      if (!target.includes(name)) target.push(name);
+      saveState(); renderAll(); showToast('Kategori ' + name + ' ditambahkan');
+    }));
 
     // Backup & Restore
     document.getElementById('btn-sheets-pull')?.addEventListener('click', () => pullFromSheets());
@@ -5583,11 +5646,11 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
       showToast('CSV Transaksi diunduh');
     });
     document.getElementById('btn-export-debt-csv').addEventListener('click', () => {
-      const hdr = ['Nama Peminjam','Keperluan & Rincian','Tgl Pinjam','Nominal Pinjam','Sudah Dibayar','Sisa Belum Kembali','Status'];
-      const rows = state.debts.map(d => [d.name, d.desc, d.date, d.amount, d.paid, d.lunas ? 0 : Math.max(0, d.amount - d.paid), d.lunas ? 'Lunas' : 'Aktif']);
+      const hdr = ['ID','Jenis','Nama Pihak','Keperluan & Rincian','Tanggal','Jatuh Tempo','Nominal','Terbayar','Sisa','Status','Dompet'];
+      const rows = state.debts.map(d => [d.id, d.type || 'piutang', d.name, d.desc, d.date, d.dueDate || '', d.amount, d.paid, d.lunas ? 0 : Math.max(0, d.amount - d.paid), d.lunas ? 'Lunas' : 'Aktif', d.wallet || '']);
       const csv = [hdr, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
-      downloadFile(`piutang_artabaki_${todayISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
-      showToast('CSV Piutang diunduh');
+      downloadFile(`utang_piutang_artabaki_${todayISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+      showToast('CSV Utang & Piutang diunduh');
     });
     document.getElementById('btn-reset-empty').addEventListener('click', async () => {
       if (!(await askConfirm('Kosongkan data lokal?', 'Semua data di HP ini akan dihapus. Google Sheets tidak berubah.\nPastikan sudah Cadangkan JSON dulu.', 'Kosongkan'))) return;
@@ -5647,6 +5710,13 @@ a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, 
         askAmount('Catat Pembayaran', `Dari ${d.name}, sisa pinjaman ${formatRupiah(sisa)}`, sisa, bayar => {
           d.paid = Math.min(d.amount, d.paid + bayar);
           if (d.paid >= d.amount) d.lunas = true;
+          if (d.autoRecord && d.wallet) {
+            state.transactions.push({ id: uid('tx'), date: todayISO(),
+              type: d.type === 'utang' ? 'Pengeluaran' : 'Pemasukan',
+              category: d.type === 'utang' ? 'Bayar Utang' : 'Pelunasan Piutang',
+              desc: `${d.type === 'utang' ? 'Pembayaran utang ke' : 'Penerimaan piutang dari'} ${d.name}`,
+              method: d.wallet, note: d.desc, amount: bayar, status: 'Lunas', cek: false });
+          }
           saveState(); renderAll(); showToast('Pembayaran dicatat ✓');
         });
       }
