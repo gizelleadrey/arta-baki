@@ -1,7 +1,10 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-v2.1';
+const CACHE_NAME = 'artabaki-v3.0';
 const APP_SHELL = [
-  './drive.js',
+  './auth.js',
+  './config.js',
+  './categories.js',
+  './money.js',
   './',
   './index.html',
   './manifest.json',
@@ -56,6 +59,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/config.js')) {
+    event.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => caches.match(req)));
+    return;
+  }
   if (url.pathname.endsWith('/sw.js')) return;
 
   /* Untuk navigasi HTML & manifest.json: network-first tanpa tertahan HTTP cache lama */
