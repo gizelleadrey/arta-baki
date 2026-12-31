@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-v1.1.0-release-20270101';
+const CACHE_NAME = 'artabaki-v1.2.0-batch4-about';
 const APP_SHELL = [
   './auth.js',
   './config.js',
@@ -7,10 +7,9 @@ const APP_SHELL = [
   './money.js',
   './',
   './index.html',
-  './manifest.json',
-  './privasi.html',
-  './syarat.html',
   './privacy.html',
+  './syarat.html',
+  './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -72,13 +71,7 @@ self.addEventListener('fetch', (event) => {
   const isNavigate = req.mode === 'navigate';
   const isManifest = url.pathname.endsWith('/manifest.json');
   if (isNavigate || isManifest) {
-    const path = url.pathname;
-    const cacheKey = isNavigate
-      ? (path.endsWith('/privasi.html') ? './privasi.html'
-        : path.endsWith('/syarat.html') ? './syarat.html'
-        : path.endsWith('/privacy.html') ? './privacy.html'
-        : './index.html')
-      : './manifest.json';
+    const cacheKey = isNavigate ? './index.html' : './manifest.json';
     event.respondWith(
       fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
@@ -130,39 +123,4 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-});
-
-
-/* Web Push receiver. Delivery is NOT active until a VAPID sender/backend is configured. */
-self.addEventListener('push', (event) => {
-  let payload = {};
-  try { payload = event.data ? event.data.json() : {}; }
-  catch (e) { payload = { body: event.data ? event.data.text() : '' }; }
-  const title = payload.title || 'Arta Baki';
-  const options = {
-    body: payload.body || 'Ada pengingat baru untukmu.',
-    icon: './icons/icon-192.png',
-    badge: './icons/icon-monochrome-192.png',
-    tag: payload.tag || 'arta-baki-web-push',
-    data: { url: payload.url || './' },
-    renotify: false
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const requested = new URL((event.notification.data && event.notification.data.url) || './', self.location.origin);
-  const target = requested.origin === self.location.origin ? requested.href : self.location.origin + '/';
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        await client.focus();
-        if ('navigate' in client && client.url !== target) await client.navigate(target);
-        return;
-      }
-    }
-    if (self.clients.openWindow) await self.clients.openWindow(target);
-  })());
 });
