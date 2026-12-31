@@ -146,9 +146,8 @@
     const box = document.createElement('main');
     box.id = 'login-screen';
     box.innerHTML = `<div class="login-box stack-md"><img src="./icons/icon-192.png" alt="Logo Arta Baki" width="68" height="68" style="display:block;margin:0 auto 8px;border-radius:18px;object-fit:cover"><h1 style="margin:0">Arta Baki</h1>
-      <p>Catat keuangan harian dengan tenang, langsung tersimpan di Google Drive-mu.</p>
-      <div class="login-benefits"><span>Terpisah per akun Google</span><span>Sinkron antar perangkat</span></div>
-      <button type="button" class="btn btn-primary" id="login-btn" style="min-height:52px">Lanjutkan dengan Google</button>
+      <p class="login-tagline">Catat artamu, jaga bakimu.</p>
+      <button type="button" class="login-google-btn" id="login-btn"><span class="google-g" aria-hidden="true">G</span><span>Masuk dengan Google</span></button>
       <p class="text-muted" id="login-msg" role="alert">${configured ? '' : 'Konfigurasi belum lengkap: isi GOOGLE_CLIENT_ID di config.js.'}</p>
       <p class="text-muted login-privacy">Hanya mengakses spreadsheet buatan Arta Baki. File Drive lain tetap aman.<br><a href="/privasi.html">Kebijakan Privasi</a></p></div>`;
     document.body.appendChild(box);
@@ -161,7 +160,7 @@
       run.catch(e => {
         box.querySelector('#login-msg').textContent = friendly(e);
         btn.disabled = false;
-        btn.textContent = 'Lanjutkan dengan Google';
+        btn.innerHTML = '<span class="google-g" aria-hidden="true">G</span><span>Masuk dengan Google</span>';
       });
     };
   }
@@ -183,6 +182,12 @@
     <p style="margin:0 0 12px"><a class="drive-link" id="gd-open-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Buka Spreadsheet di Drive</a></p>
     <div class="row-wrap"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" id="gd-load">Ambil dari Drive</button><button type="button" class="btn btn-outline" id="gd-grant">Berikan Izin Drive</button><button type="button" class="btn btn-outline btn-sm" id="gd-format">Rapikan Format Sheet</button></div>`;
   nick.closest('.card').after(card);
+  // Profil dan sinkronisasi selalu menjadi dua bagian pertama di Pengaturan.
+  const settingsStack = document.querySelector('#view-atur .stack-lg');
+  if (settingsStack) {
+    settingsStack.insertBefore(card, settingsStack.firstElementChild);
+    settingsStack.insertBefore(nick.closest('.card'), card);
+  }
   const status = m => { document.getElementById('gd-status').textContent = m; };
   const when = () => !driveGranted ? 'Belum diberi izin Drive · Data tetap tersimpan di perangkat ini.' : get(key('stamp')) ? 'Terhubung · Sinkron terakhir: ' + new Date(get(key('stamp'))).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Terhubung · Belum pernah disimpan';
   status(when());
