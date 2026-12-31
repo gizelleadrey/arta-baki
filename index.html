@@ -207,11 +207,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mark {
   width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
-  background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2));
+  background: transparent;
   color: var(--champagne);
-  display: grid; place-items: center;
-  box-shadow: 0 6px 14px rgba(112, 45, 67, 0.22);
+  display: block; overflow: hidden;
+  box-shadow: 0 6px 14px rgba(112, 45, 67, 0.18);
 }
+.brand-mark img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .brand-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -1545,186 +1546,156 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 .login-box { max-width: 380px; text-align: center; }
 .login-box li { text-align: left; margin-bottom: 4px; }
 
-.about-entry-card{margin-top:2px}.about-modal-content{min-width:0}.about-hero{display:flex;align-items:center;gap:14px;padding:15px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border)}.about-hero img{flex:0 0 60px;border-radius:14px}.about-hero h3{margin:0 0 3px;font-size:20px}.about-hero p{margin:0;color:var(--muted);font-size:13px}.about-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.about-pills span{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}.about-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.about-actions .btn{min-width:0;white-space:normal}.about-section{border:1px solid var(--border);border-radius:15px;padding:14px;background:var(--surface)}.about-section h3{font-size:14px;margin:0 0 11px}.about-creator{display:flex;align-items:center;gap:10px}.about-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:#fff;font-weight:800}.about-creator strong,.about-creator small{display:block}.about-creator small{color:var(--muted);margin-top:2px}.about-contact{margin:10px 0;font-size:13px;overflow-wrap:anywhere}.about-contact a{color:var(--primary)}.about-row{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;text-align:left;color:var(--text);background:transparent;border:0;border-top:1px solid var(--border);padding:9px 2px;font:inherit}.about-row span{flex:1}.about-row small{color:var(--muted)}.about-row b{font-size:20px;color:var(--muted)}.about-footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.6;margin:0}.about-faq details{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}.about-faq summary{cursor:pointer;font-weight:650;font-size:13px}.about-faq details p{margin:9px 0 0;color:var(--muted);font-size:13px;line-height:1.55}.about-help-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border);font-size:13px}.about-checkbox{display:flex;align-items:flex-start;gap:8px;font-size:13px}@media(max-width:420px){.about-actions{grid-template-columns:1fr}}
+/* Batch 1: prevent accidental text selection on touch UI; keep real content editable/selectable. */
+body, body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable="true"], [contenteditable=""], .selectable, [data-selectable="true"],
+a[href^="mailto:"], .transaction-note, .tx-note, .tx-description, .money-value, .amount-value {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+#login-screen { padding: 20px; }
+.login-box { width: min(100%, 410px); padding: 28px 24px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-md); }
+.login-logo { display:block; width:76px; height:76px; object-fit:cover; border-radius:20px; margin:0 auto 18px; }
+.login-box h1 { letter-spacing:-.035em; }
+.login-box .login-subtitle {
+  color:var(--primary); line-height:1.55; margin:12px 0 26px;
+  font-family: Georgia, "Times New Roman", serif; font-size:clamp(17px,4.4vw,20px);
+  font-style:italic; font-weight:500; letter-spacing:.015em;
+}
+.login-box .login-subtitle::before, .login-box .login-subtitle::after {
+  content:""; display:inline-block; width:18px; height:1px; vertical-align:middle;
+  background:var(--champagne); margin:0 9px 5px;
+}
+.login-points { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; padding:0; margin:0 0 22px; list-style:none; }
+.login-points li { margin:0; padding:7px 10px; border-radius:999px; background:var(--primary-soft); color:var(--text-soft); font-size:12px; }
+.login-note { font-size:12px; line-height:1.6; margin:16px 0 0; color:var(--muted); }
+.login-note a { color:var(--primary); font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.login-warning { margin:12px 0; padding:12px 14px; border:1px solid var(--champagne); border-radius:14px; background:var(--champagne-soft); color:var(--text); font-size:13px; line-height:1.55; text-align:left; }
+.login-warning[hidden] { display:none !important; }
+.login-secondary { margin-top:10px; width:100%; }
+@media (max-width:420px) {
+  .login-box { padding:24px 18px; }
+  .login-logo { width:68px; height:68px; border-radius:18px; }
+}
+
+
+/* Batch 3: brand, wallets, and About page */
+.brand-mark { background:transparent; box-shadow:0 5px 14px rgba(112,45,67,.16); }
+.brand-mark img { width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block; }
+.wallet-setting-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,1.2fr) auto auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border); }
+.wallet-setting-name { min-width:0;overflow-wrap:anywhere; }
+.wallet-setting-name .text-muted { font-size:11px;margin-top:2px; }
+.wallet-setting-balance { margin:0;min-width:0; }
+.wallet-amount-wrap { position:relative; }
+.wallet-amount-wrap > span:not(.money-wrap) { position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none; }
+.wallet-amount-wrap .input { min-height:42px;padding-left:40px;font-variant-numeric:tabular-nums; }
+.about-entry { width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:62px; }
+.about-entry > span:first-child { display:flex;flex-direction:column;gap:3px;flex:1; }
+.about-entry small { color:var(--muted);font-size:12px;font-weight:400; }
+.about-version-badge,.about-badges span { border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:700;padding:4px 8px; }
+.about-page-head { display:flex;align-items:center;gap:12px;margin:4px 0 16px; }
+.about-page-head .page-title { margin:0; }
+.about-hero { position:relative;display:flex;align-items:center;gap:14px;padding:17px;overflow:hidden; }
+.about-watermark { position:absolute;right:8px;top:-35px;font-size:150px;line-height:1;font-weight:900;color:var(--primary);opacity:.045;pointer-events:none; }
+.about-logo { position:relative;width:62px;height:62px;border-radius:17px;object-fit:cover;flex-shrink:0; }
+.about-hero-copy { position:relative;min-width:0; }
+.about-hero-copy h2 { margin:0 0 3px;font-size:18px; }
+.about-hero-copy p { margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.45; }
+.about-badges { display:flex;flex-wrap:wrap;gap:5px; }
+.about-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 18px; }
+.about-action { display:flex;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 5px;flex-direction:column;font-size:12px; }
+.about-action-icon { display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:19px;font-weight:700; }
+.about-section { margin:14px 0; }
+.about-section h3 { margin:0 0 8px;font-size:14px; }
+.about-creator { display:flex;align-items:center;gap:11px;width:100%;text-align:left;min-height:62px;padding:10px 13px; }
+.creator-avatar { display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--hero-bg-2));color:var(--champagne);font-weight:800; }
+.creator-copy { display:flex;flex-direction:column;gap:2px;flex:1; }
+.creator-copy small { color:var(--muted);font-size:11px; }
+.about-chevron { font-size:24px;color:var(--muted); }
+.about-info-list { padding:0 13px; }
+.about-info-list button,.about-info-list a { display:flex;align-items:center;gap:10px;width:100%;min-height:49px;padding:8px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left;text-decoration:none;font:inherit;cursor:pointer; }
+.about-info-list > :last-child { border-bottom:0; }
+.about-info-list span { width:22px;color:var(--primary);font-size:17px;text-align:center; }
+.about-info-list strong { flex:1;font-size:12px; }
+.about-info-list small { color:var(--muted);font-size:10px; }
+.about-info-list b { color:var(--muted);font-size:20px;font-weight:400; }
+.about-footer { text-align:center;color:var(--muted);font-size:10px;line-height:1.7;padding:10px 0 18px; }
+.menu-about-link { width:100%;display:flex;justify-content:space-between;align-items:center;margin:10px 0 0; }
+.about-modal-note { font-size:11px;color:var(--muted);line-height:1.5; }
+.about-contact-value { user-select:text;-webkit-user-select:text;overflow-wrap:anywhere; }
+.about-feedback-text { user-select:text;-webkit-user-select:text; }
+.about-modal-actions { display:flex;gap:8px;flex-wrap:wrap; }
+.about-feedback-types { display:flex;gap:7px;flex-wrap:wrap; }
+.about-feedback-types .chip-btn[aria-pressed="true"] { background:var(--primary);color:#fff;border-color:var(--primary); }
+@media (max-width:560px) {
+  .wallet-setting-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 10px; }
+  .wallet-setting-name,.wallet-setting-balance { grid-column:1 / -1; }
+  .wallet-setting-row > button { width:100%;min-height:40px; }
+  .about-hero { align-items:flex-start;padding:14px; }
+  .about-logo { width:54px;height:54px;border-radius:15px; }
+  .about-action { min-height:78px; }
+}
+
+/* Batch 2: custom wallet and Drive spreadsheet details */
+#gd-open-link { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.money-quick { display: none; }
+.money-wrap:focus-within + .money-quick { display: flex; }
+.wallet-setting-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(145px,1.2fr) auto auto; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
+.wallet-setting-name { min-width:0; overflow-wrap:anywhere; }
+.wallet-setting-name .text-muted { font-size:11px; margin-top:2px; }
+.wallet-setting-balance { margin:0; min-width:0; }
+.wallet-amount-wrap { position:relative; }
+.wallet-amount-wrap > span:not(.money-wrap) { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; pointer-events:none; }
+.wallet-amount-wrap .input { min-height:42px; padding-left:40px; font-variant-numeric:tabular-nums; }
+@media (max-width: 560px) {
+  .wallet-setting-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px 10px; }
+  .wallet-setting-name, .wallet-setting-balance { grid-column:1 / -1; }
+  .wallet-setting-row > button { width:100%; min-height:40px; }
+}
+
+/* Wallet settings layout: one clear card row per wallet on mobile. */
+.wallet-setting-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(180px,1.15fr) auto auto;
+  align-items:end;
+  gap:12px;
+  padding:14px;
+  margin:0 0 10px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--surface-2);
+}
+.wallet-setting-name { align-self:center; min-width:0; }
+.wallet-setting-name strong { display:block; font-size:14px; line-height:1.35; }
+.wallet-setting-balance { width:100%; max-width:none; }
+.wallet-amount-wrap { min-width:0; }
+.wallet-amount-wrap > .money-wrap { width:100%; }
+.wallet-amount-wrap > .money-wrap > input { min-height:44px; }
+.wallet-setting-row > button { min-height:42px; white-space:nowrap; }
+@media (max-width:560px) {
+  .wallet-setting-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding:13px; }
+  .wallet-setting-name { grid-column:1 / -1; padding-bottom:2px; }
+  .wallet-setting-balance { grid-column:1 / -1; }
+  .wallet-setting-row > button { width:100%; min-width:0; }
+}
+/* Batch 3.1: notification center and local reminder controls */
+#btn-bell { position: relative; }
+#hamburger-badge { min-width: 17px; height: 17px; padding: 0 4px; align-items: center; justify-content: center; font-size: 10px; }
+#notification-settings-card .field { max-width: 260px; }
+#notification-settings-card .btn { min-height: 40px; }
+@media (max-width: 480px) {
+  #notification-settings-card .row-wrap { align-items: stretch; }
+  #notification-settings-card .row-wrap .btn { flex: 1 1 150px; }
+}
+.wallet-amount-wrap > .money-wrap { position: relative; top: auto; left: auto; transform: none; pointer-events: auto; color: var(--text); }
 </style>
 <script>if (!localStorage.getItem('artabaki_sub')) document.documentElement.classList.add('locked');</script>
-<style>html.locked body > :not(#login-screen) { display: none !important; }
-/* Pengaturan: tata letak saldo awal dan pengingat yang konsisten */
-.wallet-help {
-  margin: 10px 0 16px;
-  max-width: 62ch;
-  line-height: 1.55;
-  text-align: left;
-}
-.wallet-opening-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  width: 100%;
-}
-.wallet-opening-form .field {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-  overflow: visible;
-}
-.wallet-opening-form .field > label {
-  display: block;
-  width: 100%;
-  margin: 0;
-  line-height: 1.4;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 650;
-}
-.wallet-opening-form .money-wrap {
-  display: flex;
-  flex: none;
-  position: relative;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  height: 48px;
-}
-.wallet-opening-form .money-wrap > span {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  line-height: 1;
-}
-.wallet-opening-form .money-wrap > input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 48px;
-  box-sizing: border-box;
-  padding-left: 44px !important;
-  line-height: 1.4;
-}
-.wallet-opening-form .money-quick {
-  display: none;
-}
-.wallet-opening-form > div:last-child {
-  width: 100%;
-  margin-top: 2px;
-}
-.wallet-opening-form > div:last-child .btn {
-  min-height: 46px;
-}
-.reminder-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-}
-.reminder-card > h2,
-.reminder-section > h3 {
-  margin: 0;
-  text-align: left;
-  line-height: 1.4;
-}
-.reminder-intro {
-  margin: 8px 0 14px;
-  max-width: 62ch;
-  line-height: 1.55;
-  text-align: left;
-}
-.reminder-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: var(--income-soft);
-  color: var(--income);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.reminder-status .status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--income);
-  flex: 0 0 auto;
-}
-.reminder-section {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  margin-top: 20px;
-  width: 100%;
-}
-.reminder-section > label {
-  display: block;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.4;
-  text-align: left;
-}
-.reminder-section > .input {
-  width: 100%;
-  max-width: 420px;
-  min-height: 46px;
-}
-.reminder-section > p,
-.reminder-note {
-  margin: 0;
-  max-width: 62ch;
-  font-size: 13px;
-  line-height: 1.6;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.reminder-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
-}
-.reminder-actions > .btn {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  white-space: normal;
-  line-height: 1.35;
-  text-align: center;
-}
-.reminder-actions > .btn:disabled,
-.webpush-section > .btn:disabled {
-  opacity: .62;
-  cursor: not-allowed;
-}
-.reminder-note {
-  margin-top: 12px;
-}
-.webpush-section {
-  padding-top: 16px;
-  margin-top: 18px;
-  border-top: 1px solid var(--border);
-}
-.webpush-section > .btn {
-  align-self: flex-start;
-  min-height: 42px;
-  margin-top: 4px;
-  white-space: normal;
-  line-height: 1.35;
-  text-align: center;
-}
-@media (max-width: 560px) {
-  .wallet-opening-form { gap: 15px; }
-  .reminder-actions { grid-template-columns: minmax(0, 1fr); }
-  .reminder-actions > .btn { width: 100%; }
-  .webpush-section > .btn { width: 100%; }
-}
-</style>
+<style>html.locked body > :not(#login-screen) { display: none !important; }</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -1746,11 +1717,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
         <div class="brand" id="mobile-brand-home" title="Kembali ke Beranda" style="cursor:pointer">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="3"/>
-              <path d="M2 10h20"/>
-              <path d="M16 14h4"/>
-            </svg>
+            <img src="./icons/icon-192.png" alt="" width="38" height="38">
           </div>
           <div style="min-width:0">
             <h1 class="brand-title">Arta Baki</h1>
@@ -1776,9 +1743,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   <aside class="desktop-sidebar" aria-label="Navigasi samping">
     <div class="sidebar-brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M16 14h4"/>
-        </svg>
+        <img src="./icons/icon-192.png" alt="" width="38" height="38">
       </div>
       <div style="min-width:0">
         <div class="sidebar-brand-title">Arta Baki</div>
@@ -1802,7 +1767,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="piutang" aria-selected="false">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Piutang</span>
+        <span>Utang &amp; Piutang</span>
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="belanja" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span>Belanja Online</span><span class="queue-badge" id="sidebar-orders-badge" style="display:none;margin-left:auto"></span></button>
       <button type="button" class="nav-btn" role="tab" data-view="atur" aria-selected="false">
@@ -2094,7 +2059,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       </div>
     </section>
 
-    <!-- VIEW 4: PIUTANG -->
+    <!-- VIEW 4: UTANG & PIUTANG -->
     <section id="view-belanja" class="view-panel" role="tabpanel" aria-label="Belanja Online">
       <div class="page-head"><div><h2 class="page-title">Belanja Online</h2><p class="page-desc">Pantau pesanan aktif, pengiriman, dan pembayaranmu.</p></div>
         <button type="button" class="btn btn-primary" id="btn-add-order">+ Catat pesanan</button></div>
@@ -2106,16 +2071,20 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       </div>
     </section>
 
-    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Piutang">
+    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Utang & Piutang">
       <div class="page-head">
         <div>
-          <h2 class="page-title">Catatan Piutang</h2>
-          <p class="page-desc">Lacak pinjaman ke orang lain, cicilan masuk, dan pelunasan.</p>
+          <h2 class="page-title">Utang &amp; Piutang</h2>
+          <p class="page-desc">Kelola uang yang dipinjam orang lain dan kewajiban bayarmu.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-add-debt">+ Catat piutang</button>
+        <button type="button" class="btn btn-primary" id="btn-add-debt">+ Catat baru</button>
       </div>
 
       <div class="stack-md">
+        <div class="quick-chips" role="group" aria-label="Jenis catatan">
+          <button type="button" class="chip-btn" data-debt-type="piutang" aria-pressed="true">Piutang</button>
+          <button type="button" class="chip-btn" data-debt-type="utang" aria-pressed="false">Utang</button>
+        </div>
         <div class="debt-kpi">
           <div class="metric-cell">
             <span class="metric-label">Total Pernah Dipinjam</span>
@@ -2136,6 +2105,10 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           <button type="button" class="chip-btn" data-debt-filter="aktif" aria-pressed="false">Aktif</button>
           <button type="button" class="chip-btn" data-debt-filter="lunas" aria-pressed="false">Lunas</button>
         </div>
+        <div class="row-wrap" style="gap:7px">
+          <button type="button" class="btn btn-sm btn-soft" data-debt-quick="utang-in" hidden>+ Pinjaman Masuk (Utang)</button>
+          <button type="button" class="btn btn-sm btn-soft" data-debt-quick="utang-out" hidden>+ Bayar Utang</button>
+        </div>
 
         <div class="card" style="padding:12px">
           <div id="debt-list-mobile" class="mobile-only stack-sm"></div>
@@ -2149,7 +2122,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       <div class="page-head">
         <div>
           <h2 class="page-title">Pengaturan</h2>
-          <p class="page-desc">Pasang aplikasi, tema warna, saldo awal, cadangan JSON/CSV, dan kategori.</p>
         </div>
       </div>
 
@@ -2209,49 +2181,38 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
               <button type="button" class="btn btn-outline btn-sm" id="btn-atur-controls">Batas Bulanan</button>
             </div>
           </div>
-          <p class="text-muted wallet-help">Isi saldo yang tersedia di setiap dompet saat mulai menggunakan Arta Baki. Nilai ini menjadi titik awal perhitungan saldo; transaksi berikutnya akan menambah atau menguranginya.</p>
-          <form id="form-wallets" class="wallet-opening-form">
-            <div class="field">
-              <label for="w-tunai">Tunai / Cash</label>
-              <input type="number" id="w-tunai" class="input tabular" min="0" step="1" required>
-            </div>
-            <div class="field">
-              <label for="w-bank">Rekening Bank</label>
-              <input type="number" id="w-bank" class="input tabular" min="0" step="1" required>
-            </div>
-            <div class="field">
-              <label for="w-ewallet">E-Wallet</label>
-              <input type="number" id="w-ewallet" class="input tabular" min="0" step="1" required>
-            </div>
-            <div style="grid-column: 1 / -1">
-              <button type="submit" class="btn btn-primary">Simpan saldo awal</button>
-            </div>
-          </form>
-        </article>
-
-                <!-- Notifikasi & Pengingat -->
-        <article class="card reminder-card">
-          <h2>Notifikasi &amp; Pengingat</h2>
-          <p class="text-muted reminder-intro">Pengaturan pengingat akan tersedia setelah layanan notifikasi lokal selesai dihubungkan.</p>
-          <div class="reminder-status"><span class="status-dot"></span><span>Pengingat lokal · belum dikonfigurasi</span></div>
-          <div class="reminder-section">
-            <label for="reminder-time">Waktu pemeriksaan harian (rencana)</label>
-            <input type="time" id="reminder-time" class="input" value="09:00">
-            <p class="text-muted">Jadwal ini belum dijalankan. Pengingat lokal akan memeriksa data saat aplikasi dibuka setelah fitur diaktifkan.</p>
-          </div>
-          <div class="reminder-actions">
-            <button type="button" class="btn btn-primary" id="btn-reminder-enable" disabled>Pengingat lokal belum aktif</button>
-            <button type="button" class="btn btn-outline" id="btn-reminder-test" disabled>Tes notifikasi</button>
-          </div>
-          <p class="text-muted reminder-note">Tombol pengingat dan tes saat ini dinonaktifkan karena mesin notifikasi lokal belum terhubung.</p>
-          <div class="reminder-section webpush-section">
-            <h3>Web Push</h3>
-            <p class="text-muted">Pengiriman notifikasi dari server saat aplikasi tertutup belum tersedia. Tombol akan dapat digunakan setelah konfigurasi VAPID dan endpoint server selesai.</p>
-            <button type="button" class="btn btn-outline" id="btn-webpush-setup" disabled aria-disabled="true">Daftarkan Web Push · Belum tersedia</button>
+          <p class="text-muted mb-3" style="margin-top:0">Nilai dasar sebelum dihitung dengan transaksi yang sudah tercatat dan transfer.</p>
+          <div id="wallet-settings-list" class="stack-sm"></div>
+          <div class="row-wrap" style="margin-top:12px">
+            <button type="button" class="btn btn-outline" id="btn-add-wallet">+ Tambah dompet</button>
           </div>
         </article>
 
-        <!-- Sinkronisasi Google Sheets -->
+        <article class="card" id="notification-settings-card">
+          <div class="row-between" style="gap:12px;align-items:flex-start">
+            <div>
+              <h3 style="margin:0 0 5px">Notifikasi &amp; Pengingat</h3>
+              <p class="text-muted" style="margin:0;font-size:12px">Pengingat lokal diperiksa saat Arta Baki terbuka. Browser tidak menjamin pengingat berjalan ketika aplikasi ditutup.</p>
+            </div>
+            <span class="badge badge-neutral" id="notif-local-status">Belum diaktifkan</span>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label for="notif-time">Waktu pengingat harian</label>
+            <input type="time" id="notif-time" class="input" value="09:00">
+            <small class="text-muted">Jika aplikasi sedang terbuka pada atau setelah waktu ini, Arta Baki memeriksa pengingat dan mengirim maksimal satu ringkasan per hari.</small>
+          </div>
+          <div class="row-wrap" style="margin-top:10px">
+            <button type="button" class="btn btn-primary" id="btn-notif-enable">Aktifkan pengingat lokal</button>
+            <button type="button" class="btn btn-outline" id="btn-notif-test">Tes notifikasi</button>
+          </div>
+          <div class="text-muted" id="notif-permission-detail" style="font-size:12px;margin-top:8px">Izin notifikasi belum diminta.</div>
+          <div class="divider" style="margin:14px 0"></div>
+          <div class="small-strong">Web Push</div>
+          <p class="text-muted" id="webpush-status" style="font-size:12px;margin:5px 0 8px">Belum aktif. Memerlukan konfigurasi VAPID dan layanan pengirim di server sebelum notifikasi dapat dikirim saat aplikasi tertutup.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-webpush-setup" hidden>Daftarkan perangkat untuk Web Push</button>
+        </article>
+
+                <!-- Sinkronisasi Google Sheets -->
         <div class="card"><h3 style="margin:0 0 10px">Profil</h3>
           <div class="field"><label for="nick-input">Nama panggilan</label><input type="text" id="nick-input" class="input" maxlength="20" placeholder="Misal: Rani"></div></div>
         <article class="card" hidden>
@@ -2273,7 +2234,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         <!-- Backup & Restore -->
         <article class="card">
           <h2>Cadangan &amp; Ekspor Data</h2>
-          <p class="text-muted mt-2 mb-3">Selalu cadangkan file JSON secara berkala. Semua data disimpan lokal di HP kamu.</p>
+          <p class="text-muted mt-2 mb-3">Cadangkan file JSON secara berkala ke perangkatmu. Sinkronisasi Google Drive dikelola terpisah melalui kartu Sinkronisasi Google Drive.</p>
           <div class="row-wrap">
             <button type="button" class="btn btn-primary" id="btn-export-json">Cadangkan JSON</button>
             <label class="btn btn-outline" style="cursor:pointer">
@@ -2281,7 +2242,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
               <input type="file" id="input-import-json" accept="application/json,.json" style="display:none">
             </label>
             <button type="button" class="btn btn-outline" id="btn-export-tx-csv">CSV Transaksi</button>
-            <button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Piutang</button>
+            <button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Utang &amp; Piutang</button>
             <button type="button" class="btn btn-danger-outline" id="btn-reset-empty">Kosongkan Data</button>
           </div>
         </article>
@@ -2315,13 +2276,52 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           </div>
         </article>
 
+        <button type="button" class="card about-entry" id="btn-about-open">
+          <span><strong>Tentang Arta Baki</strong><small>Versi, bantuan, dan informasi aplikasi</small></span>
+          <span class="about-version-badge" id="about-version-settings">v1.0.0</span><span aria-hidden="true">›</span>
+        </button>
         <article class="card-muted">
           <div class="small-strong" hidden>Penyimpanan: <span id="storage-status-label">Memeriksa...</span></div>
           <div class="text-muted mt-2">Mode offline: <span id="sw-status-label">Memeriksa Service Worker...</span></div>
         </article>
       </div>
-    <article class="card about-entry-card"><div class="row-between" style="gap:12px;align-items:center"><div><h2 style="margin:0 0 4px">Tentang Arta Baki</h2><p class="text-muted" style="margin:0">Kenali aplikasi, dapatkan bantuan, atau kirim masukan.</p></div><span class="badge badge-neutral">v1.2.0</span></div><button type="button" class="btn btn-outline" id="btn-about-open" style="width:100%;margin-top:14px">Lihat Tentang Arta Baki</button></article>
-</section>
+    </section>
+
+    <!-- ABOUT: TENTANG ARTA BAKI -->
+    <section id="view-about" class="view-panel" role="tabpanel" aria-label="Tentang Arta Baki">
+      <div class="about-page-head">
+        <button type="button" class="btn btn-outline btn-icon" id="btn-about-back" aria-label="Kembali">←</button>
+        <h2 class="page-title">Tentang Arta Baki</h2>
+      </div>
+      <article class="card about-hero">
+        <div class="about-watermark" aria-hidden="true">A</div>
+        <img src="./icons/icon-192.png" alt="Logo Arta Baki" class="about-logo">
+        <div class="about-hero-copy"><h2>Arta Baki</h2><p>Catatan keuangan harian yang tersimpan di Google Drive-mu.</p>
+          <div class="about-badges"><span id="about-version">v1.0.0</span><span>PWA</span><span id="about-channel">Beta</span></div>
+        </div>
+      </article>
+      <div class="about-actions">
+        <button type="button" class="card about-action" id="about-help"><span class="about-action-icon">?</span><strong>Bantuan</strong></button>
+        <button type="button" class="card about-action" id="about-feedback"><span class="about-action-icon">✎</span><strong>Masukan</strong></button>
+        <button type="button" class="card about-action" id="about-share"><span class="about-action-icon">↗</span><strong>Bagikan</strong></button>
+      </div>
+      <section class="about-section">
+        <h3>Kreator</h3>
+        <button type="button" class="card about-creator" id="about-creator">
+          <span class="creator-avatar">A</span><span class="creator-copy"><strong>Alfia</strong><small>Pencipta &amp; Pengembang</small></span><span class="about-chevron">›</span>
+        </button>
+      </section>
+      <section class="about-section">
+        <h3>Informasi &amp; Aplikasi</h3>
+        <div class="card about-info-list">
+          <button type="button" data-about-info="changelog"><span>◷</span><strong>Catatan Perubahan</strong><small id="about-changelog-version">v1.0.0</small><b>›</b></button>
+          <button type="button" data-about-info="update"><span>↻</span><strong>Cek Pembaruan</strong><b>›</b></button>
+          <a href="./privasi.html"><span>⌑</span><strong>Kebijakan Privasi</strong><b>›</b></a>
+          <a href="./syarat.html"><span>▤</span><strong>Persyaratan Layanan</strong><b>›</b></a>
+        </div>
+      </section>
+      <footer class="about-footer">Didukung Google Drive &amp; Sheets API · Vercel<br>© 2026 Arta Baki</footer>
+    </section>
   </main>
 </div>
 
@@ -2331,9 +2331,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     <div class="menu-top">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M16 14h4"/>
-          </svg>
+          <img src="./icons/icon-192.png" alt="" width="38" height="38">
         </div>
         <div style="min-width:0">
           <div class="brand-title">Arta Baki</div>
@@ -2388,8 +2386,8 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </span>
           <span class="menu-nav-text">
-            <span class="menu-nav-title">Piutang</span>
-            <span class="menu-nav-sub">Lacak pinjaman, cicilan &amp; pelunasan</span>
+            <span class="menu-nav-title">Utang &amp; Piutang</span>
+            <span class="menu-nav-sub">Lacak pinjaman, utang, cicilan &amp; pelunasan</span>
           </span>
         </button>
         <button type="button" class="nav-btn menu-nav-btn" role="tab" data-view="belanja" aria-selected="false"><span class="menu-nav-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><span class="menu-nav-text"><span class="menu-nav-title">Belanja Online</span><span class="menu-nav-sub">Pantau pesanan, pengiriman &amp; pembayaran</span></span><span class="queue-badge" id="menu-orders-badge" style="display:none;margin-left:auto"></span></button>
@@ -2419,11 +2417,12 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     <div>
       <div class="menu-section-lbl">Sinkronisasi Google Drive</div>
       <div class="menu-quick-grid">
-        <button type="button" class="btn btn-outline" id="btn-menu-pull">Tarik Sheets</button>
-        <button type="button" class="btn btn-outline" id="btn-menu-push">Kirim Sheets</button>
+        <button type="button" class="btn btn-outline" id="btn-menu-pull">Ambil dari Drive</button>
+        <button type="button" class="btn btn-outline" id="btn-menu-push">Simpan ke Drive</button>
       </div>
     </div>
 
+    <button type="button" class="btn btn-outline menu-about-link" id="btn-menu-about">Tentang Arta Baki <span>›</span></button>
     <div class="menu-theme-wrap">
       <div class="menu-section-lbl">Tema Tampilan</div>
       <div class="menu-theme-row" role="group" aria-label="Pilih tema di menu">
@@ -2485,13 +2484,14 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   const HIDE_KEY = 'artabaki_hide_amounts';
   const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  const VIEWS = ['beranda','transaksi','anggaran','piutang','belanja','atur'];
+  const VIEWS = ['beranda','transaksi','anggaran','piutang','belanja','atur','about'];
   const CHART_COLORS_LIGHT = ['#702D43','#C58D9B','#3B6850','#825A2A','#6B5B7B','#B07268','#9E404F','#5A6B78'];
   const CHART_COLORS_DARK  = ['#C08096','#B5A2C5','#91B49F','#D2B995','#D98C91','#91465F','#A99BAE','#7FA1A8'];
 
   let storageOk = true;
   let deferredInstallPrompt = null;
   let activeView = 'beranda';
+  let aboutPreviousView = 'atur';
   let heroWallet = 'Semua';
   let txQuickFilter = 'all';
   let debtFilter = 'all';
@@ -2569,8 +2569,8 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       // 500.000 bawaan versi lama dianggap belum diatur
       spendingLimit: !raw.limitV2 && Number(raw.spendingLimit) === 500000 ? 0 : Math.max(0, Number(raw.spendingLimit) || 0),
       limitV2: true,
-      wallets: Array.isArray(raw.wallets) && raw.wallets.length >= 3
-        ? raw.wallets.map(w => ({ name: String(w.name || '').trim(), initial: Number(w.initial) || 0 })).filter(w => w.name)
+      wallets: Array.isArray(raw.wallets) && raw.wallets.length
+        ? raw.wallets.map(w => ({ name: String(w.name || '').trim(), initial: Number(w.initial) || 0, type: String(w.type || 'wallet'), isPocket: w.isPocket !== false })).filter(w => w.name)
         : base.wallets,
       transfers: Array.isArray(raw.transfers) ? raw.transfers.map((tr, i) => ({
         id: tr.id || ('tr-' + (i + 1) + '-' + Date.now()),
@@ -2664,6 +2664,10 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           name: String(db.name || ''),
           desc: String(db.desc || ''),
           date: String(db.date || todayISO()),
+          dueDate: String(db.dueDate || ''),
+          type: db.type === 'utang' ? 'utang' : 'piutang',
+          wallet: String(db.wallet || ''),
+          autoRecord: Boolean(db.autoRecord),
           amount: amt,
           paid: Math.min(amt, paid),
           lunas: Boolean(db.lunas || (amt > 0 && paid >= amt))
@@ -2703,6 +2707,17 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     if (abs >= 1e3) return `${Math.round(abs / 1e3)} rb`;
     return String(abs);
   }
+  function normalizeISODate(value) {
+    const raw = String(value || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+    const id = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (id) return `${id[3]}-${String(id[2]).padStart(2,'0')}-${String(id[1]).padStart(2,'0')}`;
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) {
+      return `${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`;
+    }
+    return '';
+  }
   function formatDateID(iso) {
     if (!iso || iso.length < 10) return iso || '-';
     const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
@@ -2719,16 +2734,18 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   }
 
   function mapMethodToWallet(method) {
-    // Kartu kredit/PayLater belum mengurangi uang; catat saat tagihan dibayar
-    if (/paylater|kartu kredit/i.test(method)) return '';
-    if (/^(qris|e-wallet)$|gopay|dana$|shopeepay|ovo/i.test(method)) return 'E-Wallet';
-    if (/rekening|transfer|\bva\b|bca|mandiri|\bbri\b|seabank/i.test(method)) return 'Rekening Bank';
-    return 'Tunai / Cash';
+    const value = String(method || '');
+    if (/paylater|kartu kredit/i.test(value)) return '';
+    const exact = state.wallets.find(w => w.name.toLowerCase() === value.toLowerCase() && w.isPocket !== false);
+    if (exact) return exact.name;
+    if (/^(e-wallet|qris)$/i.test(value) || /gopay|dana$|shopeepay|ovo/i.test(value)) return state.wallets.some(w => w.name === 'E-Wallet') ? 'E-Wallet' : '';
+    if (/rekening|transfer|\bva\b|bca|mandiri|\bbri\b|seabank/i.test(value)) return state.wallets.some(w => w.name === 'Rekening Bank') ? 'Rekening Bank' : '';
+    return state.wallets.some(w => w.name === 'Tunai / Cash') ? 'Tunai / Cash' : (state.wallets.find(w => w.isPocket !== false)?.name || '');
   }
 
   function computeWalletBalances() {
     const bal = {};
-    state.wallets.forEach(w => { bal[w.name] = Number(w.initial) || 0; });
+    state.wallets.filter(w => w.isPocket !== false).forEach(w => { bal[w.name] = Number(w.initial) || 0; });
     state.transactions.forEach(t => {
       if (t.status !== 'Lunas') return;
       const wName = mapMethodToWallet(t.method);
@@ -2968,31 +2985,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('modal-dialog').style.transform = '';
   }
 
-  function openAboutPage() {
-    const c=window.ARTA_BAKI_CONFIG||{}, version=c.APP_VERSION||'1.2.0', email=c.SUPPORT_EMAIL||'thvalfia@gmail.com';
-    openModal('Tentang Arta Baki',`<div class="about-modal-content stack-md">
-      <section class="about-hero"><img src="./icons/icon-192.png" width="60" height="60" alt="Ikon Arta Baki"><div><h3>Arta Baki</h3><p>Catat artamu, jaga bakimu.</p><div class="about-pills"><span>v${esc(version)}</span><span>PWA</span><span>${esc(c.APP_CHANNEL||'Penyempurnaan')}</span></div></div></section>
-      <div class="about-actions"><button class="btn btn-outline" data-about="faq">Bantuan</button><button class="btn btn-outline" data-about="feedback">Masukan</button><button class="btn btn-outline" data-about="share">Bagikan</button></div>
-      <section class="about-section"><h3>Kreator</h3><div class="about-creator"><span class="about-avatar">A</span><div><strong>Alfia</strong><small>Pencipta &amp; Pengembang</small></div></div><p class="about-contact"><a href="https://wa.me/${encodeURIComponent(c.SUPPORT_WHATSAPP||'6287793885814')}" target="_blank" rel="noopener">WhatsApp Business</a> · <a href="mailto:${encodeURIComponent(email)}">${esc(email)}</a></p><button class="btn btn-outline btn-sm" data-about="copy-email">Salin Email</button> <a class="btn btn-outline btn-sm" href="https://github.com/gizelleadrey" target="_blank" rel="noopener">Profil GitHub</a></section>
-      <section class="about-section"><h3>Informasi &amp; Aplikasi</h3><button class="about-row" data-about="changelog"><span>Catatan Perubahan</span><small>v${esc(version)}</small><b>›</b></button><button class="about-row" data-about="update"><span>Cek Pembaruan</span><b>›</b></button><button class="about-row" data-about="privacy"><span>Kebijakan Privasi</span><b>›</b></button><button class="about-row" data-about="terms"><span>Persyaratan Layanan</span><b>›</b></button></section>
-      <p class="about-footer">Didukung Google Drive &amp; Sheets API · Vercel<br>© 2027 Arta Baki</p></div>`);
-  }
-  function openAboutFAQ() {
-    const c=window.ARTA_BAKI_CONFIG||{};
-    openModal('Bantuan & FAQ',`<div class="about-faq stack-sm">
-      <details><summary>Apakah file lain di Google Drive saya aman?</summary><p>Izin drive.file membatasi akses pada file yang dibuat atau dibuka melalui aplikasi, bukan seluruh isi Drive.</p></details>
-      <details><summary>Bagaimana memasang Arta Baki ke layar utama?</summary><p>Android/Chrome: buka menu lalu pilih Instal aplikasi atau Tambahkan ke layar utama. iPhone: buka melalui Safari, pilih Bagikan, lalu Tambahkan ke Layar Utama.</p></details>
-      <details><summary>Apa yang terjadi jika izin Drive belum diberikan?</summary><p>Data lokal tetap dapat digunakan di perangkat ini. Sinkronisasi Google Drive belum aktif sampai izin diberikan.</p></details>
-      <details><summary>Bagaimana mencadangkan data dan pindah perangkat?</summary><p>Gunakan ekspor JSON pada menu Atur. Jika sinkronisasi Drive tersedia, masuk dengan akun Google yang sama dan gunakan Simpan ke Drive serta Ambil dari Drive.</p></details>
-      <details><summary>Mengapa data belum berubah di perangkat lain?</summary><p>Pastikan perubahan sudah disimpan ke Drive, lalu ambil kembali dari perangkat tujuan. Data lokal tidak otomatis berpindah perangkat.</p></details>
-      <div class="about-help-cta"><span>Masih butuh bantuan?</span><a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(c.SUPPORT_WHATSAPP||'6287793885814')}?text=${encodeURIComponent('#AB_BANTUAN · Arta Baki v'+(c.APP_VERSION||'1.2.0')+'\\nHalo, saya butuh bantuan terkait:')}">Chat WhatsApp</a></div></div>`);
-  }
-  function openAboutFeedback() {
-    const c=window.ARTA_BAKI_CONFIG||{};
-    openModal('Kritik, Saran & Lapor Bug',`<form id="about-feedback-form" class="stack-md"><label for="about-feedback-kind">Kategori masukan</label><select id="about-feedback-kind" class="input"><option value="SARAN|Saran Fitur">Saran Fitur</option><option value="BUG|Lapor Bug">Lapor Bug</option><option value="UMUM|Masukan Umum">Masukan Umum</option></select><label for="about-feedback-message">Pesan</label><textarea id="about-feedback-message" class="input" rows="5" required placeholder="Tuliskan masukan atau kendala..."></textarea><label class="about-checkbox"><input type="checkbox" id="about-feedback-device"> Sertakan info aplikasi &amp; perangkat (tanpa data keuangan)</label><button type="submit" class="btn btn-primary">Kirim via WhatsApp</button><button type="button" class="btn btn-outline" data-about="copy-feedback">Salin Pesan</button><small class="text-muted">WhatsApp terbuka agar pesan dapat ditinjau sebelum dikirim.</small></form>`);
-    document.getElementById('about-feedback-form').addEventListener('submit',e=>{e.preventDefault();const [tag,category]=document.getElementById('about-feedback-kind').value.split('|');const message=document.getElementById('about-feedback-message').value.trim();if(!message)return;const info=document.getElementById('about-feedback-device').checked?'\\nInfo: '+navigator.userAgent.slice(0,160):'';const body=`#AB_${tag} · Arta Baki v${c.APP_VERSION||'1.2.0'}\\nKategori: ${category}\\nPesan: ${message}${info}`;window.open(`https://wa.me/${encodeURIComponent(c.SUPPORT_WHATSAPP||'6287793885814')}?text=${encodeURIComponent(body)}`,'_blank','noopener');});
-  }
-
   function setupSheetSwipe() {
     const grab = document.getElementById('sheet-grab');
     const head = document.getElementById('modal-head');
@@ -3034,18 +3026,14 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     anggaran: 'ANGGARAN',
     piutang: 'PIUTANG',
     belanja: 'BELANJA ONLINE',
-    atur: 'ATUR'
+    atur: 'ATUR',
+    about: 'TENTANG ARTA BAKI'
   };
   let headerDateStr = '';
 
   function updateHeaderSub() {
     const lbl = document.getElementById('mobile-date-label');
-    if (lbl && headerDateStr) {
-      const now = new Date();
-      lbl.textContent = ['belanja', 'piutang'].includes(activeView)
-        ? `${now.getDate()} ${MONTHS_SHORT[now.getMonth()]} '${String(now.getFullYear()).slice(2)}`
-        : `${VIEW_LABELS[activeView] || 'BERANDA'} · ${headerDateStr}`;
-    }
+    if (lbl && headerDateStr) lbl.textContent = headerDateStr;
   }
 
   function openMenu() {
@@ -3102,7 +3090,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     if (view === 'view-piutang') return null;
     if (view === 'view-beranda') return ['Catat transaksi baru', () => openTxModal()];
     if (view === 'view-belanja') return null; // sudah ada tombol Catat pesanan
-    if (view === 'view-piutang') return ['Catat piutang', () => openDebtModal()];
+    if (view === 'view-piutang') return ['Catat baru', () => openDebtModal()];
     if (!document.getElementById('panel-targets').hidden && view !== 'view-atur') return ['Tambah target', () => openTargetModal()];
     return null;
   }
@@ -3205,13 +3193,20 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const menuBalEl = document.getElementById('menu-total-saldo');
     const menuSafeEl = document.getElementById('menu-safe-saldo');
     if (menuBalEl) menuBalEl.textContent = formatRupiah(totalBal);
-    if (menuSafeEl) menuSafeEl.textContent = formatRupiah(totalBal - plannedAllTotal);
+    if (menuSafeEl) {
+      menuSafeEl.textContent = formatRupiah(totalBal - plannedAllTotal);
+      const safeRow=menuSafeEl.closest('.menu-saldo-safe');
+      if(safeRow) safeRow.hidden = Math.abs(plannedAllTotal) < 0.5;
+    }
     document.getElementById('kpi-safe-val').textContent = formatRupiah(activeBal - plannedTotal);
     document.getElementById('kpi-saldo-proyeksi').hidden = !plannedTotal;
 
-    document.querySelectorAll('.hero-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.hw === heroWallet);
-    });
+    const walletTabs = document.getElementById('hero-wallet-tabs');
+    if (walletTabs) {
+      if (heroWallet !== 'Semua' && !state.wallets.some(w => w.name === heroWallet)) heroWallet = 'Semua';
+      walletTabs.innerHTML = `<button type="button" class="hero-tab ${heroWallet==='Semua'?'active':''}" data-hw="Semua">Semua</button>` +
+        state.wallets.filter(w => w.isPocket !== false).map(w => `<button type="button" class="hero-tab ${heroWallet===w.name?'active':''}" data-hw="${esc(w.name)}">${esc(w.name)}</button>`).join('');
+    }
 
     // Monthly spending limit progress in Hero Card
     const expPeriodLunas = state.transactions
@@ -3274,7 +3269,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
     // Saldo Dompet
     const wEl = document.getElementById('dash-wallets');
-    wEl.innerHTML = state.wallets.map(w => {
+    wEl.innerHTML = state.wallets.filter(w => w.isPocket !== false).map(w => {
       const amt = bal[w.name] || 0;
       const cls = amt < 0 ? 'neg' : (amt === 0 ? 'zero' : '');
       const iconCls = w.name === 'Rekening Bank' ? 'bank' : (w.name === 'E-Wallet' ? 'ewallet' : '');
@@ -3292,7 +3287,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
     // Donut & Piutang
     renderDonut();
-    const dActive = state.debts.filter(d => !d.lunas);
+    const dActive = state.debts.filter(d => (d.type || 'piutang') === 'piutang' && !d.lunas);
     const dRemain = dActive.reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
     document.getElementById('dash-piutang-aktif').textContent = formatRupiah(dRemain);
     document.getElementById('dash-piutang-detail').textContent = dActive.length
@@ -3695,84 +3690,56 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
   /* ===== RENDER: PIUTANG ===== */
   function renderPiutang() {
-    const totalLoan = state.debts.reduce((a, d) => a + d.amount, 0);
-    const totalPaid = state.debts.reduce((a, d) => a + d.paid, 0);
-    const totalRemain = state.debts.filter(d => !d.lunas).reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
-
+    const type = window.__artaDebtType || 'piutang';
+    const rows = state.debts.filter(d => (d.type || 'piutang') === type);
+    const totalLoan = rows.reduce((a, d) => a + d.amount, 0);
+    const totalPaid = rows.reduce((a, d) => a + d.paid, 0);
+    const totalRemain = rows.filter(d => !d.lunas).reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
+    const labels = type === 'utang' ? ['Total Pinjaman', 'Sudah Dibayar', 'Sisa Utang Aktif'] : ['Total Dipinjamkan', 'Sudah Diterima', 'Sisa Piutang Aktif'];
+    document.querySelectorAll('#view-piutang .debt-kpi .metric-label').forEach((el, i) => { if (labels[i]) el.textContent = labels[i]; });
     document.getElementById('debt-total-loan').textContent = formatRupiah(totalLoan);
     document.getElementById('debt-total-paid').textContent = formatRupiah(totalPaid);
     document.getElementById('debt-total-remain').textContent = formatRupiah(totalRemain);
-
-    const list = state.debts.filter(d => {
-      if (debtFilter === 'aktif') return !d.lunas;
-      if (debtFilter === 'lunas') return d.lunas;
-      return true;
-    }).sort((a, b) => Number(a.lunas) - Number(b.lunas) || b.date.localeCompare(a.date));
-
-    const mob = document.getElementById('debt-list-mobile');
-    const desk = document.getElementById('debt-list-desktop');
-    if (list.length === 0) {
-      const empty = `<div class="empty-box">Belum ada catatan piutang di sini. Ketuk "Catat piutang" untuk menambah.</div>`;
-      mob.innerHTML = empty; desk.innerHTML = empty;
-      return;
+    document.querySelectorAll('[data-debt-type]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.debtType === type)));
+    const list = rows.filter(d => debtFilter === 'aktif' ? !d.lunas : debtFilter === 'lunas' ? d.lunas : true)
+      .sort((a, b) => Number(a.lunas) - Number(b.lunas) || b.date.localeCompare(a.date));
+    const mob = document.getElementById('debt-list-mobile'), desk = document.getElementById('debt-list-desktop');
+    const party = type === 'utang' ? 'Pemberi pinjaman' : 'Peminjam';
+    if (!list.length) {
+      const empty = `<div class="empty-box">Belum ada catatan ${type}. Ketuk "+ Catat baru" untuk menambah.</div>`;
+      mob.innerHTML = empty; desk.innerHTML = empty; return;
     }
-
     mob.innerHTML = list.map(d => {
       const sisa = d.lunas ? 0 : Math.max(0, d.amount - d.paid);
-      return `<div class="tx-card">
-        <div class="tx-card-top">
-          <div style="min-width:0; flex:1">
-            <div class="tx-title">${esc(d.name)}</div>
-            <div class="tx-meta">${formatDateID(d.date)} · ${esc(d.desc)}</div>
-          </div>
-          <span class="badge ${d.lunas ? 'badge-income' : 'badge-planned'}">${d.lunas ? 'Lunas' : 'Aktif'}</span>
-        </div>
-        <div class="row-between" style="font-size:12px">
-          <span class="text-muted">Pinjam <strong class="tabular money-val">${formatRupiah(d.amount)}</strong> · Bayar <strong class="tabular money-val val-income">${formatRupiah(d.paid)}</strong></span>
-          <span class="tabular money-val val-accent" style="font-weight:800">Sisa ${formatRupiah(sisa)}</span>
-        </div>
-        <div class="row-wrap" style="gap:6px; padding-top:4px">
-          ${!d.lunas ? `<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Catat Bayar</button>` : ''}
-          <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
-          <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button>
-        </div>
-      </div>`;
+      return `<div class="tx-card"><div class="tx-card-top"><div style="min-width:0;flex:1">
+        <div class="tx-title">${esc(d.name)}</div><div class="tx-meta">${formatDateID(d.date)}${d.dueDate ? ' · Jatuh tempo '+formatDateID(d.dueDate) : ''} · ${esc(d.desc)}</div>
+        </div><span class="badge ${d.lunas?'badge-income':'badge-planned'}">${d.lunas?'Lunas':'Aktif'}</span></div>
+        <div class="row-between" style="font-size:12px"><span class="text-muted">Nominal <strong class="tabular money-val">${formatRupiah(d.amount)}</strong> · ${type==='utang'?'Dibayar':'Diterima'} <strong class="tabular money-val val-income">${formatRupiah(d.paid)}</strong></span>
+        <span class="tabular money-val val-accent" style="font-weight:800">Sisa ${formatRupiah(sisa)}</span></div>
+        <div class="row-wrap" style="gap:6px;padding-top:4px">${!d.lunas?`<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">${type==='utang'?'Catat Bayar':'Catat Diterima'}</button>`:''}
+        <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button></div></div>`;
     }).join('');
-
-    desk.innerHTML = `<table>
-      <thead><tr><th>Peminjam</th><th>Keperluan</th><th>Tanggal</th><th class="num">Pinjam</th><th class="num">Dibayar</th><th class="num">Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
-      <tbody>
-        ${list.map(d => {
-          const sisa = d.lunas ? 0 : Math.max(0, d.amount - d.paid);
-          return `<tr>
-            <td style="font-weight:700">${esc(d.name)}</td>
-            <td>${esc(d.desc)}</td>
-            <td style="white-space:nowrap">${formatDateID(d.date)}</td>
-            <td class="num tabular money-val">${formatRupiah(d.amount)}</td>
-            <td class="num tabular money-val val-income">${formatRupiah(d.paid)}</td>
-            <td class="num tabular money-val val-accent" style="font-weight:700">${formatRupiah(sisa)}</td>
-            <td><span class="badge ${d.lunas ? 'badge-income' : 'badge-planned'}">${d.lunas ? 'Lunas' : 'Aktif'}</span></td>
-            <td style="white-space:nowrap">
-              ${!d.lunas ? `<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Bayar</button>` : ''}
-              <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button>
-              <button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button>
-            </td>
-          </tr>`;
-        }).join('')}
-      </tbody>
-    </table>`;
+    desk.innerHTML = `<table><thead><tr><th>${party}</th><th>Keperluan</th><th>Tanggal</th><th>Jatuh Tempo</th><th class="num">Nominal</th><th class="num">${type==='utang'?'Dibayar':'Diterima'}</th><th class="num">Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${list.map(d=>{const sisa=d.lunas?0:Math.max(0,d.amount-d.paid);return `<tr><td style="font-weight:700">${esc(d.name)}</td><td>${esc(d.desc)}</td><td>${formatDateID(d.date)}</td><td>${d.dueDate?formatDateID(d.dueDate):'—'}</td>
+      <td class="num tabular money-val">${formatRupiah(d.amount)}</td><td class="num tabular money-val val-income">${formatRupiah(d.paid)}</td><td class="num tabular money-val val-accent">${formatRupiah(sisa)}</td>
+      <td><span class="badge ${d.lunas?'badge-income':'badge-planned'}">${d.lunas?'Lunas':'Aktif'}</span></td><td style="white-space:nowrap">${!d.lunas?`<button type="button" class="btn btn-soft btn-sm" data-action="pay-debt" data-id="${esc(d.id)}">Bayar</button>`:''}
+      <button type="button" class="btn btn-outline btn-sm" data-action="edit-debt" data-id="${esc(d.id)}">Edit</button><button type="button" class="btn btn-danger-outline btn-sm" data-action="del-debt" data-id="${esc(d.id)}">Hapus</button></td></tr>`}).join('')}
+      </tbody></table>`;
   }
 
   /* ===== RENDER: ATUR ===== */
   function renderAtur() {
-    const wt = document.getElementById('w-tunai');
-    const wb = document.getElementById('w-bank');
-    const we = document.getElementById('w-ewallet');
-    const findW = (n) => (state.wallets.find(w => w.name === n) || { initial: 0 }).initial;
-    if (wt) wt.value = findW('Tunai / Cash');
-    if (wb) wb.value = findW('Rekening Bank');
-    if (we) we.value = findW('E-Wallet');
-
+    const list = document.getElementById('wallet-settings-list');
+    if (list) list.innerHTML = state.wallets.map((w, i) => `
+      <div class="wallet-setting-row" data-wallet-index="${i}">
+        <div class="wallet-setting-name"><strong>${esc(w.name)}</strong><div class="text-muted">${w.isPocket === false ? 'Metode non-saldo' : 'Kantong saldo'}</div></div>
+        <div class="field wallet-setting-balance"><label for="wallet-initial-${i}">Saldo awal</label>
+          <div class="wallet-amount-wrap"><input type="number" id="wallet-initial-${i}" class="input tabular" min="0" step="1" inputmode="numeric" placeholder="Contoh: 500.000" value="${Number(w.initial)||0}" data-wallet-initial="${i}"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-wallet-edit="${i}">Ubah</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${i}" ${state.wallets.length<=1?'disabled':''}>Hapus</button>
+      </div>`).join('');
     const renderChips = (id, arr, kind) => {
       document.getElementById(id).innerHTML = arr.map((item, i) => `
         <span class="cat-chip">${esc(item)}<button type="button" data-action="del-ref" data-kind="${kind}" data-idx="${i}" aria-label="Hapus ${esc(item)}">&times;</button></span>
@@ -3800,7 +3767,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     if (activeView === 'transaksi') renderTransaksi();
     if (activeView === 'anggaran') renderAnggaran();
     if (activeView === 'piutang') renderPiutang();
-    if (activeView === 'atur') renderAtur();
+    if (activeView === 'atur') { renderAtur(); renderNotificationSettings(); }
     enhanceAllSelects(document);
   }
 
@@ -4123,7 +4090,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   }
 
   function openTransferModal() {
-    const opts = state.wallets.map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
+    const opts = state.wallets.filter(w => w.isPocket !== false).map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
     openModal('Transfer Antar Dompet', `
       <form id="form-transfer" class="stack-md">
         <div class="grid-2">
@@ -4219,7 +4186,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   function openSplitModal(defaultMode) {
     const canTarget = state.targets.length >= 2;
     let mode = (defaultMode === 'target' && canTarget) ? 'target' : 'wallet';
-    const wOpts = state.wallets.map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
+    const wOpts = state.wallets.filter(w => w.isPocket !== false).map(w => `<option value="${esc(w.name)}">${esc(w.name)}</option>`).join('');
     const tOpts = state.targets.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
 
     openModal('Bagi Dua Kantong', `
@@ -4422,7 +4389,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         ${amount('Terkumpul (Rp), opsional: saldo awal', 'saved', '0', '')}
         <div class="field"><label for="tg-deadline">Tenggat waktu *</label><input type="date" id="tg-deadline" class="input" value="${esc(v('deadline'))}" required></div>
         <div class="grid-2">${sel('Jenis target', 'kind', same(['Wishlist', 'Kebutuhan', 'Dana Darurat']), 'Wishlist')}${sel('Prioritas', 'priority', same(['Tinggi', 'Sedang', 'Rendah']), 'Sedang')}</div>
-        ${sel('Disimpan di', 'wallet', [['', 'Belum ditentukan'], ...state.wallets.map(w => [w.name, w.name])], '')}
+        ${sel('Disimpan di', 'wallet', [['', 'Belum ditentukan'], ...state.wallets.filter(w => w.isPocket !== false).map(w => [w.name, w.name])], '')}
         <details ${tg ? 'open' : ''}><summary style="cursor:pointer; font-weight:700; color:var(--primary)">Opsi tambahan</summary>
           <div class="stack-md" style="margin-top:12px">
             ${sel('Rencana setoran', 'freq', same(['Harian', 'Mingguan', 'Bulanan']), 'Bulanan')}
@@ -4453,60 +4420,209 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     });
   }
 
+  function openWalletModal(editIndex) {
+    const current = Number.isInteger(editIndex) ? state.wallets[editIndex] : null;
+    const quick = ['BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay','OVO'];
+    openModal(current ? 'Ubah Dompet' : 'Tambah Dompet', `
+      <form id="form-wallet-custom" class="stack-md">
+        <div class="field"><label for="wallet-name">Nama dompet / tempat saldo</label>
+          <input id="wallet-name" class="input" maxlength="36" required value="${current?esc(current.name):''}" placeholder="Misalnya: BCA, DANA, Celengan"></div>
+        <div class="field"><label for="wallet-kind">Jenis</label>
+          <select id="wallet-kind" class="select"><option value="wallet" ${!current||current.isPocket!==false?'selected':''}>Kantong saldo</option><option value="method" ${current&&current.isPocket===false?'selected':''}>Metode non-saldo (mis. QRIS)</option></select></div>
+        <div class="field"><label for="wallet-opening">Saldo awal (Rp)</label><input id="wallet-opening" type="number" class="input tabular" min="0" step="1" value="${current?Number(current.initial)||0:0}"></div>
+        ${current?'':`<div class="field"><label>Saran cepat</label><div class="row-wrap">${quick.map(q=>`<button type="button" class="btn btn-sm btn-soft" data-wallet-suggest="${q}">+ ${q}</button>`).join('')}</div></div>`}
+        <button type="submit" class="btn btn-primary">${current?'Simpan perubahan':'Tambah dompet'}</button>
+      </form>`);
+    const form=document.getElementById('form-wallet-custom');
+    form.querySelectorAll('[data-wallet-suggest]').forEach(btn=>btn.addEventListener('click',()=>{form.querySelector('#wallet-name').value=btn.dataset.walletSuggest;form.querySelector('#wallet-kind').value='wallet';}));
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const name=form.querySelector('#wallet-name').value.trim();
+      const isPocket=form.querySelector('#wallet-kind').value==='wallet';
+      const initial=Math.max(0,Math.round(Number(form.querySelector('#wallet-opening').value)||0));
+      const duplicate=state.wallets.some((w,i)=>w.name.toLowerCase()===name.toLowerCase()&&i!==editIndex);
+      if(!name)return;
+      if(duplicate){showToast('Nama dompet sudah digunakan');return;}
+      if(current){
+        const old=current.name;
+        current.name=name;current.initial=initial;current.isPocket=isPocket;
+        if(state.paymentMethods.includes(old)) state.paymentMethods=state.paymentMethods.map(x=>x===old?name:x);
+        else if(!state.paymentMethods.includes(name)) state.paymentMethods.push(name);
+      }else{
+        state.wallets.push({name,initial,type:'wallet',isPocket});
+        if(!state.paymentMethods.includes(name))state.paymentMethods.push(name);
+      }
+      saveState();closeModal();renderAll();showToast(current?'Dompet diperbarui':'Dompet ditambahkan');
+    });
+  }
+
   function openDebtModal(editId) {
     const d = editId ? state.debts.find(x => x.id === editId) : null;
-    openModal(d ? 'Edit Piutang' : 'Catat Piutang Baru', `
+    const type = d ? (d.type || 'piutang') : (window.__artaDebtType || 'piutang');
+    const wallets = state.wallets.filter(w => w.isPocket !== false);
+    const isUtang = type === 'utang';
+    openModal(d ? 'Edit Catatan' : 'Catat Utang / Piutang', `
       <form id="form-debt" class="stack-md">
-        <div class="field">
-          <label for="d-name">Nama Peminjam</label>
-          <input type="text" id="d-name" class="input" value="${d ? esc(d.name) : ''}" required>
+        <div class="quick-chips" role="group" aria-label="Jenis catatan">
+          <button type="button" class="chip-btn" id="d-type-piutang" aria-pressed="${!isUtang}">Piutang</button>
+          <button type="button" class="chip-btn" id="d-type-utang" aria-pressed="${isUtang}">Utang</button>
         </div>
-        <div class="field">
-          <label for="d-desc">Keperluan &amp; Rincian</label>
-          <input type="text" id="d-desc" class="input" value="${d ? esc(d.desc) : ''}" required>
+        <p class="text-muted" id="d-type-help" style="margin:-4px 0 2px;font-size:12px">${isUtang?'Catat uang yang kamu pinjam dan kewajiban pembayarannya.':'Catat uang yang kamu pinjamkan dan pengembalian yang diterima.'}</p>
+        <input type="hidden" id="d-type" value="${type}">
+        <div class="field"><label for="d-name" id="d-name-label">${isUtang?'Nama Pemberi Pinjaman':'Nama Peminjam'}</label>
+          <input type="text" id="d-name" class="input" placeholder="${isUtang?'Contoh: Nama orang yang meminjamkan':'Contoh: Nama orang yang meminjam'}" value="${d?esc(d.name):''}" required></div>
+        <div class="field"><label for="d-desc" id="d-desc-label">${isUtang?'Keperluan Utang':'Keperluan Pinjaman'}</label>
+          <input type="text" id="d-desc" class="input" placeholder="${isUtang?'Contoh: Biaya kuliah atau kebutuhan mendesak':'Contoh: Dipinjamkan untuk kebutuhan sekolah'}" value="${d?esc(d.desc):''}" required></div>
+        <div class="grid-2">
+          <div class="field"><label for="d-date" id="d-date-label">${isUtang?'Tanggal Meminjam':'Tanggal Dipinjamkan'}</label><input type="date" id="d-date" class="input" value="${d?esc(d.date):todayISO()}" required></div>
+          <div class="field"><label for="d-due" id="d-due-label">${isUtang?'Jatuh Tempo Pembayaran':'Jatuh Tempo Pengembalian'} (opsional)</label><input type="date" id="d-due" class="input" value="${d?esc(d.dueDate||''):''}"></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label for="d-date">Tanggal Pinjam</label>
-            <input type="date" id="d-date" class="input" value="${d ? esc(d.date) : todayISO()}" required>
-          </div>
-          <div class="field">
-            <label for="d-amt">Nominal Pinjam (Rp)</label>
-            <input type="number" id="d-amt" class="input tabular" min="1000" step="1" value="${d ? d.amount : ''}" required>
-          </div>
+          <div class="field"><label for="d-amt" id="d-amt-label">${isUtang?'Total Utang (Rp)':'Nominal Dipinjamkan (Rp)'}</label><input type="number" id="d-amt" class="input tabular" min="1000" step="1" inputmode="numeric" placeholder="Contoh: 500000" value="${d?d.amount:''}" required></div>
+          <div class="field"><label for="d-paid" id="d-paid-label">${isUtang?'Sudah Dibayar (Rp)':'Sudah Diterima (Rp)'}</label><input type="number" id="d-paid" class="input tabular" min="0" step="1" inputmode="numeric" placeholder="0" value="${d?d.paid:0}"></div>
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="d-paid">Sudah Dibayar (Rp)</label>
-            <input type="number" id="d-paid" class="input tabular" min="0" step="1" value="${d ? d.paid : 0}">
-          </div>
-          <div class="field" style="justify-content:flex-end">
-            <label class="cek-label" style="padding-bottom:10px">
-              <input type="checkbox" id="d-lunas" ${d && d.lunas ? 'checked' : ''}>
-              <span>Tandai Lunas</span>
-            </label>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Simpan Piutang</button>
-      </form>
-    `);
-    document.getElementById('form-debt').addEventListener('submit', (e) => {
+        <div class="field"><label for="d-wallet" id="d-wallet-label">${isUtang?'Dompet Pembayaran':'Dompet Penerimaan'}</label><select id="d-wallet" class="select"><option value="">Tidak ditentukan</option>${wallets.map(w=>`<option value="${esc(w.name)}" ${d&&d.wallet===w.name?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+        <label class="cek-label"><input type="checkbox" id="d-auto" ${d&&d.autoRecord?'checked':''}><span id="d-auto-label">${isUtang?'Catat pencairan dan pembayaran otomatis ke transaksi & saldo':'Catat pencairan dan penerimaan otomatis ke transaksi & saldo'}</span></label>
+        <button type="submit" class="btn btn-primary">Simpan Catatan</button>
+      </form>`);
+    const form=document.getElementById('form-debt');
+    const syncType=next=>{
+      const utang=next==='utang';
+      form.querySelector('#d-type').value=next;
+      form.querySelector('#d-type-help').textContent=utang?'Catat uang yang kamu pinjam dan kewajiban pembayarannya.':'Catat uang yang kamu pinjamkan dan pengembalian yang diterima.';
+      form.querySelector('#d-name-label').textContent=utang?'Nama Pemberi Pinjaman':'Nama Peminjam';
+      form.querySelector('#d-name').placeholder=utang?'Contoh: Nama orang yang meminjamkan':'Contoh: Nama orang yang meminjam';
+      form.querySelector('#d-desc-label').textContent=utang?'Keperluan Utang':'Keperluan Pinjaman';
+      form.querySelector('#d-desc').placeholder=utang?'Contoh: Biaya kuliah atau kebutuhan mendesak':'Contoh: Dipinjamkan untuk kebutuhan sekolah';
+      form.querySelector('#d-date-label').textContent=utang?'Tanggal Meminjam':'Tanggal Dipinjamkan';
+      form.querySelector('#d-due-label').textContent=utang?'Jatuh Tempo Pembayaran (opsional)':'Jatuh Tempo Pengembalian (opsional)';
+      form.querySelector('#d-amt-label').textContent=utang?'Total Utang (Rp)':'Nominal Dipinjamkan (Rp)';
+      form.querySelector('#d-paid-label').textContent=utang?'Sudah Dibayar (Rp)':'Sudah Diterima (Rp)';
+      form.querySelector('#d-wallet-label').textContent=utang?'Dompet Pembayaran':'Dompet Penerimaan';
+      form.querySelector('#d-auto-label').textContent=utang?'Catat pencairan dan pembayaran otomatis ke transaksi & saldo':'Catat pencairan dan penerimaan otomatis ke transaksi & saldo';
+      form.querySelector('#d-type-piutang').setAttribute('aria-pressed',String(!utang));
+      form.querySelector('#d-type-utang').setAttribute('aria-pressed',String(utang));
+    };
+    form.querySelector('#d-type-piutang').onclick=()=>syncType('piutang');
+    form.querySelector('#d-type-utang').onclick=()=>syncType('utang');
+    form.addEventListener('submit',e=>{
       e.preventDefault();
-      const amount = Math.max(0, Math.round(Number(document.getElementById('d-amt').value) || 0));
-      const paid = Math.min(amount, Math.max(0, Math.round(Number(document.getElementById('d-paid').value) || 0)));
-      const lunas = document.getElementById('d-lunas').checked || (amount > 0 && paid >= amount);
-      const obj = {
-        id: d ? d.id : uid('d'),
-        name: document.getElementById('d-name').value.trim(),
-        desc: document.getElementById('d-desc').value.trim(),
-        date: document.getElementById('d-date').value || todayISO(),
-        amount, paid, lunas
-      };
-      if (d) { const i = state.debts.findIndex(x => x.id === d.id); if (i >= 0) state.debts[i] = { ...state.debts[i], ...obj }; }
-      else state.debts.push(obj);
-      saveState(); closeModal(); renderAll();
-      showToast('Piutang disimpan');
+      const nextType=form.querySelector('#d-type').value;
+      const amount=Math.max(0,Math.round(Number(form.querySelector('#d-amt').value)||0));
+      const paid=Math.min(amount,Math.max(0,Math.round(Number(form.querySelector('#d-paid').value)||0)));
+      const obj={id:d?d.id:uid('d'),type:nextType,name:form.querySelector('#d-name').value.trim(),desc:form.querySelector('#d-desc').value.trim(),
+        date:form.querySelector('#d-date').value||todayISO(),dueDate:form.querySelector('#d-due').value||'',wallet:form.querySelector('#d-wallet').value,
+        autoRecord:form.querySelector('#d-auto').checked,amount,paid,lunas:amount>0&&paid>=amount};
+      if(!d&&obj.autoRecord&&!obj.wallet){showToast('Pilih dompet dulu, atau matikan catat otomatis');return;}
+      if(d){const i=state.debts.findIndex(x=>x.id===d.id);if(i>=0)state.debts[i]={...state.debts[i],...obj};}
+      else{
+        state.debts.push(obj);
+        if(obj.autoRecord&&obj.wallet&&obj.amount){
+          state.transactions.push({id:uid('tx'),date:obj.date,type:nextType==='piutang'?'Pengeluaran':'Pemasukan',
+            category:nextType==='piutang'?'Pinjaman Keluar (Piutang)':'Pinjaman Masuk (Utang)',desc:`${nextType==='piutang'?'Pinjaman ke':'Pinjaman dari'} ${obj.name}`,
+            method:obj.wallet,note:obj.desc,amount:obj.amount,status:'Lunas',cek:false});
+          if (obj.paid > 0) state.transactions.push({id:uid('tx'),date:obj.date,type:nextType==='piutang'?'Pemasukan':'Pengeluaran',
+            category:nextType==='piutang'?'Pelunasan Piutang':'Bayar Utang',desc:`${nextType==='piutang'?'Penerimaan piutang dari':'Pembayaran utang ke'} ${obj.name}`,
+            method:obj.wallet,note:obj.desc,amount:obj.paid,status:'Lunas',cek:false});
+        }
+      }
+      saveState();closeModal();renderAll();showToast('Catatan disimpan');
     });
+  }
+
+  function aboutConfig() { return window.ARTA_BAKI_CONFIG || {}; }
+  function openAbout() {
+    aboutPreviousView = activeView === 'about' ? aboutPreviousView : activeView;
+    switchView('about');
+    const c=aboutConfig(), version='v'+(c.APP_VERSION||'1.0.0');
+    ['about-version','about-version-settings','about-changelog-version'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=version;});
+    const channel=document.getElementById('about-channel');if(channel)channel.textContent=c.APP_CHANNEL||'Beta';
+  }
+  function safeCopy(value, success) {
+    const fallback=()=>{const ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast(success);}catch(e){showToast('Tidak dapat menyalin otomatis');}ta.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(()=>showToast(success)).catch(fallback);
+    else fallback();
+  }
+  function waUrl(message) {
+    const c=aboutConfig();return `https://wa.me/${c.SUPPORT_WHATSAPP||'6287793885814'}?text=${encodeURIComponent(message)}`;
+  }
+  function openAboutHelp() {
+    const c=aboutConfig(), msg=`#AB_BANTUAN · Arta Baki v${c.APP_VERSION||'1.0.0'}\nHalo, saya butuh bantuan terkait:`;
+    openModal('Bantuan & FAQ', `<div class="stack-md">
+      <details><summary>Apakah file lain di Google Drive saya aman?</summary><p class="text-muted">Arta Baki menggunakan izin drive.file untuk mengakses file yang dibuat atau dibuka melalui aplikasi. Aplikasi tidak meminta akses untuk membaca seluruh file Drive-mu.</p></details>
+      <details><summary>Bagaimana memasang Arta Baki ke layar utama HP?</summary><p class="text-muted">Android: buka lewat Chrome, ketuk menu titik tiga, lalu pilih Instal aplikasi atau Tambahkan ke layar utama. iPhone: buka lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.</p></details>
+      <details><summary>Apa yang terjadi jika izin Drive belum diberikan?</summary><p class="text-muted">Aplikasi tetap dapat digunakan dengan penyimpanan lokal. Sinkronisasi Google Drive baru aktif setelah izin diberikan.</p><button type="button" class="btn btn-outline btn-sm" id="about-help-settings">Buka Pengaturan</button></details>
+      <details><summary>Bagaimana mencadangkan data dan pindah HP?</summary><p class="text-muted">Simpan data ke Drive dari menu Atur, lalu masuk dengan akun Google yang sama di perangkat baru dan pilih Ambil dari Drive. Kamu juga bisa memakai Cadangkan JSON.</p></details>
+      <details><summary>Kenapa data belum berubah di perangkat lain?</summary><p class="text-muted">Perubahan lokal tidak otomatis terkirim. Gunakan Simpan ke Drive di perangkat sumber, lalu Ambil dari Drive di perangkat tujuan.</p></details>
+      <div class="row-between"><span class="about-modal-note">Masih butuh bantuan?</span><button type="button" class="btn btn-primary btn-sm" id="about-help-wa">Chat WhatsApp</button></div>
+    </div>`);
+    document.getElementById('about-help-settings').onclick=()=>{closeModal();switchView('atur');};
+    document.getElementById('about-help-wa').onclick=()=>window.open(waUrl(msg),'_blank','noopener');
+  }
+  function openAboutFeedback() {
+    const c=aboutConfig();
+    let kind='Saran Fitur';
+    const tags={'Saran Fitur':'#AB_SARAN','Lapor Bug':'#AB_BUG','Masukan Umum':'#AB_UMUM'};
+    openModal('Kritik, Saran & Lapor Bug', `<form id="about-feedback-form" class="stack-md">
+      <div class="about-feedback-types"><button type="button" class="chip-btn" data-feedback="Saran Fitur" aria-pressed="true">Saran Fitur</button><button type="button" class="chip-btn" data-feedback="Lapor Bug" aria-pressed="false">Lapor Bug</button><button type="button" class="chip-btn" data-feedback="Masukan Umum" aria-pressed="false">Masukan Umum</button></div>
+      <div class="field"><label for="about-feedback-message">Pesan</label><textarea id="about-feedback-message" class="textarea about-feedback-text" rows="5" required placeholder="Tulis masukan atau kendala yang kamu temukan..."></textarea></div>
+      <label class="cek-label"><input type="checkbox" id="about-feedback-device"><span>Sertakan info aplikasi &amp; perangkat</span></label>
+      <div class="about-modal-actions"><button type="submit" class="btn btn-primary">Kirim via WhatsApp</button><button type="button" class="btn btn-outline" id="about-feedback-email">Kirim via Email</button><button type="button" class="btn btn-outline btn-sm" id="about-feedback-copy">Salin Pesan</button></div>
+      <p class="about-modal-note">Pengiriman WhatsApp akan membuka aplikasi WA agar kamu bisa meninjau pesan sebelum menekan Kirim.</p>
+    </form>`);
+    const form=document.getElementById('about-feedback-form'), area=document.getElementById('about-feedback-message'), check=document.getElementById('about-feedback-device');
+    const choose=next=>{kind=next;form.querySelectorAll('[data-feedback]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.feedback===kind)));check.checked=kind==='Lapor Bug';};
+    form.querySelectorAll('[data-feedback]').forEach(b=>b.onclick=()=>choose(b.dataset.feedback));
+    const message=()=>{
+      const lines=[`${tags[kind]} · Arta Baki v${c.APP_VERSION||'1.0.0'}`,`Kategori: ${kind}`,`Pesan: ${area.value.trim()}`];
+      if(check.checked){const ua=navigator.userAgent;const platform=/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Mac/i.test(ua)?'macOS':'Perangkat lain';const browser=/Edg/i.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'Browser lain';let granted=false;try{granted=!!JSON.parse(sessionStorage.getItem('artabaki_token')||'null')?.driveGranted;}catch(e){}lines.push(`Info: ${platform} / ${browser} · Izin Drive: ${granted?'Aktif':'Belum aktif'}`);}
+      return lines.join('\n');
+    };
+    const valid=()=>{if(!area.value.trim()){area.focus();showToast('Pesan wajib diisi');return false;}return true;};
+    form.onsubmit=e=>{e.preventDefault();if(valid())window.open(waUrl(message()),'_blank','noopener');};
+    document.getElementById('about-feedback-email').onclick=()=>{if(!valid())return;const subject=`${tags[kind]} Arta Baki v${c.APP_VERSION||'1.0.0'} - ${kind}`;window.location.href=`mailto:${c.SUPPORT_EMAIL||'thvalfia@gmail.com'}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message())}`;};
+    document.getElementById('about-feedback-copy').onclick=()=>{if(valid())safeCopy(message(),'Pesan disalin');};
+  }
+  function openAboutCreator() {
+    const c=aboutConfig(), phone='+62 877-9388-5814', email=c.SUPPORT_EMAIL||'thvalfia@gmail.com';
+    const msg=`#AB_UMUM · Arta Baki v${c.APP_VERSION||'1.0.0'}\nHalo, saya ingin menghubungi kreator Arta Baki.`;
+    openModal('Kreator Arta Baki', `<div class="stack-md">
+      <p class="text-muted" style="margin:0">Arta Baki dibuat untuk membantu pencatatan keuangan harian yang sederhana, rapi, dan mudah dijaga.</p>
+      <div class="field"><label>WhatsApp Business</label><div class="row-between"><span class="about-contact-value">${phone}</span><button type="button" class="btn btn-outline btn-sm" id="about-creator-wa">Chat WA</button></div></div>
+      <div class="field"><label>Email</label><span class="about-contact-value">${email}</span><div class="row-wrap"><button type="button" class="btn btn-outline btn-sm" id="about-creator-copy">Salin Email</button><button type="button" class="btn btn-outline btn-sm" id="about-creator-email">Kirim Email</button></div></div>
+      <div class="field"><label>Profil</label><a href="https://github.com/gizelleadrey" target="_blank" rel="noopener">github.com/gizelleadrey ↗</a></div>
+    </div>`);
+    document.getElementById('about-creator-wa').onclick=()=>window.open(waUrl(msg),'_blank','noopener');
+    document.getElementById('about-creator-copy').onclick=()=>safeCopy(email,'Email disalin');
+    document.getElementById('about-creator-email').onclick=()=>{window.location.href=`mailto:${email}?subject=${encodeURIComponent('Arta Baki - Pesan untuk Kreator')}`;};
+  }
+  async function checkAboutUpdate() {
+    if(!('serviceWorker' in navigator)){showToast('Pembaruan otomatis tidak tersedia');return;}
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(!reg){showToast('Service Worker belum aktif');return;}
+      const showReload=()=>{openModal('Pembaruan tersedia',`<p class="text-muted">Versi baru Arta Baki siap digunakan.</p><button type="button" class="btn btn-primary" id="about-reload">Muat ulang aplikasi</button>`);document.getElementById('about-reload').onclick=()=>location.reload();};
+      if(reg.waiting){showReload();return;}
+      let updateReady=false;
+      reg.addEventListener('updatefound',()=>{
+        const worker=reg.installing;
+        worker?.addEventListener('statechange',()=>{
+          if(worker.state==='installed'&&navigator.serviceWorker.controller){updateReady=true;showReload();}
+        });
+      },{once:true});
+      await reg.update();
+      setTimeout(()=>{if(!updateReady&&!reg.waiting)showToast('Versi sudah terbaru');},1800);
+    }catch(e){showToast('Tidak dapat memeriksa pembaruan');}
+  }
+  function openAboutChangelog() {
+    const c=aboutConfig();
+    const releaseDate = c.APP_RELEASE_DATE
+      ? new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(`${c.APP_RELEASE_DATE}T00:00:00Z`))
+      : 'Tanggal tidak tersedia';
+    openModal('Catatan Perubahan',`<div class="stack-md">
+      <div><strong>v${c.APP_VERSION||'1.1.0'} · ${releaseDate}</strong><p class="text-muted">Pusat notifikasi dan pengingat lokal, fondasi penerimaan Web Push, penyempurnaan input nominal, perapian tampilan dompet, serta pembaruan pengalaman penggunaan.</p></div>
+      <div><strong>v1.0.0 · Rilis sebelumnya</strong><p class="text-muted">Penyempurnaan identitas Arta Baki, dompet kustom, kategori fleksibel, Google Sheets, pengelolaan Utang &amp; Piutang, login Google, privasi, dan fondasi aplikasi.</p></div>
+    </div>`);
   }
 
   /* ===== EXPORT / IMPORT ===== */
@@ -4731,11 +4847,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       pullBtnAtur.className = p.total > 0 ? 'btn btn-outline' : 'btn btn-primary';
     }
     if (pushBtnMenu) {
-      pushBtnMenu.textContent = p.total > 0 ? `Kirim (${p.total})` : 'Kirim Sheets';
+      pushBtnMenu.textContent = p.total > 0 ? `Kirim (${p.total})` : 'Simpan ke Drive';
       pushBtnMenu.className = p.total > 0 ? 'btn btn-primary' : 'btn btn-outline';
     }
     if (pushBtnSide) {
-      pushBtnSide.textContent = p.total > 0 ? `Kirim (${p.total})` : 'Kirim Sheets';
+      pushBtnSide.textContent = p.total > 0 ? `Kirim (${p.total})` : 'Simpan ke Drive';
       pushBtnSide.className = p.total > 0 ? 'btn btn-primary' : 'btn btn-outline';
     }
     if (pendBadge) {
@@ -4792,18 +4908,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       const links = state.onlineOrders.map(o => ({ o, t: state.transactions.find(t => t.id === o.txId) }));
       if (Array.isArray(json.transaksi)) {
         state.transactions = json.transaksi.map(r => {
-          const normDate = (() => {
-            const raw = String(r.tanggal || '').trim();
-            if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
-            const parsed = new Date(raw);
-            if (!isNaN(parsed.getTime())) {
-              const y = parsed.getFullYear();
-              const m = String(parsed.getMonth() + 1).padStart(2, '0');
-              const d = String(parsed.getDate()).padStart(2, '0');
-              return `${y}-${m}-${d}`;
-            }
-            return todayISO();
-          })();
+          const normDate = normalizeISODate(r.tanggal) || todayISO();
           const desc = String(r.deskripsi || '').trim();
           const amount = Math.max(0, Math.round(Number(r.nominal) || 0));
           return {
@@ -5283,7 +5388,221 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   function optsHTML(list, sel) { return withOld(list, sel).map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join(''); }
   const isActiveOrder = o => o.status !== 'Diterima';
 
+  /* ===== NOTIFIKASI & PENGINGAT ===== */
+  const NOTIF_PREF_KEY = UKEY('notification-prefs');
+  function getNotifPrefs() {
+    try { return Object.assign({ enabled: false, time: '09:00', lastSent: '' }, JSON.parse(lsGet(NOTIF_PREF_KEY) || '{}')); }
+    catch (e) { return { enabled: false, time: '09:00', lastSent: '' }; }
+  }
+  function setNotifPrefs(patch) {
+    const next = Object.assign(getNotifPrefs(), patch || {});
+    lsSet(NOTIF_PREF_KEY, JSON.stringify(next));
+    renderNotificationSettings();
+    return next;
+  }
+  function dateDistance(fromISO, toISO) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fromISO || '') || !/^\d{4}-\d{2}-\d{2}$/.test(toISO || '')) return null;
+    const [fy,fm,fd] = fromISO.split('-').map(Number);
+    const [ty,tm,td] = toISO.split('-').map(Number);
+    return Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(fy,fm-1,fd))/86400000);
+  }
+  function getNotificationItems() {
+    const today = todayISO(), items = [];
+    state.debts.forEach(d => {
+      if (d.lunas || !d.dueDate) return;
+      const days = dateDistance(today, d.dueDate);
+      if (days === null || days > 7) return;
+      const isPayable = (d.type || 'piutang') === 'utang';
+      items.push({
+        id: `debt-${d.id}-${d.dueDate}`, kind: 'deadline',
+        title: isPayable ? 'Jatuh tempo pembayaran utang' : 'Jatuh tempo pengembalian piutang',
+        detail: `${d.name} · ${formatRupiah(Math.max(0, d.amount-d.paid))} · ${days < 0 ? `Terlambat ${Math.abs(days)} hari` : days === 0 ? 'Jatuh tempo hari ini' : `${days} hari lagi`}`,
+        date: d.dueDate, view: 'piutang', priority: days <= 0 ? 0 : 1
+      });
+    });
+    const now = new Date(), year = String(now.getFullYear()), month = String(now.getMonth()+1).padStart(2,'0');
+    state.categoriesExpense.forEach(cat => {
+      const cfg = budgetFor(cat, year, month), limit = Math.max(0, Number(cfg.amount)||0);
+      if (!limit) return;
+      const spent = state.transactions.filter(x => x.type === 'Pengeluaran' && x.status === 'Lunas' && x.category === cat && txMatchesPeriod(x,year,month)).reduce((a,x)=>a+x.amount,0);
+      const pct = spent / limit;
+      if (pct >= .8) items.push({
+        id: `budget-${year}-${month}-${cat}`, kind: 'budget',
+        title: pct >= 1 ? 'Anggaran terlampaui' : 'Anggaran hampir habis',
+        detail: `${cat} · ${Math.round(pct*100)}% terpakai (${formatRupiah(spent)} dari ${formatRupiah(limit)})`,
+        view: 'anggaran', priority: pct >= 1 ? 0 : 2
+      });
+    });
+    state.targets.forEach(tg => {
+      if (!tg.deadline || Number(tg.saved) >= Number(tg.goal)) return;
+      const days = dateDistance(today, tg.deadline);
+      if (days === null || days > 7) return;
+      items.push({
+        id: `target-${tg.id || tg.name}-${tg.deadline}`, kind: 'target',
+        title: 'Tenggat target semakin dekat',
+        detail: `${tg.name} · ${days < 0 ? `Terlambat ${Math.abs(days)} hari` : days === 0 ? 'Tenggat hari ini' : `${days} hari lagi`}`,
+        date: tg.deadline, view: 'anggaran', priority: days <= 0 ? 0 : 1
+      });
+    });
+    state.onlineOrders.forEach(o => {
+      if (!isActiveOrder(o) || !o.eta) return;
+      const days = dateDistance(today, String(o.eta).slice(0,10));
+      if (days === null || days > 3) return;
+      items.push({
+        id: `order-${o.id || o.item}-${o.eta}`, kind: 'order',
+        title: 'Perkiraan pesanan tiba',
+        detail: `${o.platform || 'Belanja online'} · ${o.item || 'Pesanan'} · ${days < 0 ? `Terlambat ${Math.abs(days)} hari` : days === 0 ? 'Perkiraan tiba hari ini' : `${days} hari lagi`}`,
+        date: o.eta, view: 'belanja', priority: days <= 0 ? 0 : 1
+      });
+    });
+    return items.sort((a,b)=>(a.priority||9)-(b.priority||9) || String(a.date||'').localeCompare(String(b.date||''))).slice(0,40);
+  }
+  function renderNotificationSettings() {
+    const prefs = getNotifPrefs();
+    const status = document.getElementById('notif-local-status');
+    const detail = document.getElementById('notif-permission-detail');
+    const time = document.getElementById('notif-time');
+    const btn = document.getElementById('btn-notif-enable');
+    if (!status || !detail || !time || !btn) return;
+    const supported = 'Notification' in window && 'serviceWorker' in navigator;
+    const permission = supported ? Notification.permission : 'unsupported';
+    status.textContent = prefs.enabled && permission === 'granted' ? 'Aktif saat aplikasi terbuka' : permission === 'denied' ? 'Izin diblokir' : 'Belum diaktifkan';
+    status.className = `badge ${prefs.enabled && permission === 'granted' ? 'badge-income' : 'badge-neutral'}`;
+    detail.textContent = !supported ? 'Browser ini belum mendukung notifikasi sistem melalui Service Worker.' :
+      permission === 'granted' ? 'Izin diberikan. Pengingat lokal diperiksa ketika aplikasi terbuka dan saat kembali aktif.' :
+      permission === 'denied' ? 'Izin diblokir oleh browser. Ubah izin situs melalui pengaturan browser jika ingin mencoba lagi.' :
+      'Ketuk Aktifkan pengingat lokal untuk meminta izin browser.';
+    time.value = prefs.time || '09:00';
+    btn.textContent = prefs.enabled ? 'Matikan pengingat lokal' : 'Aktifkan pengingat lokal';
+    const push = document.getElementById('webpush-status');
+    const pushBtn = document.getElementById('btn-webpush-setup');
+    const cfg = window.ARTA_BAKI_CONFIG || {};
+    const webPushConfigured = Boolean(cfg.WEB_PUSH_VAPID_PUBLIC_KEY && cfg.WEB_PUSH_SUBSCRIBE_ENDPOINT);
+    const pushSupported = 'PushManager' in window && 'serviceWorker' in navigator;
+    if (push) push.textContent = !pushSupported
+      ? 'Browser/perangkat ini belum mendukung penerimaan Web Push melalui PushManager.'
+      : webPushConfigured
+        ? 'Konfigurasi endpoint ditemukan. Pendaftaran harus diuji pada HTTPS sebelum status Web Push dinyatakan aktif.'
+        : 'Browser mendukung penerimaan Web Push, tetapi pengiriman belum aktif karena server VAPID dan endpoint pengirim belum dikonfigurasi serta diuji.';
+    if (pushBtn) {
+      pushBtn.hidden = !webPushConfigured;
+      pushBtn.disabled = !pushSupported;
+      pushBtn.textContent = 'Daftarkan perangkat untuk Web Push';
+    }
+  }
+  async function showSystemNotification(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return false;
+    const lastAt = Number(lsGet(UKEY('last-system-notification-at')) || 0);
+    // Prevent bursts (for example, a daily reminder followed immediately by a test).
+    if (Date.now() - lastAt < 120000) return false;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, {
+        body, tag: tag || 'arta-baki-reminder', icon: './icons/icon-192.png',
+        badge: './icons/icon-monochrome-192.png',
+        data: { url: './' }, renotify: false, silent: false
+      });
+      lsSet(UKEY('last-system-notification-at'), String(Date.now()));
+      return true;
+    } catch (e) { return false; }
+  }
+  async function checkLocalReminders(force) {
+    const prefs = getNotifPrefs();
+    if (!prefs.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const now = new Date(), hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    if (!force && hhmm < (prefs.time || '09:00')) return;
+    const today = todayISO();
+    if (!force && prefs.lastSent === today) return;
+    const items = getNotificationItems();
+    if (!items.length) { setNotifPrefs({ lastSent: today }); return; }
+    const top = items.slice(0,3);
+    const body = top.map(x => `${x.title}: ${x.detail}`).join('\\n');
+    const sent = await showSystemNotification('Pengingat Arta Baki', body, `arta-baki-${today}`);
+    if (sent) setNotifPrefs({ lastSent: today });
+  }
+  function openNotifications() {
+    const items = getNotificationItems();
+    const content = items.length ? `<div class="stack-sm">${items.map(item => `
+      <button type="button" class="btn btn-outline" data-notif-view="${esc(item.view)}" style="width:100%;text-align:left;justify-content:flex-start;align-items:flex-start;white-space:normal;min-height:58px">
+        <span style="display:block;min-width:0"><strong>${esc(item.title)}</strong><span class="text-muted" style="display:block;font-size:12px;margin-top:3px">${esc(item.detail)}</span></span>
+      </button>`).join('')}</div>` : '<div class="empty-box">Belum ada pengingat. Jatuh tempo, anggaran, target, dan pesanan yang perlu diperhatikan akan muncul di sini.</div>';
+    openModal('Pusat Notifikasi', `${content}<p class="text-muted" style="font-size:11px;margin:12px 0 0">Pengingat lokal bergantung pada izin browser dan pemeriksaan saat aplikasi terbuka.</p>`);
+    document.querySelectorAll('[data-notif-view]').forEach(btn => btn.addEventListener('click', () => {
+      const view = btn.dataset.notifView; closeModal(); switchView(view);
+    }));
+  }
+  function decodeVapidKey(base64) {
+    const padding = '='.repeat((4 - base64.length % 4) % 4);
+    const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from([...raw].map(ch => ch.charCodeAt(0)));
+  }
+  async function setupWebPush() {
+    const cfg = window.ARTA_BAKI_CONFIG || {};
+    if (!('PushManager' in window) || !cfg.WEB_PUSH_VAPID_PUBLIC_KEY || !cfg.WEB_PUSH_SUBSCRIBE_ENDPOINT) {
+      showToast('Web Push belum dikonfigurasi oleh server'); return;
+    }
+    if (!('Notification' in window)) { showToast('Notifikasi tidak didukung browser ini'); return; }
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (permission !== 'granted') { showToast('Izin notifikasi belum diberikan'); return; }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeVapidKey(cfg.WEB_PUSH_VAPID_PUBLIC_KEY) });
+      const response = await fetch(cfg.WEB_PUSH_SUBSCRIBE_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin', body: JSON.stringify({ subscription: sub.toJSON() })
+      });
+      if (!response.ok) throw new Error('Endpoint pendaftaran menolak permintaan');
+      lsSet(UKEY('webpush-subscription'), JSON.stringify(sub.toJSON()));
+      showToast('Pendaftaran Web Push diterima server. Pengiriman tetap perlu diuji.');
+      renderNotificationSettings();
+    } catch (e) {
+      showToast('Pendaftaran Web Push gagal. Periksa konfigurasi server.');
+    }
+  }
+  function initNotifications() {
+    renderNotificationSettings();
+    const enable = document.getElementById('btn-notif-enable');
+    enable?.addEventListener('click', async () => {
+      const prefs = getNotifPrefs();
+      if (prefs.enabled) { setNotifPrefs({ enabled: false }); showToast('Pengingat lokal dimatikan'); return; }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) { showToast('Notifikasi sistem tidak didukung browser ini'); return; }
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') { renderNotificationSettings(); showToast('Izin notifikasi belum diberikan'); return; }
+        setNotifPrefs({ enabled: true, lastSent: '' });
+        showToast('Izin notifikasi diberikan. Pengingat lokal aktif saat aplikasi terbuka.');
+        await checkLocalReminders(false);
+      } catch (e) { showToast('Tidak dapat mengaktifkan notifikasi'); }
+    });
+    document.getElementById('notif-time')?.addEventListener('change', e => setNotifPrefs({ time: e.target.value || '09:00', lastSent: '' }));
+    document.getElementById('btn-webpush-setup')?.addEventListener('click', setupWebPush);
+    document.getElementById('btn-notif-test')?.addEventListener('click', async () => {
+      if (!('Notification' in window)) { showToast('Notifikasi tidak didukung browser ini'); return; }
+      if (Notification.permission !== 'granted') { showToast('Aktifkan izin notifikasi terlebih dahulu'); return; }
+      const lastTest = Number(lsGet(UKEY('last-notification-test-at')) || 0);
+      if (Date.now() - lastTest < 600000) {
+        const wait = Math.ceil((600000 - (Date.now() - lastTest)) / 60000);
+        showToast(`Tes notifikasi dibatasi. Coba lagi sekitar ${wait} menit.`);
+        return;
+      }
+      const ok = await showSystemNotification('Tes Arta Baki', 'Ini notifikasi uji satu kali dari Arta Baki.', 'arta-baki-test');
+      if (ok) {
+        lsSet(UKEY('last-notification-test-at'), String(Date.now()));
+        showToast('Notifikasi tes berhasil ditampilkan');
+      } else showToast('Notifikasi belum dapat ditampilkan. Tunggu 2 menit jika baru menerima notifikasi lain.');
+    });
+    checkLocalReminders(false);
+    setInterval(() => checkLocalReminders(false), 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLocalReminders(false); });
+  }
+
   function updateOrderBadges() {
+    const notifCount = getNotificationItems().length;
+    const bellBadge = document.getElementById('hamburger-badge');
+    const bell = document.getElementById('btn-bell');
+    if (bellBadge) { bellBadge.textContent = notifCount > 9 ? '9+' : String(notifCount); bellBadge.style.display = notifCount ? 'inline-flex' : 'none'; }
+    if (bell) { bell.setAttribute('aria-label', notifCount ? `Notifikasi: ${notifCount} pengingat` : 'Pusat notifikasi'); bell.title = notifCount ? `${notifCount} pengingat` : 'Pusat notifikasi'; }
     const n = state.onlineOrders.filter(isActiveOrder).length;
     ['sidebar-orders-badge','menu-orders-badge'].forEach(id => {
       const el = document.getElementById(id);
@@ -5506,10 +5825,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     }, 600);
     setInterval(updateGreeting, 60000);
     document.addEventListener('visibilitychange', updateGreeting);
-    document.getElementById('btn-bell').addEventListener('click', () => {
-      switchView('transaksi');
-      document.querySelector('[data-tx-quick="cod"]').click();
-    });
+    document.getElementById('btn-bell').addEventListener('click', openNotifications);
     // FAB menyingkir saat digulir ke bawah agar tidak menutupi teks
     let lastY = 0;
     document.addEventListener('scroll', e => {
@@ -5661,7 +5977,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     });
     document.getElementById('btn-hint-wallet').addEventListener('click', () => {
       switchView('atur');
-      setTimeout(() => document.getElementById('w-tunai').focus(), 200);
+      setTimeout(() => document.getElementById('btn-add-wallet')?.focus(), 200);
     });
 
     // Period filters & KPI dot-matrix dropdowns
@@ -5703,6 +6019,25 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       });
     });
 
+    document.querySelectorAll('[data-debt-type]').forEach(btn => btn.addEventListener('click', () => {
+      window.__artaDebtType = btn.dataset.debtType;
+      debtFilter = 'all';
+      document.querySelectorAll('[data-debt-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.debtFilter === 'all')));
+      renderPiutang();
+    }));
+
+    document.getElementById('btn-about-open')?.addEventListener('click', openAbout);
+    document.getElementById('btn-menu-about')?.addEventListener('click', openAbout);
+    document.getElementById('btn-about-back')?.addEventListener('click', () => switchView(aboutPreviousView || 'atur'));
+    document.getElementById('about-help')?.addEventListener('click', openAboutHelp);
+    document.getElementById('about-feedback')?.addEventListener('click', openAboutFeedback);
+    document.getElementById('about-creator')?.addEventListener('click', openAboutCreator);
+    document.getElementById('about-share')?.addEventListener('click', async () => {
+      const url='https://arta-baki.vercel.app';
+      try { if(navigator.share) await navigator.share({title:'Arta Baki',text:'Catat artamu, jaga bakimu.',url}); else throw new Error('share unavailable'); }
+      catch(e) { if(e && e.name==='AbortError') return; safeCopy(url,'Tautan disalin'); }
+    });
+    document.querySelectorAll('[data-about-info]').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.aboutInfo==='changelog'?openAboutChangelog():checkAboutUpdate()));
     // Anggaran subtabs
     document.getElementById('subtab-budget').addEventListener('click', () => {
       setTimeout(updateFab, 0);
@@ -5719,15 +6054,30 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       document.getElementById('panel-budget').hidden = true;
     });
 
-    // Wallet initial balance form
-    document.getElementById('form-wallets').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.wallets = [
-        { name: 'Tunai / Cash', initial: Math.max(0, Math.round(Number(document.getElementById('w-tunai').value) || 0)) },
-        { name: 'Rekening Bank', initial: Math.max(0, Math.round(Number(document.getElementById('w-bank').value) || 0)) },
-        { name: 'E-Wallet', initial: Math.max(0, Math.round(Number(document.getElementById('w-ewallet').value) || 0)) }
-      ];
-      saveState(); renderAll(); showToast('Saldo awal dompet diperbarui ✓');
+    // Wallets are the shared source for opening balances and payment methods.
+    document.getElementById('btn-add-wallet')?.addEventListener('click', () => openWalletModal());
+    document.getElementById('wallet-settings-list')?.addEventListener('change', e => {
+      const input = e.target.closest('[data-wallet-initial]');
+      if (!input) return;
+      const w = state.wallets[Number(input.dataset.walletInitial)];
+      if (!w) return;
+      w.initial = Math.max(0, Math.round(Number(input.value) || 0));
+      saveState(); renderBeranda(); showToast('Saldo awal diperbarui');
+    });
+    document.getElementById('wallet-settings-list')?.addEventListener('click', e => {
+      const edit = e.target.closest('[data-wallet-edit]');
+      const del = e.target.closest('[data-wallet-delete]');
+      if (edit) return openWalletModal(Number(edit.dataset.walletEdit));
+      if (del) {
+        const i = Number(del.dataset.walletDelete), w = state.wallets[i];
+        if (!w || state.wallets.length <= 1) return;
+        askConfirm('Hapus dompet?', `Dompet "${w.name}" dihapus dari daftar saldo. Riwayat transaksi lama tetap menyimpan nama metode aslinya.`, 'Hapus', () => {
+          state.wallets.splice(i, 1);
+          state.paymentMethods = state.paymentMethods.filter(method => method !== w.name);
+          if (!state.paymentMethods.length) state.paymentMethods = ['Lainnya'];
+          saveState(); renderAll(); showToast('Dompet dihapus');
+        });
+      }
     });
 
     // Add category / method
@@ -5743,6 +6093,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('btn-add-cat-exp').addEventListener('click', () => addRef('new-cat-exp', state.categoriesExpense, 'Kategori'));
     document.getElementById('btn-add-cat-inc').addEventListener('click', () => addRef('new-cat-inc', state.categoriesIncome, 'Kategori'));
     document.getElementById('btn-add-method').addEventListener('click', () => addRef('new-method', state.paymentMethods, 'Metode bayar'));
+    document.querySelectorAll('[data-debt-quick]').forEach(btn => btn.addEventListener('click', () => {
+      const item = btn.dataset.debtQuick;
+      const target = item === 'utang-in' ? state.categoriesIncome : state.categoriesExpense;
+      const name = item === 'utang-in' ? 'Pinjaman Masuk (Utang)' : 'Bayar Utang';
+      if (!target.includes(name)) target.push(name);
+      saveState(); renderAll(); showToast('Kategori ' + name + ' ditambahkan');
+    }));
 
     // Backup & Restore
     document.getElementById('btn-sheets-pull')?.addEventListener('click', () => pullFromSheets());
@@ -5779,11 +6136,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       showToast('CSV Transaksi diunduh');
     });
     document.getElementById('btn-export-debt-csv').addEventListener('click', () => {
-      const hdr = ['Nama Peminjam','Keperluan & Rincian','Tgl Pinjam','Nominal Pinjam','Sudah Dibayar','Sisa Belum Kembali','Status'];
-      const rows = state.debts.map(d => [d.name, d.desc, d.date, d.amount, d.paid, d.lunas ? 0 : Math.max(0, d.amount - d.paid), d.lunas ? 'Lunas' : 'Aktif']);
+      const hdr = ['ID','Jenis','Nama Pihak','Keperluan & Rincian','Tanggal','Jatuh Tempo','Nominal','Terbayar','Sisa','Status','Dompet'];
+      const rows = state.debts.map(d => [d.id, d.type || 'piutang', d.name, d.desc, d.date, d.dueDate || '', d.amount, d.paid, d.lunas ? 0 : Math.max(0, d.amount - d.paid), d.lunas ? 'Lunas' : 'Aktif', d.wallet || '']);
       const csv = [hdr, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
-      downloadFile(`piutang_artabaki_${todayISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
-      showToast('CSV Piutang diunduh');
+      downloadFile(`utang_piutang_artabaki_${todayISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+      showToast('CSV Utang & Piutang diunduh');
     });
     document.getElementById('btn-reset-empty').addEventListener('click', async () => {
       if (!(await askConfirm('Kosongkan data lokal?', 'Semua data di HP ini akan dihapus. Google Sheets tidak berubah.\nPastikan sudah Cadangkan JSON dulu.', 'Kosongkan'))) return;
@@ -5843,6 +6200,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         askAmount('Catat Pembayaran', `Dari ${d.name}, sisa pinjaman ${formatRupiah(sisa)}`, sisa, bayar => {
           d.paid = Math.min(d.amount, d.paid + bayar);
           if (d.paid >= d.amount) d.lunas = true;
+          if (d.autoRecord && d.wallet) {
+            state.transactions.push({ id: uid('tx'), date: todayISO(),
+              type: d.type === 'utang' ? 'Pengeluaran' : 'Pemasukan',
+              category: d.type === 'utang' ? 'Bayar Utang' : 'Pelunasan Piutang',
+              desc: `${d.type === 'utang' ? 'Pembayaran utang ke' : 'Penerimaan piutang dari'} ${d.name}`,
+              method: d.wallet, note: d.desc, amount: bayar, status: 'Lunas', cek: false });
+          }
           saveState(); renderAll(); showToast('Pembayaran dicatat ✓');
         });
       }
@@ -5879,20 +6243,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     });
 
     // Modal & Custom Picker close
-    document.getElementById('btn-about-open')?.addEventListener('click',openAboutPage);
-    document.getElementById('modal-body').addEventListener('click',e=>{
-      const b=e.target.closest('[data-about]'); if(!b)return;
-      const a=b.dataset.about, c=window.ARTA_BAKI_CONFIG||{};
-      if(a==='faq')openAboutFAQ();
-      else if(a==='feedback')openAboutFeedback();
-      else if(a==='share'){const url='https://arta-baki.vercel.app';if(navigator.share)navigator.share({title:'Arta Baki',text:'Catat artamu, jaga bakimu.',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>showToast('Tautan disalin'));}
-      else if(a==='copy-email')navigator.clipboard?.writeText(c.SUPPORT_EMAIL||'thvalfia@gmail.com').then(()=>showToast('Email disalin')).catch(()=>showToast('Tidak dapat menyalin email'));
-      else if(a==='changelog')openModal('Catatan Perubahan',`<div class="stack-md"><div><strong>v${esc(c.APP_VERSION||'1.2.0')} · 01/01/2027</strong><p class="text-muted">Penyempurnaan identitas aplikasi, pusat informasi, bantuan pengguna, dan pengalaman penggunaan.</p></div><div><strong>v1.0.0 · Rilis awal</strong><p class="text-muted">Fondasi pencatatan keuangan, dompet, transaksi, anggaran, dan sinkronisasi.</p></div></div>`);
-      else if(a==='update')navigator.serviceWorker?.getRegistration().then(r=>r?r.update().then(()=>showToast('Pemeriksaan pembaruan selesai')):showToast('Service Worker belum tersedia')).catch(()=>showToast('Pemeriksaan pembaruan gagal'));
-      else if(a==='privacy')location.href='./privacy.html';
-      else if(a==='terms')location.href='./syarat.html';
-      else if(a==='copy-feedback'){const k=document.getElementById('about-feedback-kind')?.value||'UMUM|Masukan Umum',m=document.getElementById('about-feedback-message')?.value||'';navigator.clipboard?.writeText(`#AB_${k.split('|')[0]} · Arta Baki v${c.APP_VERSION||'1.2.0'}\\nKategori: ${k.split('|')[1]}\\nPesan: ${m}`).then(()=>showToast('Pesan disalin')).catch(()=>showToast('Tidak dapat menyalin pesan'));}
-    });
     document.getElementById('btn-modal-close').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'modal-backdrop') closeModal();
@@ -5925,11 +6275,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   /* ===== BOOT ===== */
   function init() {
     const now = new Date();
-    const dateStr = `${now.getDate()} ${MONTHS_SHORT[now.getMonth()].toUpperCase()} ${now.getFullYear()}`;
+    const dateStr = `${now.getDate()} ${MONTHS_SHORT[now.getMonth()].toUpperCase()} '${String(now.getFullYear()).slice(2)}`;
     headerDateStr = dateStr;
     updateHeaderSub();
     const menuDateEl = document.getElementById('menu-date-label');
-    if (menuDateEl) menuDateEl.textContent = `HARI INI · ${dateStr}`;
+    if (menuDateEl) menuDateEl.textContent = dateStr;
     document.getElementById('sidebar-date-label').textContent = dateStr;
 
     populatePeriodSelectors(false);
@@ -5943,6 +6293,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
     initEvents();
     initPWA();
+    initNotifications();
     renderAll();
     updateSyncUI();
 
