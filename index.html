@@ -1993,6 +1993,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 .cat-manage>summary{cursor:pointer;font-weight:700;color:var(--primary);padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
 .cat-manage[open]>summary{margin-bottom:10px}
 </style>
+<style>.cat-manage{margin:12px 0}</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -2247,7 +2248,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     <section id="view-transaksi" class="view-panel" role="tabpanel" aria-label="Transaksi">
       <div class="page-head">
         <div>
-          <h2 class="page-title">Daftar Transaksi</h2>
+          <h2 class="page-title">Transaksi</h2>
           
         </div>
         <button type="button" class="btn btn-primary" id="btn-add-tx">+ Catat transaksi</button>
@@ -3269,10 +3270,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   function updateHeaderSub() {
     const lbl = document.getElementById('mobile-date-label');
     if (lbl && headerDateStr) {
-      const now = new Date();
-      lbl.textContent = ['belanja', 'piutang'].includes(activeView)
-        ? `${now.getDate()} ${MONTHS_SHORT[now.getMonth()]} '${String(now.getFullYear()).slice(2)}`
-        : `${VIEW_LABELS[activeView] || 'BERANDA'} · ${headerDateStr}`;
+      lbl.textContent = headerDateStr;
     }
   }
 
@@ -6435,7 +6433,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   /* ===== BOOT ===== */
   function init() {
     const now = new Date();
-    const dateStr = `${now.getDate()} ${MONTHS_SHORT[now.getMonth()].toUpperCase()} '${String(now.getFullYear()).slice(-2)}`;
+    const dateStr = `${now.getDate()} ${MONTHS_SHORT[now.getMonth()].toUpperCase()} ${now.getFullYear()}`;
     headerDateStr = dateStr;
     updateHeaderSub();
     const menuDateEl = document.getElementById('menu-date-label');
