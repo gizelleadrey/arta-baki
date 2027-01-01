@@ -149,22 +149,43 @@
   function loginScreen() {
     const box = document.createElement('main');
     box.id = 'login-screen';
-    box.innerHTML = `<div class="login-box stack-md"><img src="./icons/icon-192.png" alt="Logo Arta Baki" width="68" height="68" style="display:block;margin:0 auto 8px;border-radius:18px;object-fit:cover"><h1 style="margin:0">Arta Baki</h1>
-      <p class="login-tagline">Catat artamu, jaga bakimu.</p>
-      <button type="button" class="login-google-btn" id="login-btn"><span class="google-g" aria-hidden="true">G</span><span>Masuk dengan Google</span></button>
-      <p class="text-muted" id="login-msg" role="alert">${configured ? '' : 'Konfigurasi belum lengkap: isi GOOGLE_CLIENT_ID di config.js.'}</p>
-      <p class="text-muted login-privacy">Hanya mengakses spreadsheet buatan Arta Baki. File Drive lain tetap aman.<br><a href="/privasi.html">Kebijakan Privasi</a></p></div>`;
+    box.innerHTML = `<div class="login-box">
+      <div class="login-brand">
+        <img class="login-logo" src="./icons/icon-192.png" alt="Logo Arta Baki" width="72" height="72">
+        <h1>Arta Baki</h1>
+        <p class="login-tagline">Catat artamu, jaga bakimu.</p>
+      </div>
+      <button type="button" class="login-google-btn" id="login-btn">
+        <svg class="google-logo" viewBox="0 0 48 48" width="21" height="21" aria-hidden="true">
+          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
+          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
+          <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/>
+          <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/>
+        </svg>
+        <span class="login-btn-label">Masuk dengan Google</span>
+      </button>
+      <p class="login-status" id="login-msg" role="status" aria-live="polite" ${configured ? 'hidden' : ''}>${configured ? '' : 'Konfigurasi belum lengkap: isi GOOGLE_CLIENT_ID di config.js.'}</p>
+      <p class="login-privacy">Hanya mengakses spreadsheet buatan Arta Baki. File Drive lain tetap aman.<br><a href="/privasi.html">Kebijakan Privasi</a></p>
+    </div>`;
     document.body.appendChild(box);
     const btn = box.querySelector('#login-btn');
     btn.disabled = !configured;
     btn.onclick = () => {
+      const msg = box.querySelector('#login-msg');
+      // Status hanya ditampilkan sebagai respons terhadap percobaan login,
+      // tidak pernah dipulihkan dari penyimpanan saat halaman pertama dibuka.
+      msg.textContent = '';
+      msg.hidden = true;
       const run = signIn(false);
       btn.disabled = true;
-      btn.textContent = 'Menghubungkan…';
+      btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = '<span class="login-spinner" aria-hidden="true"></span><span class="login-btn-label">Menghubungkan…</span>';
       run.catch(e => {
-        box.querySelector('#login-msg').textContent = friendly(e);
+        msg.textContent = friendly(e);
+        msg.hidden = false;
         btn.disabled = false;
-        btn.innerHTML = '<span class="google-g" aria-hidden="true">G</span><span>Masuk dengan Google</span>';
+        btn.removeAttribute('aria-busy');
+        btn.innerHTML = `<svg class="google-logo" viewBox="0 0 48 48" width="21" height="21" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span class="login-btn-label">Masuk dengan Google</span>`;
       });
     };
   }

@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-p2-20270101';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev03-global-backup-20270101';
 const APP_SHELL = [
   './auth.js',
   './drive.js',
@@ -129,4 +129,17 @@ self.addEventListener('message', (event) => {
   }
 });
 
-self.addEventListener('notificationclick', event => { event.notification.close(); event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients => { const client = clients.find(c => 'focus' in c); return client ? client.focus() : self.clients.openWindow('./'); })); });
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const params = new URLSearchParams();
+  if (data.type) params.set('ab_notif_type', String(data.type));
+  if (data.targetId) params.set('ab_notif_target', String(data.targetId));
+  if (data.notificationId) params.set('ab_notif_id', String(data.notificationId));
+  const targetUrl = './' + (params.toString() ? '?' + params.toString() : '');
+  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients => {
+    const client = clients.find(c => 'focus' in c);
+    if (client) { await client.focus(); client.postMessage({type:'ARTA_BAKI_OPEN_NOTIFICATION', payload:data}); return; }
+    return self.clients.openWindow(targetUrl);
+  }));
+});
