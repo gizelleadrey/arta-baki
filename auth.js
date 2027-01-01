@@ -202,12 +202,13 @@
   nick.closest('.card').insertAdjacentHTML('beforeend', `<div class="profile-actions"><button type="button" class="btn btn-outline" id="auth-switch">Ganti Akun</button><button type="button" class="btn btn-danger-outline" id="auth-out">Keluar</button></div>`);
   const card = document.createElement('div');
   card.className = 'card';
-  card.innerHTML = `<h3 style="margin:0 0 8px">Sinkronisasi Google Drive</h3>
-    <p class="text-muted" style="margin:0 0 6px">Data tersimpan aman di spreadsheet pribadimu di Google Drive.</p>
-    <p id="gd-status" style="margin:0 0 6px"></p>
-    <p style="margin:0 0 12px"><a class="drive-link" id="gd-open-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Buka Spreadsheet di Drive</a></p>
-    <div class="set-grid"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" style="grid-column:1/-1" id="gd-load">Ambil dari Drive</button></div>
-    <div class="set-group"><div class="set-label">Tindakan tambahan</div><div class="set-grid"><button type="button" class="btn btn-outline" id="gd-grant">Berikan Izin Drive</button><button type="button" class="btn btn-outline" id="gd-format">Rapikan Format Sheet</button></div></div>`;
+  card.innerHTML = `<div class="gd-head"><svg class="gd-logo" viewBox="0 0 24 22" aria-hidden="true"><path fill="#1ea362" d="M8 1 0 15l4 6 8-14z"/><path fill="#fbbc04" d="M8 1h8l8 14h-8z"/><path fill="#4285f4" d="M8 15h16l-4 6H4z"/></svg><h2>Sinkronisasi Google Drive</h2></div>
+    <span class="gd-badge" id="gd-badge"></span>
+    <div class="gd-last"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><div><small>Sinkronisasi terakhir</small><strong id="gd-last"></strong></div></div>
+    <p class="text-muted" id="gd-status" role="status"></p>
+    <a class="gd-open" id="gd-open-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Buka Spreadsheet</span><b aria-hidden="true">›</b></a>
+    <div class="set-group gd-main"><button type="button" class="btn btn-primary" id="gd-save"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>Simpan ke Drive</button><button type="button" class="btn btn-outline" id="gd-load"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>Ambil dari Drive</button></div>
+    <div class="set-group"><div class="set-label">Tindakan lainnya</div><div class="set-grid"><button type="button" class="btn btn-outline gd-extra" id="gd-grant"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Berikan Izin Drive</button><button type="button" class="btn btn-outline gd-extra" id="gd-format"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 10v10"/></svg>Rapikan Format Sheet</button></div></div>`;
   nick.closest('.card').after(card);
   // Profil dan sinkronisasi selalu menjadi dua bagian pertama di Pengaturan.
   const settingsStack = document.querySelector('#view-atur .stack-lg');
@@ -215,7 +216,15 @@
     settingsStack.insertBefore(card, settingsStack.firstElementChild);
     settingsStack.insertBefore(nick.closest('.card'), card);
   }
-  const status = m => { document.getElementById('gd-status').textContent = m; };
+  const status = m => {
+    const stamp = get(key('stamp')), badge = document.getElementById('gd-badge');
+    badge.textContent = driveGranted ? '✓ Terhubung' : 'Belum terhubung';
+    badge.classList.toggle('off', !driveGranted);
+    document.getElementById('gd-last').textContent = stamp ? new Date(stamp).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + new Date(stamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Belum pernah';
+    const p = document.getElementById('gd-status');
+    p.textContent = String(m).startsWith('Terhubung') ? '' : m;
+    p.hidden = !p.textContent;
+  };
   const when = () => !driveGranted ? 'Belum diberi izin Drive · Data tetap tersimpan di perangkat ini.' : get(key('stamp')) ? 'Terhubung · Sinkron terakhir: ' + new Date(get(key('stamp'))).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Terhubung · Belum pernah disimpan';
   status(when());
   if (!driveGranted) { const warning=document.createElement('div'); warning.className='error-banner show'; warning.style.margin='12px 0'; warning.textContent='Izin Google Drive belum dicentang, sehingga sinkronisasi spreadsheet belum aktif. Data tetap tersimpan sementara di HP ini.'; document.querySelector('.app-main')?.prepend(warning); }

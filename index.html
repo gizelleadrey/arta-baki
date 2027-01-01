@@ -1994,6 +1994,35 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 .cat-manage[open]>summary{margin-bottom:10px}
 </style>
 <style>.cat-manage{margin:12px 0}</style>
+<style>
+/* Rev09: Drive & Tema */
+.gd-head{display:flex;align-items:center;gap:12px}
+.gd-logo{width:30px;height:28px;flex-shrink:0}
+.pal{width:28px;height:28px;flex-shrink:0;color:var(--primary)}
+.g-ic{width:20px;height:20px;flex-shrink:0;color:var(--primary)}
+.btn-primary .g-ic{color:inherit}
+.gd-badge{display:inline-block;margin:10px 0 0 42px;padding:6px 14px;border-radius:12px;background:var(--income-soft);color:var(--income);font-weight:700;font-size:13px}
+.gd-badge.off{background:var(--planned-soft);color:var(--planned)}
+.gd-last{display:flex;align-items:center;gap:16px;margin:14px 0}
+.gd-last>.g-ic{width:24px;height:24px;color:var(--muted);margin-left:4px}
+.gd-last small{display:block;color:var(--muted);font-size:12.5px}
+.gd-last strong{font-size:15px}
+#gd-status{margin:0 0 12px;line-height:1.5}
+.gd-open{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--text);font-weight:700;text-decoration:none}
+.gd-open span{flex:1}
+.gd-open b{color:var(--primary);font-size:24px}
+.gd-main{display:grid;gap:10px;border-top:1px solid var(--border);padding-top:16px}
+#view-atur .gd-main .btn{min-height:50px;gap:12px;font-size:14px}
+#view-atur .gd-main+.set-group{border-top:1px solid var(--border);padding-top:14px}
+#view-atur .gd-extra{border-radius:14px;min-height:52px;background:var(--surface-2);padding:8px 10px;gap:8px}
+.theme-txt{flex:1;min-width:0}
+.theme-txt strong{display:block;font-size:15px}
+.theme-txt small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:2px}
+.theme-card{padding-top:14px;padding-bottom:14px;color:var(--text)}
+.theme-card .swatch-row{flex-shrink:0}
+.theme-card .swatch{width:22px;height:22px}
+@media(max-width:360px){.theme-card .swatch{width:16px;height:16px}}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -2425,11 +2454,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
         <!-- Theme -->
         <article class="card">
-          <h2>Tema Tampilan</h2>
-          <p class="text-muted mt-2 mb-3">Pilihan tema tersimpan otomatis di perangkat.</p>
+          <div class="gd-head"><svg class="pal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5-.7-1.5.3-3 2-3H18a3 3 0 0 0 3-3c0-5-4-9.5-9-9.5z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></svg><h2>Tema Tampilan</h2></div>
+          <p class="text-muted mt-2 mb-3">Atur tampilan aplikasi sesuai preferensimu.</p>
           <div class="theme-grid" role="group" aria-label="Pilihan tema">
             <button type="button" class="theme-card" data-theme-choice="light" aria-pressed="true">
-              <div class="small-strong">Terang: Modern Premium</div>
+              <div class="theme-txt"><strong>Terang</strong><small>Tampilan cerah dengan nuansa premium.</small></div>
               <div class="swatch-row" aria-hidden="true">
                 <span class="swatch" style="background:#F7F3EF"></span>
                 <span class="swatch" style="background:#702D43"></span>
@@ -2437,7 +2466,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
               </div>
             </button>
             <button type="button" class="theme-card" data-theme-choice="dark" aria-pressed="false">
-              <div class="small-strong">Gelap: Midnight Burgundy</div>
+              <div class="theme-txt"><strong>Gelap</strong><small>Tampilan gelap yang nyaman di malam hari.</small></div>
               <div class="swatch-row" aria-hidden="true">
                 <span class="swatch" style="background:#17151C"></span>
                 <span class="swatch" style="background:#5B2638"></span>
@@ -2445,7 +2474,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
               </div>
             </button>
             <button type="button" class="theme-card" data-theme-choice="system" aria-pressed="false">
-              <div class="small-strong">Ikuti Sistem</div>
+              <div class="theme-txt"><strong>Ikuti Sistem</strong><small>Menyesuaikan tema di perangkatmu.</small></div>
               <div class="swatch-row" aria-hidden="true">
                 <span class="swatch" style="background:#F7F3EF"></span>
                 <span class="swatch" style="background:#17151C"></span>
