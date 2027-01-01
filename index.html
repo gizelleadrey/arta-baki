@@ -3678,7 +3678,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         part.innerHTML = head + `<div class="empty-box" style="padding:20px">Belum ada ${type.toLowerCase()} lunas pada periode ini.</div>`;
         return;
       }
-      const palette = type === 'Pemasukan' ? ['#2f5c45', '#4f8270', '#78a592', '#a9c9bb', '#cfe2d9'] : (dark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT);
+      const palette = type === 'Pemasukan' ? ['#2f5c45', '#4f8270', '#78a592', '#a9c9bb', '#cfe2d9'] : (dark ? ['#b8577a', '#cf7f9b', '#dfa5b8', '#eccbd6'] : ['#722d43', '#a85a72', '#c58b9b', '#e4bcc7']);
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
       const named = entries.filter(e => e[0] !== 'Lainnya');
       const top = named.slice(0, 3);
@@ -3687,11 +3687,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       const key = 'all' + type;
       const showAll = box.dataset[key] === '1';
       const rows = showAll ? entries : top;
-      const R = 56, C = 2 * Math.PI * R;
+      const R = 65, C = 2 * Math.PI * R;
       let offset = 0;
       const circles = rows.map(([cat, val], i) => {
         const frac = val / total;
-        const svg = `<circle cx="77" cy="77" r="${R}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="18" stroke-dasharray="${Math.max(0, frac * C - (rows.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 77 77)"/>`;
+        const svg = `<circle cx="77" cy="77" r="${R}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="14" stroke-dasharray="${Math.max(0, frac * C - (rows.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 77 77)"/>`;
         offset += frac * C;
         return svg;
       }).join('');
@@ -3699,7 +3699,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       part.innerHTML = head + `<div class="donut-wrap">
         <div class="donut-svg-box">
           <svg viewBox="0 0 154 154" width="154" height="154" aria-hidden="true">${circles}</svg>
-          <div class="donut-center"><span class="donut-center-lbl">Total ${type}</span><span class="donut-center-val tabular money-val" style="font-size:${Math.min(15, Math.floor(165 / amt.length))}px">${amt}</span></div>
+          <div class="donut-center"><span class="donut-center-lbl">Total<br>${type}</span><span class="donut-center-val tabular money-val" style="font-size:${Math.min(15, Math.floor(175 / amt.length))}px">${amt}</span></div>
         </div>
         <div class="donut-legend">${rows.map(([cat, val], i) => `
           <div class="prop-row"><span class="legend-swatch" style="background:${palette[i % palette.length]}"></span><span class="prop-name">${esc(cat)}</span><span class="tabular money-val">${formatRupiah(val)}</span><b class="tabular">${Math.round((val / total) * 100)}%</b></div>`).join('')}
