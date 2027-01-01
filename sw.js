@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev10-hapus-tautan-20270101';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev12-proporsi-20270101';
 const APP_SHELL = [
   './auth.js',
   './drive.js',

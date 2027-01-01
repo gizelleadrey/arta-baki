@@ -2024,6 +2024,33 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 @media(max-width:360px){.theme-card .swatch{width:16px;height:16px}}
 </style>
 <style>a,a:hover,a:visited,button{text-decoration:none!important}</style>
+<style>.budget-category-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center}.budget-category-actions>.btn{height:36px;box-sizing:border-box;margin:0}.budget-category-actions>[data-action="archive-budget-category"]{width:46px;padding:0}.budget-category-actions svg{display:block}</style>
+<style>
+/* Rev12: proporsi & utang-piutang */
+.prop-tools{display:flex;align-items:center;gap:8px}
+.prop-tools .cselect-trigger,.prop-tools select{color:var(--primary);border-color:var(--primary)}
+#chart-proportion .donut-wrap{gap:14px}
+#chart-proportion .donut-legend{flex:1 1 220px;display:block;height:auto}
+@media(max-width:520px){#chart-proportion .donut-legend{flex:none;width:100%}}
+.prop-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto 38px;align-items:center;gap:8px;padding:8px 0;font-size:12.5px}
+.prop-row+.prop-row{border-top:1px solid var(--border)}
+.prop-name{overflow-wrap:anywhere}
+.prop-row b{text-align:right}
+.prop-part+.prop-part{border-top:2px solid var(--border);margin-top:14px;padding-top:12px}
+#view-beranda .card h3.prop-title{color:var(--primary);margin-bottom:10px}
+#view-beranda .card h3.prop-title.in{color:var(--income)}
+.debt-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.debt-box{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"ar ttl chev" "amt amt amt" "cnt cnt cnt";align-items:center;gap:6px 8px}
+.debt-ar{grid-area:ar}.debt-box .chev{grid-area:chev;margin:0}
+.debt-txt{display:contents}
+.debt-txt>span{grid-area:ttl;font-weight:600}
+.debt-box{container-type:inline-size}
+.debt-txt strong{grid-area:amt;display:block;white-space:nowrap;overflow-wrap:normal;line-height:1.4;font-size:18px}
+.debt-txt strong{font-size:clamp(11px,calc(100cqw / (var(--n,8) * .6)),20px)}
+.debt-txt small{grid-area:cnt}
+#btn-dash-controls{display:flex;width:100%;min-height:46px;border-radius:14px;gap:12px;justify-content:flex-start;white-space:normal;text-align:left}
+#btn-dash-controls b{margin-left:auto;color:var(--primary);font-size:20px}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -2263,13 +2290,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         <div class="grid-2">
           <article class="card">
             <div class="row-between mb-2">
-              <h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a9 9 0 1 0 9 9h-9zM15 3v6h6a7 7 0 0 0-6-6z"/></svg>Proporsi Pengeluaran</h2>
-              <span class="mono-label" id="proporsi-sub">PERIODE</span>
+              <h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a9 9 0 1 0 9 9h-9zM15 3v6h6a7 7 0 0 0-6-6z"/></svg>Proporsi Transaksi</h2>
+              <div class="prop-tools"><select id="prop-type" class="select" aria-label="Jenis transaksi" data-compact="1"><option value="Pengeluaran">Pengeluaran</option><option value="Pemasukan">Pemasukan</option><option value="Keduanya">Keduanya</option></select><span class="mono-label" id="proporsi-sub">PERIODE</span></div>
             </div>
             <div id="chart-proportion"></div>
           </article>
 
-          <article class="card"><div class="mb-2"><h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Utang &amp; Piutang</h2></div><div class="debt-grid"><button type="button" class="debt-box utang" data-go-debt="utang"><span class="debt-ar" aria-hidden="true">↓</span><span class="debt-txt"><span>Utang</span><strong class="tabular money-val" id="dash-utang-total">Rp0</strong><small id="dash-utang-count"></small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="debt-box piutang" data-go-debt="piutang"><span class="debt-ar" aria-hidden="true">↑</span><span class="debt-txt"><span>Piutang</span><strong class="tabular money-val" id="dash-piutang-total">Rp0</strong><small id="dash-piutang-count"></small></span><span class="chev" aria-hidden="true">›</span></button></div><button type="button" class="btn btn-outline btn-sm" id="btn-dash-controls" style="margin-top:12px">⇄ Atur Kontrol &amp; Batas Bulanan</button></article>
+          <article class="card"><div class="mb-2"><h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Utang &amp; Piutang</h2></div><div class="debt-grid"><button type="button" class="debt-box utang" data-go-debt="utang"><span class="debt-ar" aria-hidden="true">↓</span><span class="debt-txt"><span>Utang</span><strong class="tabular money-val" id="dash-utang-total">Rp0</strong><small id="dash-utang-count"></small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="debt-box piutang" data-go-debt="piutang"><span class="debt-ar" aria-hidden="true">↑</span><span class="debt-txt"><span>Piutang</span><strong class="tabular money-val" id="dash-piutang-total">Rp0</strong><small id="dash-piutang-count"></small></span><span class="chev" aria-hidden="true">›</span></button></div><button type="button" class="btn btn-outline btn-sm" id="btn-dash-controls" style="margin-top:12px"><span aria-hidden="true">⇄</span><span>Atur Kontrol &amp; Batas Bulanan</span><b aria-hidden="true">›</b></button></article>
         </div>
       </div>
     </section>
@@ -3551,6 +3578,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     ['utang', 'piutang'].forEach(k => {
       const list = state.debts.filter(d => !d.lunas && (d.jenis || 'piutang') === k);
       document.getElementById(`dash-${k}-total`).textContent = formatRupiah(list.reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0));
+      const el = document.getElementById(`dash-${k}-total`); el.style.setProperty('--n', el.textContent.length);
       document.getElementById(`dash-${k}-count`).textContent = `${list.length} ${k} aktif`;
     });
   }
@@ -3626,70 +3654,60 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const lbl = month === 'all' ? `TAHUN ${year}` : `${(MONTHS_SHORT[Number(month) - 1] || '').toUpperCase()} ${year}`;
     document.getElementById('proporsi-sub').textContent = lbl;
 
-    const map = {};
-    let total = 0;
-    state.transactions.forEach(t => {
-      if (t.type !== 'Pengeluaran' || t.status !== 'Lunas') return;
-      if (!txMatchesPeriod(t, year, month)) return;
-      map[t.category] = (map[t.category] || 0) + t.amount;
-      total += t.amount;
-    });
-
     const box = document.getElementById('chart-proportion');
-    if (total <= 0) {
-      box.innerHTML = `<div class="empty-box" style="padding:20px">Belum ada pengeluaran lunas pada periode ini.</div>`;
-      return;
-    }
+    const sel = document.getElementById('prop-type');
+    sel.onchange = renderDonut;
+    const types = sel.value === 'Keduanya' ? ['Pengeluaran', 'Pemasukan'] : [sel.value];
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    box.innerHTML = '';
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const palette = isDark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
-    const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-    const named = entries.filter(e => e[0] !== 'Lainnya');
-    const top = named.slice(0, 3);
-    const rest = total - top.reduce((a, e) => a + e[1], 0);
-    if (rest > 0) top.push(['Lainnya', rest]);
-    const showAll = box.dataset.all === '1';
-    const rows = showAll ? entries : top;
-
-    const R = 56;
-    const C = 2 * Math.PI * R;
-    let offset = 0;
-    const circles = top.map(([cat, val], i) => {
-      const frac = val / total;
-      const dash = Math.max(0, frac * C - 2);
-      const col = palette[i % palette.length];
-      const svg = `<circle cx="77" cy="77" r="${R}" fill="none" stroke="${col}" stroke-width="18"
-        stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"
-        stroke-linecap="butt" transform="rotate(-90 77 77)"/>`;
-      offset += frac * C;
-      return svg;
-    }).join('');
-
-    box.innerHTML = `<div class="donut-wrap">
-      <div class="donut-svg-box">
-        <svg viewBox="0 0 154 154" width="154" height="154" aria-hidden="true">
-          <circle cx="77" cy="77" r="${R}" fill="none" stroke="var(--dot-dim)" stroke-width="18"/>
-          ${circles}
-        </svg>
-        <div class="donut-center">
-          <span class="donut-center-lbl">Total Pengeluaran</span>
-          <span class="donut-center-val tabular money-val">${formatRupiah(total)}</span>
+    types.forEach(type => {
+      const map = {};
+      let total = 0;
+      state.transactions.forEach(t => {
+        if (t.type !== type || t.status !== 'Lunas') return;
+        if (!txMatchesPeriod(t, year, month)) return;
+        map[t.category] = (map[t.category] || 0) + t.amount;
+        total += t.amount;
+      });
+      const part = document.createElement('div');
+      part.className = 'prop-part';
+      box.appendChild(part);
+      const head = types.length > 1 ? `<h3 class="prop-title ${type === 'Pemasukan' ? 'in' : ''}">${type}</h3>` : '';
+      if (total <= 0) {
+        part.innerHTML = head + `<div class="empty-box" style="padding:20px">Belum ada ${type.toLowerCase()} lunas pada periode ini.</div>`;
+        return;
+      }
+      const palette = type === 'Pemasukan' ? ['#2f5c45', '#4f8270', '#78a592', '#a9c9bb', '#cfe2d9'] : (dark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT);
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const named = entries.filter(e => e[0] !== 'Lainnya');
+      const top = named.slice(0, 3);
+      const rest = total - top.reduce((a, e) => a + e[1], 0);
+      if (rest > 0) top.push(['Lainnya', rest]);
+      const key = 'all' + type;
+      const showAll = box.dataset[key] === '1';
+      const rows = showAll ? entries : top;
+      const R = 56, C = 2 * Math.PI * R;
+      let offset = 0;
+      const circles = rows.map(([cat, val], i) => {
+        const frac = val / total;
+        const svg = `<circle cx="77" cy="77" r="${R}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="18" stroke-dasharray="${Math.max(0, frac * C - (rows.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 77 77)"/>`;
+        offset += frac * C;
+        return svg;
+      }).join('');
+      const amt = formatRupiah(total);
+      part.innerHTML = head + `<div class="donut-wrap">
+        <div class="donut-svg-box">
+          <svg viewBox="0 0 154 154" width="154" height="154" aria-hidden="true">${circles}</svg>
+          <div class="donut-center"><span class="donut-center-lbl">Total ${type}</span><span class="donut-center-val tabular money-val" style="font-size:${Math.min(15, Math.floor(165 / amt.length))}px">${amt}</span></div>
         </div>
-      </div>
-      <div class="donut-legend">
-        ${rows.map(([cat, val], i) => `
-          <div class="legend-item">
-            <div class="legend-left">
-              <span class="legend-swatch" style="background:${palette[i % palette.length]}"></span>
-              <span class="legend-name" title="${esc(cat)}">${esc(cat)}</span>
-            </div>
-            <span class="tabular money-val" style="font-weight:700">${Math.round((val / total) * 100)}%</span>
-          </div>
-        `).join('')}
-      </div>
-    </div>${named.length > 3 ? `<button type="button" class="see-all">${showAll ? 'Tutup rincian' : 'Lihat Semua'}</button>` : ''}`;
-    const more = box.querySelector('.see-all');
-    if (more) more.onclick = () => { box.dataset.all = showAll ? '' : '1'; renderDonut(); };
+        <div class="donut-legend">${rows.map(([cat, val], i) => `
+          <div class="prop-row"><span class="legend-swatch" style="background:${palette[i % palette.length]}"></span><span class="prop-name">${esc(cat)}</span><span class="tabular money-val">${formatRupiah(val)}</span><b class="tabular">${Math.round((val / total) * 100)}%</b></div>`).join('')}
+        </div>
+      </div>${named.length > 3 ? '<button type="button" class="see-all">' + (showAll ? 'Tutup rincian' : 'Lihat Semua') + '</button>' : ''}`;
+      const more = part.querySelector('.see-all');
+      if (more) more.onclick = () => { box.dataset[key] = showAll ? '' : '1'; renderDonut(); };
+    });
   }
 
   /* ===== QUEUE SWIPE HANDLERS ===== */
