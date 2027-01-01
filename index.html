@@ -1910,6 +1910,40 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 .budget-empty{background:var(--surface);border:1px dashed var(--border-strong);border-radius:18px;padding:26px 18px;text-align:center;color:var(--text-muted)}
 .budget-empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
 </style>
+<style>
+/* Rev04: dashboard & login */
+.page-title .h-ic,.card h2 .h-ic{width:22px;height:22px;margin-right:9px;vertical-align:-4px;color:var(--primary)}
+.page-title,#view-beranda .card h2{color:var(--primary)}
+.page-sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.dot-matrix-bars .dot-col{justify-content:flex-end}
+.dot-col .bar{display:block;width:10px;border-radius:99px;background:var(--dot-dim)}
+.dot-col .bar.inc,.dot-col .bar.income{background:#4f8270}
+.dot-col .bar.exp,.dot-col .bar.expense{background:#c8274a}
+.wallet-row{cursor:pointer}
+.chev{color:var(--primary);font-size:22px;line-height:1;margin-left:8px;flex-shrink:0}
+.see-all{display:block;margin:12px auto 0;background:none;border:0;color:var(--primary);font:inherit;font-weight:700;cursor:pointer;padding:6px}
+.debt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.debt-box{display:flex;align-items:center;gap:9px;padding:12px;border:0;border-radius:16px;font:inherit;color:var(--text,inherit);text-align:left;cursor:pointer;background:rgba(200,39,74,.08);min-width:0}
+.debt-box.piutang{background:rgba(46,125,80,.09)}
+.debt-ar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(200,39,74,.16);color:#a3153a;font-weight:800;flex-shrink:0}
+.piutang .debt-ar{background:rgba(46,125,80,.18);color:#237044}
+.debt-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.debt-txt strong{font-size:18px;color:var(--primary);overflow-wrap:anywhere}
+.debt-txt small{color:var(--muted)}
+#login-screen{position:relative;overflow-x:hidden;isolation:isolate;background:#fbf5f5}
+#login-screen .wave{position:fixed;left:0;width:100%;height:24vh;z-index:-1;pointer-events:none}
+#login-screen .wave.top{top:0}
+#login-screen .wave.bottom{bottom:0;transform:rotate(180deg)}
+#login-screen .login-logo{width:116px;height:116px;border-radius:26px;box-shadow:0 12px 24px rgba(107,29,53,.28)}
+#login-screen .login-brand h1{margin-bottom:6px;font-family:Georgia,'Noto Serif',serif;color:#641530;font-size:42px}
+#login-screen .login-brand::after{content:""!important;display:block!important;flex:none;width:64px;height:4px!important;border-radius:9px;background:#861c40;margin-bottom:32px}
+#login-screen .login-google-btn{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:18px;background:#fff;color:#222;border:1px solid #e6d9dc;border-radius:16px;font-size:17px;font-weight:700;box-shadow:0 6px 14px rgba(80,20,40,.14)}
+#login-screen .login-trust{display:flex;align-items:center;gap:14px;margin-top:26px;text-align:left;font-size:13px;line-height:1.5;color:#444}
+.login-trust svg{width:34px;height:34px;flex-shrink:0;color:#6b1d35;padding-right:14px;border-right:1px solid #ccc;box-sizing:content-box}
+#login-screen .login-links{display:flex;gap:18px;margin-top:24px;font-size:14px}
+.login-links a{color:#861c40;font-weight:700;text-decoration:none}
+.login-links a+a{border-left:1px solid #b99;padding-left:18px}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -2023,8 +2057,8 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
       <div class="page-head">
         <div>
-          <h2 class="page-title">Ringkasan Keuangan</h2>
-          
+          <h2 class="page-title"><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M5 20v-6M12 20V9M19 20V4'/></svg>Ringkasan Keuangan</h2>
+          <p class="page-sub">Pantau dan kelola keuanganmu dengan mudah.</p>
         </div>
         <div class="row-wrap">
           <select id="dash-year" class="select" aria-label="Pilih Tahun" style="width:auto; min-width:86px"></select>
@@ -2070,7 +2104,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
           <div class="hero-actions">
             <button type="button" class="btn-hero-solid" id="btn-hero-add-tx">+ Catat</button>
-            <button type="button" class="btn-hero-ghost" id="btn-hero-transfer">Transfer</button>
+            <button type="button" class="btn-hero-ghost" id="btn-hero-transfer">⇄ Transfer</button>
             <button type="button" class="btn-hero-ghost" id="btn-hero-controls" aria-label="Kontrol dan batas bulanan" title="Kontrol & Batas">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
             </button>
@@ -2135,7 +2169,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
           <article class="card">
             <div class="row-between mb-2">
-              <h2>Saldo Dompet</h2>
+              <h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M5 6l10-3v3M16 13h5"/></svg>Saldo Dompet</h2>
               <div class="row-wrap" style="gap:5px">
                 <button type="button" class="btn btn-outline btn-sm" id="btn-dash-split">Bagi Dana</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-dash-edit-wallet">Saldo awal</button>
@@ -2149,23 +2183,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         <div class="grid-2">
           <article class="card">
             <div class="row-between mb-2">
-              <h2>Proporsi Pengeluaran</h2>
+              <h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a9 9 0 1 0 9 9h-9zM15 3v6h6a7 7 0 0 0-6-6z"/></svg>Proporsi Pengeluaran</h2>
               <span class="mono-label" id="proporsi-sub">PERIODE</span>
             </div>
             <div id="chart-proportion"></div>
           </article>
 
-          <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px">
-            <div>
-              <div class="row-between mb-2">
-                <h2>Piutang Aktif</h2>
-                <button type="button" class="btn btn-outline btn-sm" id="btn-dash-go-piutang">Kelola</button>
-              </div>
-              <div class="metric-value tabular val-accent money-val skeleton-target" id="dash-piutang-aktif" style="font-size:26px">Rp0</div>
-              <p class="text-muted mt-2" style="margin-bottom:0" id="dash-piutang-detail"></p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-dash-controls" style="align-self:flex-start">Atur Kontrol &amp; Batas Bulanan</button>
-          </article>
+          <article class="card"><div class="mb-2"><h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Utang &amp; Piutang</h2></div><div class="debt-grid"><button type="button" class="debt-box utang" data-go-debt="utang"><span class="debt-ar" aria-hidden="true">↓</span><span class="debt-txt"><span>Utang</span><strong class="tabular money-val" id="dash-utang-total">Rp0</strong><small id="dash-utang-count"></small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="debt-box piutang" data-go-debt="piutang"><span class="debt-ar" aria-hidden="true">↑</span><span class="debt-txt"><span>Piutang</span><strong class="tabular money-val" id="dash-piutang-total">Rp0</strong><small id="dash-piutang-count"></small></span><span class="chev" aria-hidden="true">›</span></button></div><button type="button" class="btn btn-outline btn-sm" id="btn-dash-controls" style="margin-top:12px">⇄ Atur Kontrol &amp; Batas Bulanan</button></article>
         </div>
       </div>
     </section>
@@ -3372,7 +3396,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const limit = Number(state.spendingLimit) || 0;
     const pctLimit = limit ? Math.min(100, Math.round((expPeriodLunas / limit) * 100)) : 0;
     document.getElementById('hero-limit-text').innerHTML = limit ? `${formatRupiah(expPeriodLunas)} / ${formatRupiah(limit)}`
-      : 'Belum diatur · <button type="button" style="background:none; border:0; padding:0; color:inherit; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer">Atur</button>';
+      : 'Belum diatur';
     const fill = document.getElementById('hero-limit-fill');
     fill.style.width = `${pctLimit}%`;
     fill.classList.toggle('over', limit > 0 && expPeriodLunas > limit);
@@ -3430,7 +3454,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       const amt = bal[w.name] || 0;
       const cls = amt < 0 ? 'neg' : (amt === 0 ? 'zero' : '');
       const iconCls = w.name === 'Rekening Bank' ? 'bank' : (w.name === 'E-Wallet' ? 'ewallet' : '');
-      return `<div class="wallet-row">
+      return `<div class="wallet-row" role="button" tabindex="0" data-wallet="${esc(w.name)}">
         <div class="wallet-left">
           <div class="wallet-icon-box ${iconCls}">${walletIconSVG(w.name)}</div>
           <div style="min-width:0">
@@ -3438,18 +3462,17 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
             
           </div>
         </div>
-        <div class="wallet-amt tabular money-val ${cls}">${formatRupiah(amt)}</div>
+        <div class="wallet-amt tabular money-val ${cls}">${formatRupiah(amt)}</div><span class="chev" aria-hidden="true">›</span>
       </div>`;
     }).join('');
 
     // Donut & Piutang
     renderDonut();
-    const dActive = state.debts.filter(d => !d.lunas);
-    const dRemain = dActive.reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0);
-    document.getElementById('dash-piutang-aktif').textContent = formatRupiah(dRemain);
-    document.getElementById('dash-piutang-detail').textContent = dActive.length
-      ? `${dActive.length} peminjam aktif belum melunasi.`
-      : 'Tidak ada piutang aktif saat ini.';
+    ['utang', 'piutang'].forEach(k => {
+      const list = state.debts.filter(d => !d.lunas && (d.jenis || 'piutang') === k);
+      document.getElementById(`dash-${k}-total`).textContent = formatRupiah(list.reduce((a, d) => a + Math.max(0, d.amount - d.paid), 0));
+      document.getElementById(`dash-${k}-count`).textContent = `${list.length} ${k} aktif`;
+    });
   }
 
   function renderDotMatrixCard(kind, gridId, tipId, scopeId, valId, subId, typeLabel, year, month) {
@@ -3494,14 +3517,9 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const tip = document.getElementById(tipId);
 
     grid.innerHTML = cols.map((c, idx) => {
-      const filled = c.val > 0 ? Math.max(1, Math.round((c.val / maxVal) * ROWS)) : 0;
-      let dots = '';
-      for (let r = ROWS; r >= 1; r--) {
-        const on = r <= filled;
-        dots += `<span class="dot-pip ${on ? 'filled ' + kind : ''}"></span>`;
-      }
+      const h = c.val > 0 ? 14 + Math.round((c.val / maxVal) * 38) : 10;
       return `<div class="dot-col" data-cidx="${idx}" tabindex="0" aria-label="${esc(c.label)}: ${formatRupiah(c.val)}">
-        ${dots}
+        <span class="bar ${c.val > 0 ? kind : ''}" style="height:${h}px"></span>
         <span class="dot-col-lbl">${esc(c.short)}</span>
       </div>`;
     }).join('');
@@ -3546,11 +3564,12 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const palette = isDark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
     const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-    const top = entries.slice(0, 6);
-    if (entries.length > 6) {
-      const rest = entries.slice(6).reduce((a, e) => a + e[1], 0);
-      top.push(['Lainnya', rest]);
-    }
+    const named = entries.filter(e => e[0] !== 'Lainnya');
+    const top = named.slice(0, 3);
+    const rest = total - top.reduce((a, e) => a + e[1], 0);
+    if (rest > 0) top.push(['Lainnya', rest]);
+    const showAll = box.dataset.all === '1';
+    const rows = showAll ? entries : top;
 
     const R = 56;
     const C = 2 * Math.PI * R;
@@ -3573,12 +3592,12 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           ${circles}
         </svg>
         <div class="donut-center">
-          <span class="donut-center-lbl">Total Lunas</span>
-          <span class="donut-center-val tabular money-val">${formatShortRp(total)}</span>
+          <span class="donut-center-lbl">Total Pengeluaran</span>
+          <span class="donut-center-val tabular money-val">${formatRupiah(total)}</span>
         </div>
       </div>
       <div class="donut-legend">
-        ${top.map(([cat, val], i) => `
+        ${rows.map(([cat, val], i) => `
           <div class="legend-item">
             <div class="legend-left">
               <span class="legend-swatch" style="background:${palette[i % palette.length]}"></span>
@@ -3588,7 +3607,9 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           </div>
         `).join('')}
       </div>
-    </div>`;
+    </div>${named.length > 3 ? `<button type="button" class="see-all">${showAll ? 'Tutup rincian' : 'Lihat Semua'}</button>` : ''}`;
+    const more = box.querySelector('.see-all');
+    if (more) more.onclick = () => { box.dataset.all = showAll ? '' : '1'; renderDonut(); };
   }
 
   /* ===== QUEUE SWIPE HANDLERS ===== */
@@ -6000,7 +6021,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       openSplitModal('target');
     });
     document.getElementById('btn-dash-edit-wallet').addEventListener('click', () => switchView('atur'));
-    document.getElementById('btn-dash-go-piutang').addEventListener('click', () => switchView('piutang'));
     document.getElementById('fab-add-tx').addEventListener('click', () => {
       const a = fabAction();
       if (a) a[1]();
@@ -6049,6 +6069,14 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         renderTransaksi();
       });
     });
+    document.querySelectorAll('[data-go-debt]').forEach(b => b.addEventListener('click', () => { switchView('piutang'); debtKindFilter = b.dataset.goDebt; debtFilter = 'all'; renderPiutang(); }));
+    const openWallet = e => {
+      const row = e.target.closest('[data-wallet]');
+      if (!row || (e.type === 'keydown' && e.key !== 'Enter')) return;
+      document.querySelector(`.hero-tab[data-hw="${row.dataset.wallet}"]`)?.click();
+      document.querySelector('.hero-wallet').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    ['click', 'keydown'].forEach(t => document.getElementById('dash-wallets').addEventListener(t, openWallet));
     document.querySelectorAll('[data-debt-kind]').forEach(btn => btn.addEventListener('click', () => { debtKindFilter=btn.dataset.debtKind; debtFilter='all'; renderPiutang(); }));
     document.querySelectorAll('[data-debt-filter]').forEach(btn => {
       btn.addEventListener('click', () => {

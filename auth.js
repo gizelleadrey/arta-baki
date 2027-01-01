@@ -149,9 +149,9 @@
   function loginScreen() {
     const box = document.createElement('main');
     box.id = 'login-screen';
-    box.innerHTML = `<div class="login-box">
+    box.innerHTML = `<svg class="wave top" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true"><path fill="#dfb8c3" opacity=".7" d="M0 0H330C190 40 90 80 0 175Z"/><path fill="#92224a" d="M0 0H300C190 35 90 80 0 140Z"/><path fill="#63142f" d="M0 0H240C160 35 80 70 0 100Z"/></svg><svg class="wave bottom" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true"><path fill="#dfb8c3" opacity=".7" d="M0 0H330C190 40 90 80 0 175Z"/><path fill="#92224a" d="M0 0H300C190 35 90 80 0 140Z"/><path fill="#63142f" d="M0 0H240C160 35 80 70 0 100Z"/></svg><div class="login-box">
       <div class="login-brand">
-        <img class="login-logo" src="./icons/icon-192.png" alt="Logo Arta Baki" width="72" height="72">
+        <img class="login-logo" src="./icons/icon-192.png" alt="Logo Arta Baki" width="116" height="116">
         <h1>Arta Baki</h1>
         <p class="login-tagline">Catat artamu, jaga bakimu.</p>
       </div>
@@ -165,7 +165,8 @@
         <span class="login-btn-label">Masuk dengan Google</span>
       </button>
       <p class="login-status" id="login-msg" role="status" aria-live="polite" ${configured ? 'hidden' : ''}>${configured ? '' : 'Konfigurasi belum lengkap: isi GOOGLE_CLIENT_ID di config.js.'}</p>
-      <p class="login-privacy">Hanya mengakses spreadsheet buatan Arta Baki. File Drive lain tetap aman.<br><a href="/privasi.html">Kebijakan Privasi</a></p>
+      <div class="login-trust"><svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5'/></svg><span>Hanya mengakses spreadsheet buatan Arta Baki. File Drive lain tetap aman.</span></div>
+      <nav class="login-links"><a href="/privasi.html">Kebijakan Privasi</a><a href="/syarat.html">Syarat &amp; Ketentuan</a></nav>
     </div>`;
     document.body.appendChild(box);
     const btn = box.querySelector('#login-btn');
