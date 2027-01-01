@@ -1757,7 +1757,9 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 #view-atur .stack-lg .row-wrap > .btn,
 #view-atur .stack-lg .row-wrap > label.btn {
   min-height: 44px;
-  font-size: #login-screen { padding: clamp(28px, 5vh, 56px) 22px calc(28px + env(safe-area-inset-bottom)); }
+  font-size: 13px;
+}
+#login-screen { padding: clamp(28px, 5vh, 56px) 22px calc(28px + env(safe-area-inset-bottom)); }
 #login-screen .login-box { width: min(100%, 420px); gap: 0; }
 #login-screen .login-brand { width: 100%; display: flex; flex-direction: column; align-items: center; }
 #login-screen .login-logo {
@@ -1960,6 +1962,36 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 #login-screen .login-trust{width:100%;box-sizing:border-box;margin-top:22px;padding:14px 16px;gap:12px;background:#f6e9ec;border:1px solid #ebd3d9;border-radius:16px;font-size:12.5px}
 #login-screen .login-trust svg{box-sizing:border-box;width:40px;height:40px;padding:9px;border:0;border-radius:50%;background:#fff}
 #login-screen .login-trust span{text-wrap:pretty}
+</style>
+<style>
+/* Rev06: Pengaturan */
+#view-atur .card,#view-atur .pwa-card{border-radius:16px;padding:16px}
+#view-atur .input{min-height:44px}
+#view-atur .btn{min-height:44px;white-space:normal;text-align:center}
+#view-atur .profile-actions,#view-atur .set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#view-atur .profile-actions{margin-top:16px}
+#view-atur #auth-out{background:var(--expense-soft);border-color:var(--expense);color:var(--expense)}
+.set-group{margin-top:16px}
+.set-group+.set-group{border-top:1px solid var(--border);padding-top:14px}
+.set-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.set-group.danger .set-grid{grid-template-columns:1fr}
+#view-atur #btn-reset-empty{border:1.5px solid var(--expense);background:var(--expense-soft)}
+#view-atur #gd-save{grid-column:1/-1}
+#view-atur .pwa-card .row-between>div{flex-basis:220px}
+@media(max-width:560px){#view-atur #btn-pwa-install{width:100%}}
+.theme-card{position:relative;padding-left:44px}
+.theme-card::before{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border:2px solid var(--border-strong);border-radius:50%}
+.theme-card[aria-pressed="true"]::before{content:"✓";border-color:var(--primary);background:var(--primary);color:#fff;font:800 13px/16px system-ui;text-align:center}
+#view-atur .wallet-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#view-atur .wallet-tools>:last-child{grid-column:1/-1}
+#view-atur .reminder-status:not([data-state="granted"]){background:var(--planned-soft);color:var(--planned)}
+#view-atur .reminder-status:not([data-state="granted"]) .status-dot{background:var(--planned)}
+#view-atur #btn-webpush-setup:disabled{background:var(--surface-2);border:1px dashed var(--border-strong);color:var(--muted);opacity:.7}
+#view-atur .offline-card{display:flex;gap:12px;align-items:flex-start}
+.offline-card>svg{width:28px;height:28px;flex-shrink:0;color:var(--primary)}
+.offline-card p{margin:6px 0 0}
+.cat-manage>summary{cursor:pointer;font-weight:700;color:var(--primary);padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.cat-manage[open]>summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -2371,7 +2403,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       <div class="page-head">
         <div>
           <h2 class="page-title">Pengaturan</h2>
-          <p class="page-desc">Pasang aplikasi, tema warna, saldo awal, cadangan JSON/CSV, dan kategori.</p>
+          <p class="page-desc">Kelola akun, sinkronisasi, tampilan, dan data.</p>
         </div>
       </div>
 
@@ -2384,7 +2416,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
                 <h2 style="margin:0; font-size:15px">Pasang ke Layar Utama (PWA)</h2>
                 <span class="badge badge-primary" id="pwa-status-badge">Siap Offline</span>
               </div>
-              <p class="text-muted" id="pwa-status-desc" style="margin:4px 0 0">Setelah dibuka lewat HTTPS (misalnya Vercel), ketuk tombol Instal atau menu titik tiga Chrome → Tambahkan ke layar utama.</p>
+              <p class="text-muted" id="pwa-status-desc" style="margin:4px 0 0">Tambahkan Arta Baki ke layar utama agar lebih mudah diakses seperti aplikasi.</p>
             </div>
             <button type="button" class="btn btn-primary" id="btn-pwa-install" style="display:none">Instal Aplikasi</button>
           </div>
@@ -2426,7 +2458,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         <article class="card">
           <div class="row-between mb-2" style="flex-wrap:wrap; gap:8px">
             <h2>Saldo Awal Dompet</h2>
-            <div class="row-wrap" style="gap:6px">
+            <div class="wallet-tools">
               <button type="button" class="btn btn-outline btn-sm" id="btn-atur-split">Bagi Dua Kantong</button>
               <button type="button" class="btn btn-outline btn-sm" id="btn-manage-wallets">+ Tambah dompet</button><button type="button" class="btn btn-outline btn-sm" id="btn-atur-controls">Batas Bulanan</button>
             </div>
@@ -2458,10 +2490,10 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           <div class="reminder-status"><span class="status-dot"></span><span id="reminder-permission-status">Memeriksa izin notifikasi…</span></div>
           <div class="stack-sm" style="margin:10px 0"><label class="cek-label"><input type="checkbox" id="remind-debt" checked> Jatuh Tempo Utang &amp; Piutang</label><label class="cek-label"><input type="checkbox" id="remind-order" checked> Pesanan/COD</label><label class="cek-label"><input type="checkbox" id="remind-budget" checked> Batas Anggaran</label><label class="cek-label"><input type="checkbox" id="remind-drive" checked> Sinkronisasi Drive</label></div>
           <div class="reminder-actions"><button type="button" class="btn btn-primary" id="btn-reminder-enable">Aktifkan notifikasi di HP</button><button type="button" class="btn btn-outline" id="btn-reminder-test">Kirim Tes Notifikasi</button></div>
-          <p class="text-muted reminder-note">Pengingat lokal berjalan otomatis saat aplikasi dibuka/aktif di HP. Notifikasi terjadwal penuh saat aplikasi tertutup total memerlukan layanan push server pada tahap berikutnya.</p>
+          <p class="text-muted reminder-note">Pengingat berjalan saat aplikasi dibuka atau aktif di HP.</p>
           <div class="reminder-section webpush-section">
             <h3>Web Push</h3>
-            <p class="text-muted">Pengiriman notifikasi dari server saat aplikasi tertutup belum tersedia. Tombol akan dapat digunakan setelah konfigurasi VAPID dan endpoint server selesai.</p>
+            <p class="text-muted">Notifikasi saat aplikasi tertutup belum tersedia. Web Push menunggu konfigurasi server selesai.</p>
             <button type="button" class="btn btn-outline" id="btn-webpush-setup" disabled aria-disabled="true">Daftarkan Web Push · Belum tersedia</button>
           </div>
         </article>
@@ -2490,17 +2522,10 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           <h2>Cadangan &amp; Ekspor Data</h2>
           <p class="text-muted mt-2 mb-3">Cadangkan seluruh data Arta Baki dalam satu file tervalidasi, termasuk transaksi, utang-piutang, anggaran, kategori, target, pesanan, dan preferensi pengguna.</p>
             <p class="text-muted" style="font-size:12px;margin:8px 0 0">Backup global terakhir: <strong id="global-backup-last">Belum ada</strong></p>
-          <div class="row-wrap">
-            <button type="button" class="btn btn-primary" id="btn-export-json">Cadangkan JSON</button>
-            <label class="btn btn-outline" style="cursor:pointer">
+          <div class="set-group "><div class="set-label">Cadangan &amp; pemulihan</div><div class="set-grid"><button type="button" class="btn btn-primary" id="btn-export-json">Cadangkan JSON</button><label class="btn btn-outline" style="cursor:pointer">
               <span>Pulihkan JSON</span>
               <input type="file" id="input-import-json" accept="application/json,.json" style="display:none">
-            </label>
-            <button type="button" class="btn btn-outline" id="btn-export-tx-csv">CSV Transaksi</button>
-            <button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Utang &amp; Piutang</button>
-            <button type="button" class="btn btn-danger-outline" id="btn-reset-empty">Kosongkan Data</button>
-          </div>
-        </article>
+            </label></div></div><div class="set-group "><div class="set-label">Ekspor data</div><div class="set-grid"><button type="button" class="btn btn-outline" id="btn-export-tx-csv">CSV Transaksi</button><button type="button" class="btn btn-outline" id="btn-export-debt-csv">CSV Utang &amp; Piutang</button></div></div><div class="set-group danger"><div class="set-label">Penghapusan data</div><div class="set-grid"><button type="button" class="btn btn-danger-outline" id="btn-reset-empty">Kosongkan Data</button></div></div></article>
 
         <article class="card" id="about-entry-card" style="margin-top:14px"><button type="button" class="row-between" id="btn-about" style="width:100%;border:0;background:none;color:inherit;padding:0;text-align:left"><strong>Tentang Arta Baki</strong><span class="badge badge-neutral" id="about-version">v1.0.0</span></button></article>
 
@@ -2533,10 +2558,12 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           </div>
         </article>
 
-        <article class="card-muted">
-          <div class="small-strong" hidden>Penyimpanan: <span id="storage-status-label">Memeriksa...</span></div>
-          <div class="text-muted mt-2">Mode offline: <span id="sw-status-label">Memeriksa Service Worker...</span></div>
-        </article>
+        <article class="card offline-card" id="offline-card">
+            <div hidden>Penyimpanan: <span id="storage-status-label">Memeriksa...</span></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 1-7.9A6 6 0 0 0 7 8.5 4.8 4.8 0 0 0 7 18zM4 3l16 18"/></svg>
+            <div style="flex:1;min-width:0"><div class="row-between"><h2>Mode Offline</h2><span class="badge badge-neutral" id="sw-status-label">Memeriksa</span></div>
+            <p class="text-muted" id="sw-status-desc">Memeriksa kesiapan offline…</p></div>
+          </article>
       </div>
     </section>
   </main>
@@ -4755,15 +4782,16 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js', { scope: './' })
-        .then(reg => {
-          swLbl.textContent = 'Aktif (siap dipakai offline)';
-          reg.update().catch(() => {});
-        })
-        .catch(() => {
-          swLbl.textContent = 'Tidak aktif di alamat ini';
-        });
+        .then(reg => { reg.update().catch(() => {}); return navigator.serviceWorker.ready; })
+        .then(() => setOffline(true, 'Arta Baki siap digunakan tanpa koneksi internet.'))
+        .catch(() => setOffline(false, 'Mode offline tidak tersedia di alamat ini.'));
     } else {
-      swLbl.textContent = 'Buka lewat HTTPS agar mode offline penuh aktif';
+      setOffline(false, 'Buka lewat HTTPS agar mode offline tersedia.');
+    }
+    function setOffline(on, text) {
+      swLbl.textContent = on ? '● Aktif' : 'Tidak aktif';
+      swLbl.className = 'badge ' + (on ? 'badge-income' : 'badge-neutral');
+      document.getElementById('sw-status-desc').textContent = text;
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -5750,6 +5778,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const settingsStack = document.querySelector('#view-atur .stack-lg');
     if (aboutEntry && settingsStack) settingsStack.appendChild(aboutEntry);
     renderNotifications();
+    {const l=document.getElementById('reminder-permission-status');const f=()=>l.parentElement.dataset.state=window.Notification?Notification.permission:'none';new MutationObserver(f).observe(l,{childList:true,characterData:true,subtree:true});f();}
     const permissionLabel=document.getElementById('reminder-permission-status');
     const refreshPermission=()=>{ if(!('Notification' in window)) permissionLabel.textContent='Notifikasi tidak didukung browser ini'; else permissionLabel.textContent=Notification.permission==='granted'?'Izin notifikasi: Aktif':Notification.permission==='denied'?'Izin notifikasi: Diblokir di Browser':'Izin notifikasi: Belum Diizinkan'; };
     refreshPermission();

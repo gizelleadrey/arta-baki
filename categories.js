@@ -65,7 +65,12 @@
   if (!app || !oldCard) return;
   const card = document.createElement('div');
   card.className = 'card';
-  oldCard.after(card);
+  // Pengelolaan dipindah dari Pengaturan ke menu Transaksi
+  const wrap = document.createElement('details');
+  wrap.className = 'cat-manage mt-4';
+  wrap.innerHTML = '<summary>Kelola Kategori &amp; Metode Bayar</summary>';
+  wrap.append(oldCard, card);
+  document.getElementById('view-transaksi').append(wrap);
   oldCard.hidden = true;
 
   function render() {

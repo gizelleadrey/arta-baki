@@ -199,14 +199,15 @@
   nick.closest('.card').querySelector('h3').insertAdjacentHTML('afterend', `<div style="display:flex; gap:12px; align-items:center; margin-bottom:12px">
     ${profile.picture ? `<img src="${esc(profile.picture)}" alt="" referrerpolicy="no-referrer" width="48" height="48" style="border-radius:50%">` : ''}
     <div style="min-width:0; overflow-wrap:anywhere"><strong>${esc(profile.name)}</strong><div class="text-muted">${esc(profile.email)}</div></div></div>`);
-  nick.closest('.card').insertAdjacentHTML('beforeend', `<div class="row-wrap" style="margin-top:12px"><button type="button" class="btn btn-outline" id="auth-switch">Ganti Akun</button><button type="button" class="btn btn-danger-outline" id="auth-out">Keluar</button></div>`);
+  nick.closest('.card').insertAdjacentHTML('beforeend', `<div class="profile-actions"><button type="button" class="btn btn-outline" id="auth-switch">Ganti Akun</button><button type="button" class="btn btn-danger-outline" id="auth-out">Keluar</button></div>`);
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `<h3 style="margin:0 0 8px">Sinkronisasi Google Drive</h3>
     <p class="text-muted" style="margin:0 0 6px">Data tersimpan aman di spreadsheet pribadimu di Google Drive.</p>
     <p id="gd-status" style="margin:0 0 6px"></p>
     <p style="margin:0 0 12px"><a class="drive-link" id="gd-open-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Buka Spreadsheet di Drive</a></p>
-    <div class="row-wrap"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" id="gd-load">Ambil dari Drive</button><button type="button" class="btn btn-outline" id="gd-grant">Berikan Izin Drive</button><button type="button" class="btn btn-outline btn-sm" id="gd-format">Rapikan Format Sheet</button></div>`;
+    <div class="set-grid"><button type="button" class="btn btn-primary" id="gd-save">Simpan ke Drive</button><button type="button" class="btn btn-outline" style="grid-column:1/-1" id="gd-load">Ambil dari Drive</button></div>
+    <div class="set-group"><div class="set-label">Tindakan tambahan</div><div class="set-grid"><button type="button" class="btn btn-outline" id="gd-grant">Berikan Izin Drive</button><button type="button" class="btn btn-outline" id="gd-format">Rapikan Format Sheet</button></div></div>`;
   nick.closest('.card').after(card);
   // Profil dan sinkronisasi selalu menjadi dua bagian pertama di Pengaturan.
   const settingsStack = document.querySelector('#view-atur .stack-lg');
