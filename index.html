@@ -1797,6 +1797,50 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   #saldo-pop .wallet-edit-controls [data-wallet-rename] { grid-column: 2; }
   #saldo-pop .wallet-edit-controls .input { grid-row: 1 / span 2; }
 }
+
+/* Prioritas 2 — drawer & halaman Tentang Arta Baki */
+.about-modern { gap: 13px !important; }
+.about-hero {
+  position:relative; display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px;
+  align-items:center; padding:16px; border:1px solid var(--border);
+  border-radius:20px; background:linear-gradient(135deg,var(--surface-2),var(--primary-soft));
+  overflow:hidden;
+}
+.about-hero:after { content:"A"; position:absolute; right:12px; bottom:-30px; font-size:112px;
+  line-height:1; font-weight:900; color:var(--primary); opacity:.045; pointer-events:none; }
+.about-hero-mark img { display:block; border-radius:17px; object-fit:cover; box-shadow:0 5px 14px rgba(50,20,30,.13); }
+.about-hero-copy { min-width:0; position:relative; z-index:1; }
+.about-hero-copy h3 { margin:0 0 3px; font-size:19px; line-height:1.2; letter-spacing:-.025em; }
+.about-hero-copy p { margin:0; color:var(--muted); font-size:12.5px; line-height:1.45; }
+.about-badges { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; }
+.about-badges span { border:1px solid color-mix(in srgb,var(--primary) 15%,var(--border)); background:var(--surface); color:var(--primary); padding:5px 9px; border-radius:999px; font-size:10.5px; font-weight:750; }
+.about-action-grid { gap:9px; }
+.about-action { min-height:86px; border-radius:17px; background:var(--surface-2); border-color:var(--border); font-size:12px; gap:7px; }
+.about-action:active { transform:scale(.98); }
+.about-action-icon { width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:19px;font-weight:800; }
+.about-section { padding:13px 14px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+.about-section-heading { margin-bottom:11px; font-size:13px; font-weight:800; letter-spacing:.01em; }
+.about-creator { display:flex; align-items:center; gap:10px; }
+.about-avatar { width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:14px;background:linear-gradient(145deg,var(--primary),var(--champagne));color:white;font-size:19px;font-weight:850; }
+.about-creator-copy { display:flex;flex:1;min-width:0;flex-direction:column;gap:2px; }
+.about-creator-copy strong { font-size:14px; }
+.about-creator-copy span { color:var(--muted);font-size:11.5px; }
+.about-profile-link { color:var(--primary);font-size:12px;font-weight:750;text-decoration:none; }
+.about-contact-row { display:flex;flex-wrap:wrap;gap:7px;margin-top:12px; }
+.about-list-row { min-height:45px; gap:12px; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border); }
+.about-list-row button { display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-height:45px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;font-size:12.5px;font-weight:650; }
+.about-list-row small { color:var(--muted);font-size:10.5px;font-weight:650; }
+.about-list-row > span:last-child { color:var(--muted);font-size:19px; }
+.about-footer { text-align:center;color:var(--muted);font-size:10.5px;line-height:1.6;padding:3px 0; }
+.about-help-link { display:block;text-align:center;padding:11px;border-radius:13px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:750;text-decoration:none; }
+#about-entry-card { order:99; margin-top:0 !important; }
+#about-entry-card > button { min-height:48px; }
+@media(max-width:380px) {
+ .about-hero { grid-template-columns:54px minmax(0,1fr); padding:13px; }
+ .about-hero-mark img { width:52px;height:52px; }
+ .about-action { min-height:78px; }
+ .about-contact-row .btn { flex:1; }
+}
 </style>
 </head>
 <body>
@@ -1865,7 +1909,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="anggaran" aria-selected="false">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
-        <span>Anggaran</span>
+        <span>Anggaran &amp; Target</span>
       </button>
       <button type="button" class="nav-btn" role="tab" data-view="piutang" aria-selected="false">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -2173,7 +2217,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       </div>
     </section>
 
-    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Piutang">
+    <section id="view-piutang" class="view-panel" role="tabpanel" aria-label="Utang & Piutang">
       <div class="page-head">
         <div>
           <h2 class="page-title">Utang &amp; Piutang</h2>
@@ -2446,8 +2490,8 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </span>
           <span class="menu-nav-text">
-            <span class="menu-nav-title">Piutang</span>
-            <span class="menu-nav-sub">Lacak pinjaman, cicilan &amp; pelunasan</span>
+            <span class="menu-nav-title">Utang &amp; Piutang</span>
+            <span class="menu-nav-sub">Lacak pinjaman, utang, cicilan &amp; pelunasan</span>
           </span>
         </button>
         <button type="button" class="nav-btn menu-nav-btn" role="tab" data-view="belanja" aria-selected="false"><span class="menu-nav-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><span class="menu-nav-text"><span class="menu-nav-title">Belanja Online</span><span class="menu-nav-sub">Pantau pesanan, pengiriman &amp; pembayaran</span></span><span class="queue-badge" id="menu-orders-badge" style="display:none;margin-left:auto"></span></button>
@@ -2462,6 +2506,15 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           </span>
         </button>
       </nav>
+      <div class="menu-section-lbl" style="margin-top:14px">Lainnya</div>
+      <button type="button" class="nav-btn menu-nav-btn" id="btn-about-drawer" aria-label="Tentang Arta Baki">
+        <span class="menu-nav-icon" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="28" height="28" style="border-radius:9px;object-fit:cover"></span>
+        <span class="menu-nav-text">
+          <span class="menu-nav-title">Tentang Arta Baki</span>
+          <span class="menu-nav-sub">Informasi aplikasi &amp; bantuan</span>
+        </span>
+        <span class="badge badge-neutral">v1.0.0</span>
+      </button>
     </div>
 
     <div>
@@ -5528,6 +5581,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('notification-sheet').addEventListener('click', e => { if (e.target.id === 'notification-sheet') e.currentTarget.classList.remove('open'); });
     document.getElementById('notification-read-all').addEventListener('click', () => { const ids=buildNotifications().map(x=>x.id); const old=JSON.parse(localStorage.getItem('arta_baki_notifications_read_ids')||'[]'); localStorage.setItem('arta_baki_notifications_read_ids',JSON.stringify([...new Set([...old,...ids])])); renderNotifications(); });
     document.getElementById('btn-about')?.addEventListener('click', openAboutSheet);
+    document.getElementById('btn-about-drawer')?.addEventListener('click', () => {
+      closeMenu(true);
+      openAboutSheet();
+    });
+    const aboutEntry = document.getElementById('about-entry-card');
+    const settingsStack = document.querySelector('#view-atur .stack-lg');
+    if (aboutEntry && settingsStack) settingsStack.appendChild(aboutEntry);
     renderNotifications();
     const permissionLabel=document.getElementById('reminder-permission-status');
     const refreshPermission=()=>{ if(!('Notification' in window)) permissionLabel.textContent='Notifikasi tidak didukung browser ini'; else permissionLabel.textContent=Notification.permission==='granted'?'Izin notifikasi: Aktif':Notification.permission==='denied'?'Izin notifikasi: Diblokir di Browser':'Izin notifikasi: Belum Diizinkan'; };
@@ -5606,12 +5666,18 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const email = C.SUPPORT_EMAIL || 'thvalfia@gmail.com';
     const helpText = `#AB_BANTUAN · Arta Baki v${ver}\nHalo, saya butuh bantuan terkait:`;
     const helpUrl = `https://wa.me/${waBase}?text=${encodeURIComponent(helpText)}`;
-    openModal('Tentang Arta Baki', `<div class="stack-md">
-      <div class="row" style="align-items:center;gap:12px"><img src="./icons/icon-192.png" width="54" height="54" style="border-radius:14px;object-fit:cover"><div><strong style="font-size:18px">Arta Baki</strong><div class="text-muted">Catatan keuangan harian yang tersimpan di Google Drive-mu.</div><div class="row-wrap"><span class="badge badge-neutral">v${ver}</span><span class="badge badge-neutral">PWA</span><span class="badge badge-neutral">${esc(C.APP_CHANNEL || 'Beta')}</span></div></div></div>
-      <div class="about-action-grid"><button class="about-action" type="button" id="about-help">❔<span>Bantuan</span></button><button class="about-action" type="button" id="about-feedback">✎<span>Masukan</span></button><button class="about-action" type="button" id="about-share">↗<span>Bagikan</span></button></div>
-      <div class="card"><strong>Kreator</strong><div class="row-between" style="margin-top:8px"><div><strong>Alfia</strong><div class="text-muted">Pencipta &amp; Pengembang</div></div><a href="https://github.com/gizelleadrey" target="_blank" rel="noopener">Profil ›</a></div><div class="row-wrap" style="margin-top:8px"><a class="btn btn-outline btn-sm" href="https://wa.me/${waBase}?text=${encodeURIComponent('#AB_UMUM · Arta Baki v'+ver)}" target="_blank" rel="noopener">Chat WA</a><button type="button" class="btn btn-outline btn-sm" id="about-copy-email">Salin Email</button><a class="btn btn-outline btn-sm" href="mailto:${email}">Kirim Email</a></div></div>
-      <div class="card"><strong>Informasi &amp; Aplikasi</strong><div class="about-list-row"><button type="button" class="btn btn-outline btn-sm" id="about-changelog">Catatan Perubahan · v${ver}</button></div><div class="about-list-row"><button type="button" class="btn btn-outline btn-sm" id="about-update">Cek Pembaruan</button></div><div class="about-list-row"><a href="/privasi.html">Kebijakan Privasi</a></div><div class="about-list-row"><a href="/syarat.html">Persyaratan Layanan</a></div></div>
-      <div class="text-muted" style="text-align:center;font-size:11px">Didukung Google Drive &amp; Sheets API · Vercel<br>© 2026 Arta Baki</div><a class="btn btn-primary" href="${helpUrl}" target="_blank" rel="noopener">Chat WhatsApp</a></div>`);
+    openModal('Tentang Arta Baki', `<div class="about-modern stack-md">
+      <section class="about-hero">
+        <div class="about-hero-mark"><img src="./icons/icon-192.png" width="62" height="62" alt="Logo Arta Baki"></div>
+        <div class="about-hero-copy"><h3>Arta Baki</h3><p>Catatan keuangan harian yang tersimpan di Google Drive-mu.</p></div>
+        <div class="about-badges"><span>v${ver}</span><span>PWA</span><span>${esc(C.APP_CHANNEL || 'Beta')}</span></div>
+      </section>
+      <div class="about-action-grid"><button class="about-action" type="button" id="about-help"><span class="about-action-icon">?</span><span>Bantuan</span></button><button class="about-action" type="button" id="about-feedback"><span class="about-action-icon">✎</span><span>Masukan</span></button><button class="about-action" type="button" id="about-share"><span class="about-action-icon">↗</span><span>Bagikan</span></button></div>
+      <section class="about-section"><div class="about-section-heading">Kreator</div><div class="about-creator"><div class="about-avatar">A</div><div class="about-creator-copy"><strong>Alfia</strong><span>Pencipta &amp; Pengembang</span></div><a class="about-profile-link" href="https://github.com/gizelleadrey" target="_blank" rel="noopener">Profil <span>›</span></a></div><div class="about-contact-row"><a class="btn btn-outline btn-sm" href="https://wa.me/${waBase}?text=${encodeURIComponent('#AB_UMUM · Arta Baki v'+ver)}" target="_blank" rel="noopener">Chat WA</a><button type="button" class="btn btn-outline btn-sm" id="about-copy-email">Salin Email</button><a class="btn btn-outline btn-sm" href="mailto:${email}">Kirim Email</a></div></section>
+      <section class="about-section"><div class="about-section-heading">Informasi &amp; Aplikasi</div><div class="about-list-row"><button type="button" id="about-changelog"><span>Catatan Perubahan</span><small>v${ver}</small></button><span>›</span></div><div class="about-list-row"><button type="button" id="about-update"><span>Cek Pembaruan</span></button><span>›</span></div><a class="about-list-row" href="/privasi.html"><span>Kebijakan Privasi</span><span>›</span></a><a class="about-list-row" href="/syarat.html"><span>Persyaratan Layanan</span><span>›</span></a></section>
+      <div class="about-footer">Didukung Google Drive &amp; Sheets API · Vercel<br>© 2026 Arta Baki</div>
+      <a class="about-help-link" href="${helpUrl}" target="_blank" rel="noopener">Butuh bantuan? Chat WhatsApp</a>
+    </div>`);
     setTimeout(() => {
       document.getElementById('about-share')?.addEventListener('click', async () => {
         const url='https://arta-baki.vercel.app';
