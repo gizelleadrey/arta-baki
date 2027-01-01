@@ -1944,6 +1944,23 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 .login-links a{color:#861c40;font-weight:700;text-decoration:none}
 .login-links a+a{border-left:1px solid #b99;padding-left:18px}
 </style>
+<style>
+/* Rev05: dialog bertema & login */
+.ask-box.themed{border-radius:22px;border-top:5px solid var(--primary);padding:22px;width:min(100%,380px);box-shadow:0 18px 44px rgba(70,15,35,.28)}
+.ask-box.themed h3{margin:0 0 8px;color:var(--primary);font-size:19px}
+.ask-box.themed p{margin:0 0 4px;color:var(--muted);line-height:1.55}
+.ask-box.themed .input{width:100%;margin-top:8px}
+.ask-box.themed .ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.ask-box.themed .ask-actions .btn{min-height:46px;border-radius:14px;justify-content:center}
+.ask-box.danger{border-top-color:#b4233f}
+.ask-box.danger h3{color:#b4233f}
+.ask-box.danger .ask-actions .btn-primary{background:#b4233f;border-color:#b4233f;color:#fff}
+#login-screen .login-brand::after{align-self:center!important;position:static!important;inset:auto!important;transform:none!important;margin:14px auto 30px!important}
+#login-screen .login-tagline{margin-bottom:0}
+#login-screen .login-trust{width:100%;box-sizing:border-box;margin-top:22px;padding:14px 16px;gap:12px;background:#f6e9ec;border:1px solid #ebd3d9;border-radius:16px;font-size:12.5px}
+#login-screen .login-trust svg{box-sizing:border-box;width:40px;height:40px;padding:9px;border:0;border-radius:50%;background:#fff}
+#login-screen .login-trust span{text-wrap:pretty}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -3134,22 +3151,30 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   }
 
   /* ===== MODAL / BOTTOM SHEET (SINGLE SWIPE-DOWN HANDLER) ===== */
-  function askConfirm(title, message, okLabel) {
+  function askConfirm(title, message, okLabel, opts = {}) {
     return new Promise(resolve => {
       const box = document.createElement('div');
       box.className = 'ask-overlay';
       box.innerHTML = `<div class="ask-box" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p></p>
         <div class="ask-actions"><button type="button" class="btn btn-outline">Batal</button><button type="button" class="btn btn-primary">${esc(okLabel)}</button></div></div>`;
-      box.querySelector('p').textContent = message;
+      const p = box.querySelector('p');
+      p.textContent = message;
+      p.hidden = !message;
+      const dlg = box.querySelector('.ask-box');
+      dlg.classList.add('themed');
+      if (opts.danger) dlg.classList.add('danger');
+      const input = opts.value === undefined ? null : document.createElement('input');
+      if (input) { input.className = 'input'; input.value = opts.value; input.maxLength = 40; input.setAttribute('aria-label', title); p.after(input);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(input.value.trim()); } }); }
       const [no, yes] = box.querySelectorAll('button');
       const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
-      const done = v => { document.removeEventListener('keydown', onKey, true); box.remove(); resolve(v); };
+      const done = v => { document.removeEventListener('keydown', onKey, true); box.remove(); resolve(input && v === false ? null : v); };
       document.addEventListener('keydown', onKey, true);
       box.addEventListener('click', e => { if (e.target === box) done(false); });
       no.addEventListener('click', () => done(false));
-      yes.addEventListener('click', () => done(true));
+      yes.addEventListener('click', () => done(input ? input.value.trim() : true));
       document.body.appendChild(box);
-      no.focus();
+      if (input) { input.focus(); input.select(); } else no.focus();
     });
   }
 
@@ -5769,7 +5794,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     exportData: () => JSON.parse(JSON.stringify(state)),
     importData: raw => { state = normalizeData(raw); saveState(); renderAll(); },
     toast: m => showToast(m),
-    confirm: (t, m, ok) => askConfirm(t, m, ok)
+    confirm: (t, m, ok, opts) => askConfirm(t, m, ok, opts)
   };
 
   function buildNotifications() {
