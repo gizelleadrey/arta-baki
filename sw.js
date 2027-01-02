@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-rev17-architecture-20270102';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-rev18-premium-ux-20270102';
 const APP_SHELL = [
   './auth.js?v=17',
   './privasi.html',

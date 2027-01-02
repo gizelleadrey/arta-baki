@@ -26,6 +26,7 @@
   let undoTimer = null;
   let undoAction = null;
   let currentPickerSelect = null;
+  let modalReturnFocus = null, txDraftBaseline = null, dismissPending = false;
 
   /* ===== SAFE STORAGE HELPERS ===== */
   function lsGet(key) {
@@ -47,7 +48,7 @@
   })();
 
   let committedState = JSON.stringify(state);
-  function saveState() {
+  function saveState({ keepForm = false } = {}) {
     try {
       if (SUB && lsGet('artabaki_sub') !== SUB) throw new Error('Akun berubah. Muat ulang aplikasi.');
       if (migrationRaw !== null && lsGet(UKEY('backup_before_rev15a')) === null && !lsSet(UKEY('backup_before_rev15a'), migrationRaw)) throw new Error('Cadangan migrasi gagal');
@@ -57,7 +58,7 @@
       committedState = next; migrationRaw = null; storageOk = true;
     } catch(e) {
       state = JSON.parse(committedState); storageOk = false;
-      updateStorageStatus(); closeModal(); renderAll();
+      updateStorageStatus(); if (!keepForm) closeModal(); renderAll();
       showToast('Gagal menyimpan. Data sebelumnya dipertahankan. ' + e.message);
       return false;
     }
@@ -168,7 +169,7 @@
     undoTimer = setTimeout(() => {
       toast.classList.remove('show');
       undoAction = null;
-    }, undoAction ? 5000 : 2800);
+    }, undoAction ? 5000 : 4200);
   }
 
   /* ===== THEME & PRIVACY EYE ===== */
@@ -204,6 +205,8 @@
     if (hide) document.documentElement.setAttribute('data-hide-amounts', '1');
     else document.documentElement.removeAttribute('data-hide-amounts');
     lsSet(HIDE_KEY, hide ? '1' : '0');
+    const eye = document.getElementById('btn-privacy-eye');
+    if (eye) { eye.setAttribute('aria-pressed', String(hide)); eye.setAttribute('aria-label', hide ? 'Tampilkan nominal' : 'Sembunyikan nominal'); eye.title = eye.getAttribute('aria-label'); }
     const eo = document.getElementById('eye-open');
     const ec = document.getElementById('eye-closed');
     if (eo && ec) {
@@ -232,6 +235,8 @@
     }
     sel.dataset.csEnhanced = '1';
     sel.classList.add('cselect-native');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
     const wrap = document.createElement('div');
     wrap.className = 'cselect-wrap' + (sel.dataset.compact === '1' ? ' compact' : '');
     if (sel.style.minWidth) wrap.style.minWidth = sel.style.minWidth;
@@ -240,7 +245,8 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cselect-trigger';
-    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-controls', 'cpicker-backdrop');
     btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = `<span class="cselect-label"></span><svg class="cselect-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
@@ -261,6 +267,11 @@
     if (!lbl) return;
     const opt = sel.options[sel.selectedIndex];
     lbl.textContent = opt ? opt.textContent : 'Pilih...';
+    const trigger = wrap.querySelector('.cselect-trigger');
+    trigger.disabled = sel.disabled;
+    trigger.setAttribute('aria-label', getPickerTitleForSelect(sel) + ': ' + lbl.textContent);
+    trigger.setAttribute('aria-invalid', sel.getAttribute('aria-invalid') || 'false');
+    if (sel.getAttribute('aria-invalid') !== 'true') trigger.removeAttribute('aria-describedby');
   }
 
   function enhanceAllSelects(root) {
@@ -268,6 +279,7 @@
   }
 
   function openCustomPicker(sel, triggerBtn) {
+    if (sel.disabled) return;
     currentPickerSelect = { sel, triggerBtn };
     const backdrop = document.getElementById('cpicker-backdrop');
     const titleEl = document.getElementById('cpicker-title');
@@ -275,7 +287,7 @@
     titleEl.textContent = getPickerTitleForSelect(sel);
     listEl.innerHTML = Array.from(sel.options).map((opt, idx) => {
       const selected = idx === sel.selectedIndex;
-      return `<button type="button" class="cpicker-opt ${selected ? 'selected' : ''}" role="option" aria-selected="${selected}" data-idx="${idx}" data-val="${esc(opt.value)}">
+      return `<button type="button" class="cpicker-opt ${selected ? 'selected' : ''}" role="option" aria-selected="${selected}" data-idx="${idx}" data-val="${esc(opt.value)}" ${opt.disabled || opt.parentElement.disabled ? 'disabled' : ''}>
         <span class="cpicker-opt-left"><span class="cpicker-dot"></span><span>${esc(opt.textContent)}</span></span>
         ${selected ? '<span class="cpicker-check" aria-hidden="true">✓</span>' : ''}
       </button>`;
@@ -294,8 +306,8 @@
         closeCustomPicker();
       });
     });
-    const activeOpt = listEl.querySelector('.cpicker-opt.selected') || listEl.querySelector('.cpicker-opt');
-    if (activeOpt) setTimeout(() => activeOpt.focus(), 30);
+    const activeOpt = listEl.querySelector('.cpicker-opt.selected:not(:disabled)') || listEl.querySelector('.cpicker-opt:not(:disabled)');
+    (activeOpt || document.getElementById('cpicker-close')).focus();
   }
 
   function closeCustomPicker() {
@@ -303,6 +315,7 @@
     backdrop.classList.remove('open');
     if (currentPickerSelect && currentPickerSelect.triggerBtn) {
       currentPickerSelect.triggerBtn.setAttribute('aria-expanded', 'false');
+      currentPickerSelect.triggerBtn.focus();
     }
     currentPickerSelect = null;
   }
@@ -338,6 +351,8 @@
   }
 
   function openModal(title, html) {
+    if (!document.getElementById('modal-backdrop').classList.contains('open')) modalReturnFocus = document.activeElement;
+    txDraftBaseline = null;
     document.getElementById('modal-title').textContent = title;
     const body = document.getElementById('modal-body');
     body.innerHTML = html;
@@ -345,12 +360,32 @@
     dlg.style.transform = '';
     document.getElementById('modal-backdrop').classList.add('open');
     enhanceAllSelects(body);
+    body.scrollTop = 0;
+    document.getElementById('btn-modal-close').focus({preventScroll:true});
+  }
+
+  function txDraft() {
+    const form = document.getElementById('form-tx');
+    return form ? JSON.stringify([...form.querySelectorAll('input:not([type=file]),select,textarea')].map(el => [el.id, el.type === 'checkbox' ? el.checked : el.value])) : null;
+  }
+  async function requestCloseModal() {
+    document.getElementById('modal-dialog').style.transform = '';
+    if (dismissPending) return;
+    if (txDraftBaseline !== null && txDraft() !== txDraftBaseline) {
+      dismissPending = true;
+      try { if (!await askConfirm('Buang perubahan?', 'Perubahan transaksi belum disimpan. Kembali untuk melanjutkan pencatatan.', 'Buang perubahan', {danger:true})) return; }
+      finally { dismissPending = false; }
+    }
+    closeModal();
   }
 
   function closeModal() {
     if (typeof abortActiveScan === 'function') abortActiveScan();
     document.getElementById('modal-backdrop').classList.remove('open');
     document.getElementById('modal-dialog').style.transform = '';
+    txDraftBaseline = null;
+    if (modalReturnFocus?.isConnected) modalReturnFocus.focus({preventScroll:true});
+    modalReturnFocus = null;
   }
 
   function setupSheetSwipe() {
@@ -374,7 +409,7 @@
     function onEnd() {
       if (startY === null) return;
       dlg.style.transition = '';
-      if (deltaY > 110) closeModal();
+      if (deltaY > 110) requestCloseModal();
       else dlg.style.transform = '';
       startY = null; deltaY = 0;
     }
@@ -483,11 +518,8 @@
       p.classList.toggle('active', p.id === `view-${name}`);
     });
 
-    if (!skipShimmer) {
-      const panel = document.getElementById(`view-${name}`);
-      panel.classList.add('is-loading');
-      setTimeout(() => panel.classList.remove('is-loading'), 200);
-    }
+    // Local views render synchronously; do not show a fake loading state.
+    document.getElementById(`view-${name}`).classList.remove('is-loading');
     renderAll();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
@@ -902,7 +934,7 @@
     const desk = document.getElementById('tx-list-desktop');
 
     if (list.length === 0) {
-      const empty = `<div class="empty-box">Belum ada transaksi yang sesuai filter.</div>`;
+      const empty = state.transactions.length ? `<div class="empty-box"><strong>Tidak ada hasil yang cocok</strong><p>Coba ubah pencarian atau filter transaksi.</p></div>` : `<div class="empty-box"><strong>Belum ada transaksi</strong><p>Catat pemasukan atau pengeluaran pertama melalui tombol Catat transaksi.</p></div>`;
       mob.innerHTML = empty; desk.innerHTML = empty;
       return;
     }
@@ -1141,7 +1173,7 @@
       .map(m => `<option value="${esc(m)}" ${tx && tx.method === m ? 'selected' : ''}>${esc(m)}</option>`).join('');
 
     openModal(tx ? 'Edit Transaksi' : 'Catat Transaksi Baru', `
-      <form id="form-tx" class="stack-md">
+      <form id="form-tx" class="stack-md" novalidate>
         <div class="scan-box" id="tx-scan-box">
           <div class="scan-head">
             <span class="scan-title">
@@ -1238,7 +1270,8 @@
           <input type="checkbox" id="tx-cek" ${tx ? (tx.cek ? 'checked' : '') : 'checked'}>
           <span>Sudah dicek / sesuai struk</span>
         </label>
-        <div class="row-wrap" style="justify-content:flex-end; margin-top:6px">
+        <p id="tx-form-error" class="form-error" role="alert" hidden></p>
+        <div class="tx-form-actions">
           <button type="button" class="btn btn-outline" id="btn-tx-cancel">Batal</button>
           <button type="submit" class="btn btn-primary">${tx ? 'Simpan Perubahan' : 'Simpan Transaksi'}</button>
         </div>
@@ -1269,7 +1302,13 @@
       tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === typeSel.value)));
       const label = (id, text) => { const l = document.querySelector(`#form-tx label[for="${id}"], label[for="${id}"]`); if (l) l.textContent = text; };
       label('tx-desc', inc ? 'Sumber Pemasukan' : 'Keperluan / Item');
-      label('tx-method', inc ? 'Masuk ke Dompet' : 'Sumber Dana');
+      label('tx-method', inc ? 'Metode penerimaan' : 'Metode pembayaran');
+      label('tx-wallet', inc ? 'Dompet tujuan' : 'Sumber dana / dompet');
+      methodSel.setAttribute('aria-label', inc ? 'Metode penerimaan' : 'Metode pembayaran');
+      syncCustomSelect(methodSel);
+      syncCustomSelect(document.getElementById('tx-wallet'));
+      const help = document.getElementById('tx-status-help');
+      if (help) help.textContent = statusSel.value === 'Lunas' ? (inc ? 'Dana masuk diperhitungkan jika dompet dipilih.' : 'Pengeluaran diperhitungkan jika dompet dipilih.') : 'Belum memengaruhi saldo kas sampai status selesai.';
       document.getElementById('tx-desc').placeholder = inc ? 'Gaji, kiriman orang tua, hasil jualan...' : 'Makan siang, token listrik, ongkos...';
       noteEl.placeholder = inc ? 'Dari siapa / referensi transfer' : 'Nama toko, varian barang, atau info COD';
       statusSel.options[0].textContent = inc ? 'Sudah diterima' : 'Sudah dibayar';
@@ -1283,6 +1322,9 @@
       typeSel.dispatchEvent(new Event('change', { bubbles: true }));
     });
     typeSel.addEventListener('change', adaptTxForm);
+    const statusHelp = document.createElement('small'); statusHelp.id = 'tx-status-help'; statusHelp.className = 'text-muted';
+    statusSel.closest('.field').append(statusHelp);
+    statusSel.addEventListener('change', adaptTxForm);
     adaptTxForm();
 
     const scanBox = document.getElementById('tx-scan-box');
@@ -1405,13 +1447,25 @@
       catSel.innerHTML = withOld(arr, old).map(c => `<option value="${esc(c)}" ${c === old ? 'selected' : ''}>${esc(c)}</option>`).join('');
       syncCustomSelect(catSel);
     });
-    document.getElementById('btn-tx-cancel').addEventListener('click', closeModal);
+    const form = document.getElementById('form-tx');
+    const error = document.getElementById('tx-form-error');
+    function clearError() { error.hidden = true; form.querySelectorAll('[aria-invalid=true]').forEach(el=>{el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); if(el.tagName==='SELECT')syncCustomSelect(el);}); }
+    function invalid(el, message) { clearError(); el.closest('.field')?.append(error); error.textContent=message; error.hidden=false; el.setAttribute('aria-invalid','true'); const trigger=el.closest('.cselect-wrap')?.querySelector('.cselect-trigger'); if(trigger)syncCustomSelect(el); const focus=trigger||el; focus.setAttribute('aria-describedby','tx-form-error'); focus.focus(); }
+    form.addEventListener('input', clearError); form.addEventListener('change', clearError);
+    document.getElementById('btn-tx-cancel').addEventListener('click', requestCloseModal);
+    // Capture after money.js has formatted the initial values.
+    txDraftBaseline = txDraft();
+    queueMicrotask(()=>{ if(form.isConnected && txDraftBaseline!==null) txDraftBaseline=txDraft(); });
     document.getElementById('form-tx').addEventListener('submit', (e) => {
       e.preventDefault();
       abortActiveScan();
       const source = readWallet('tx-wallet');
-      if (source === '' && (!tx || tx.walletId !== '')) { showToast('Pilih sumber dana atau opsi tidak mengubah saldo'); return; }
-      if (!catSel.value || !methodSel.value || !Number.isSafeInteger(Number(amountEl.value)) || Number(amountEl.value) <= 0) { showToast('Lengkapi kategori, metode dan nominal yang valid'); return; }
+      if (!isValidIsoDate(dateEl.value)) return invalid(dateEl, 'Masukkan tanggal transaksi yang valid.');
+      if (!descEl.value.trim()) return invalid(descEl, 'Isi deskripsi transaksi terlebih dahulu.');
+      if (!Number.isSafeInteger(Number(amountEl.value)) || Number(amountEl.value) <= 0) return invalid(amountEl, 'Nominal harus lebih dari Rp0 dan berupa rupiah utuh.');
+      if (!catSel.value) return invalid(catSel, 'Pilih atau tambahkan kategori di Pengaturan.');
+      if (!methodSel.value) return invalid(methodSel, 'Pilih atau tambahkan metode bayar di Pengaturan.');
+      if (source === '' && (!tx || tx.walletId !== '')) return invalid(document.getElementById('tx-wallet'), 'Pilih dompet atau opsi tidak mengubah saldo.');
       
       const obj = {
         id: tx ? tx.id : uid('tx'),
@@ -1450,7 +1504,7 @@
         obj.syncStatus = 'new';
         state.transactions.push(obj);
       }
-      if (!saveState()) return;
+      if (!saveState({keepForm:true})) { form.querySelector('.tx-form-actions').before(error); error.textContent='Penyimpanan gagal. Isian tetap tersedia; jangan tutup sebelum menyalin data atau mencoba lagi.'; error.hidden=false; return; }
       closeModal(); renderAll(); updateSyncUI();
       showToast(tx ? 'Transaksi diperbarui (lokal)' : 'Transaksi dicatat (lokal)');
     });
@@ -2866,6 +2920,8 @@
     nick.value = getNick();
     nick.addEventListener('change', () => setNick(nick.value));
     if (SUB && !localStorage.getItem(UKEY('onboard'))) setTimeout(() => {
+      // Never replace a form the user has already opened. Nickname is optional in Settings.
+      if (document.querySelector('.modal-backdrop.open,.cpicker-backdrop.open,.ask-overlay,.menu-backdrop.open,.notification-sheet.open')) return;
       openModal('Selamat datang di Arta Baki', `<form id="form-nick" class="stack-md">
         <div class="field"><label for="first-nick">Mau dipanggil siapa?</label><input type="text" id="first-nick" value="${esc(getNick())}" class="input" maxlength="20" required></div>
         <button type="submit" class="btn btn-primary">Mulai</button></form>`);
@@ -2880,6 +2936,7 @@
     document.addEventListener('visibilitychange', updateGreeting);
     const handleServiceWorkerNotification = payload => {
       if (!payload || payload.type !== 'debt' || !payload.targetId) return;
+      if (txDraftBaseline !== null && txDraft() !== txDraftBaseline) { showToast('Selesaikan transaksi dulu, lalu buka pengingat dari Notifikasi.'); return; }
       const debt = (state.debts || []).find(d => String(d.id) === String(payload.targetId));
       if (!debt) { showToast('Catatan utang/piutang dari notifikasi sudah tidak tersedia.'); return; }
       if (payload.notificationId) markNotificationRead(payload.notificationId);
@@ -2893,7 +2950,7 @@
       history.replaceState({}, '', location.pathname + (coldParams.toString() ? '?' + coldParams.toString() : '') + location.hash);
     }
     document.getElementById('btn-bell').addEventListener('click', openNotificationSheet);
-    document.getElementById('notification-close').addEventListener('click', () => document.getElementById('notification-sheet').classList.remove('open'));
+    document.getElementById('notification-close').addEventListener('click', () => { document.getElementById('notification-sheet').classList.remove('open'); notificationReturnFocus?.focus(); });
     document.getElementById('notification-sheet').addEventListener('click', e => { if (e.target.id === 'notification-sheet') e.currentTarget.classList.remove('open'); });
     document.getElementById('notification-read-all').addEventListener('click', () => { const ids=buildNotifications().map(x=>x.id); const old=JSON.parse(localStorage.getItem(UKEY('notifications_read_ids'))||'[]'); localStorage.setItem(UKEY('notifications_read_ids'),JSON.stringify([...new Set([...old,...ids])])); renderNotifications(); showToast(ids.length ? 'Semua notifikasi ditandai sudah dibaca.' : 'Tidak ada notifikasi baru.'); });
     document.getElementById('btn-about')?.addEventListener('click', openAboutSheet);
@@ -3036,7 +3093,8 @@
     }));
   }
 
-  function openNotificationSheet() { renderNotifications(); document.getElementById('notification-sheet').classList.add('open'); }
+  let notificationReturnFocus = null;
+  function openNotificationSheet() { notificationReturnFocus=document.activeElement; renderNotifications(); document.getElementById('notification-sheet').classList.add('open'); document.getElementById('notification-close').focus(); }
   function openAboutSheet() {
     const C = window.ARTA_BAKI_CONFIG || {};
     const ver = C.APP_VERSION || '1.0.0';
@@ -3066,7 +3124,7 @@
       });
       document.getElementById('about-help')?.addEventListener('click', () => openModal('Bantuan & FAQ', `<div class="stack-md"><details><summary>Apakah file lain di Google Drive saya aman?</summary><p>Izin drive.file membatasi akses pada file yang dibuat atau dibuka melalui aplikasi.</p></details><details><summary>Bagaimana cara memasang Arta Baki ke layar utama HP?</summary><p>Android: menu Chrome → Tambahkan ke layar utama. iPhone: Safari → Bagikan → Add to Home Screen.</p></details><details><summary>Apa yang terjadi jika izin Drive belum dicentang?</summary><p>Data lokal tetap tersedia; sinkronisasi Drive belum aktif.</p></details><details><summary>Cara mencadangkan data &amp; pindah HP?</summary><p>Login dengan akun Google yang sama, lalu Ambil dari Drive atau pulihkan ekspor JSON.</p></details><details><summary>Kenapa data belum berubah di perangkat lain?</summary><p>Gunakan Simpan ke Drive pada perangkat sumber dan Ambil dari Drive pada perangkat tujuan.</p></details><div class="row-between"><span class="text-muted">Masih butuh bantuan?</span><a class="btn btn-outline btn-sm" href="${helpUrl}" target="_blank" rel="noopener">Chat WhatsApp</a></div></div>`));
       document.getElementById('about-copy-email')?.addEventListener('click', async()=>{try{await navigator.clipboard.writeText(email);showToast('Email disalin');}catch(e){showToast('Tidak dapat menyalin email');}});
-      document.getElementById('about-changelog')?.addEventListener('click',()=>openModal('Catatan Perubahan', `<div class="stack-md"><strong>v${ver} · Tahap 2</strong><ul><li>Perapian login dan identitas logo Arta Baki.</li><li>Penguatan sinkronisasi Drive dan format spreadsheet.</li><li>Pengembangan pengelolaan dompet, Utang &amp; Piutang, dan pengingat lokal.</li></ul></div>`));
+      document.getElementById('about-changelog')?.addEventListener('click',()=>openModal('Catatan Perubahan', `<div class="stack-md"><strong>v${ver} · Rev. 18</strong><ul><li>Penyempurnaan formulir transaksi dan perlindungan perubahan belum disimpan.</li><li>Perbaikan navigasi keyboard, keterbacaan, dan ukuran kontrol.</li><li>Mempertahankan pengamanan akun, sinkronisasi Drive, dan mesin saldo revisi sebelumnya.</li></ul></div>`));
       document.getElementById('about-feedback')?.addEventListener('click', () => {
         openModal('Kritik, Saran & Lapor Bug', `<form id="about-feedback-form" class="stack-md"><label>Kategori<select id="feedback-kind" class="select"><option value="#AB_SARAN">Saran Fitur</option><option value="#AB_BUG">Lapor Bug</option><option value="#AB_UMUM">Masukan Umum</option></select></label><label>Pesan<textarea id="feedback-message" class="input" rows="4" required></textarea></label><label><input id="feedback-info" type="checkbox"> Sertakan info aplikasi &amp; perangkat</label><button class="btn btn-primary" type="submit">Kirim via WhatsApp</button><a id="feedback-email" href="mailto:${email}">Kirim via Email</a><button type="button" class="btn btn-outline btn-sm" id="feedback-copy">Salin Pesan</button><p class="text-muted" style="font-size:11px;margin:0">Pengiriman WhatsApp akan membuka aplikasi WA agar kamu bisa meninjau pesan sebelum menekan Kirim.</p></form>`);
         document.getElementById('about-feedback-form')?.addEventListener('submit', ev => {
@@ -3140,6 +3198,7 @@
       if (e.target.id === 'menu-backdrop') closeMenu(true);
     });
     document.getElementById('mobile-brand-home').addEventListener('click', () => switchView('beranda'));
+    document.getElementById('mobile-brand-home').addEventListener('keydown', e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();switchView('beranda');}});
 
     document.getElementById('btn-menu-add-tx').addEventListener('click', () => { closeMenu(false); openTxModal(); });
     document.getElementById('btn-menu-transfer').addEventListener('click', () => { closeMenu(false); openTransferModal(); });
@@ -3516,9 +3575,9 @@
     });
 
     // Modal & Custom Picker close
-    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-modal-close').addEventListener('click', requestCloseModal);
     document.getElementById('modal-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-backdrop') closeModal();
+      if (e.target.id === 'modal-backdrop') requestCloseModal();
     });
     document.getElementById('cpicker-close').addEventListener('click', closeCustomPicker);
     document.getElementById('cpicker-backdrop').addEventListener('click', (e) => {
@@ -3530,13 +3589,26 @@
       document.getElementById('toast').classList.remove('show');
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts and focus containment for sheets.
     document.addEventListener('keydown', (e) => {
+      if (document.querySelector('.ask-overlay')) return;
+      const picker = document.querySelector('.cpicker-backdrop.open');
+      const layer = picker || document.querySelector('.notification-sheet.open') || document.querySelector('.modal-backdrop.open') || (document.querySelector('.menu-backdrop.open') && document.getElementById('menu-panel'));
+      if (picker && ['ArrowDown','ArrowUp','Home','End'].includes(e.key)) {
+        const options=[...picker.querySelectorAll('.cpicker-opt:not(:disabled)')];
+        if(options.length){e.preventDefault();const i=options.indexOf(document.activeElement);options[e.key==='Home'?0:e.key==='End'?options.length-1:e.key==='ArrowDown'?(i+1)%options.length:i<0?options.length-1:(i+options.length-1)%options.length].focus();} return;
+      }
+      if (layer && e.key==='Tab') {
+        const controls=[...layer.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary,[tabindex]')].filter(x=>x.tabIndex>=0 && x.getClientRects().length && getComputedStyle(x).visibility!=='hidden');
+        if(controls.length){const i=controls.indexOf(document.activeElement);if(i<0 || (e.shiftKey?i===0:i===controls.length-1)){e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();}}
+      }
       if (e.key === 'Escape') {
         if (document.getElementById('cpicker-backdrop').classList.contains('open')) closeCustomPicker();
-        else if (document.getElementById('modal-backdrop').classList.contains('open')) closeModal();
+        else if (document.getElementById('notification-sheet').classList.contains('open')) document.getElementById('notification-close').click();
+        else if (document.getElementById('modal-backdrop').classList.contains('open')) requestCloseModal();
         else if (document.getElementById('menu-backdrop').classList.contains('open')) closeMenu(true);
-      } else if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) {
+      } else if ((e.key === 'n' || e.key === 'N') && e.altKey && !e.ctrlKey && !e.metaKey && !document.querySelector('.modal-backdrop.open,.cpicker-backdrop.open,.notification-sheet.open,.ask-overlay,.menu-backdrop.open') && !document.documentElement.classList.contains('locked') && !/input|textarea|select/i.test(document.activeElement?.tagName || '') && !document.activeElement?.isContentEditable) {
+        e.preventDefault();
         openTxModal();
       }
     });
