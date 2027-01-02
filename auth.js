@@ -8,8 +8,16 @@
   const key = n => `arta_baki_${sub}_${n}`;
   const configured = C.GOOGLE_CLIENT_ID && !C.GOOGLE_CLIENT_ID.startsWith('ISI_');
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let client, pending, saved = JSON.parse(get('artabaki_token', sessionStorage) || 'null');
-  let driveGranted = get('artabaki_drive_scope') === '1';
+  let client, pending, saved;
+  try { saved = JSON.parse(get('artabaki_token', sessionStorage) || 'null'); } catch(e) { saved = null; }
+  const A = window.ArtaAccount;
+  let verified = false;
+  const scopeKey = key('drive_scope');
+  function clearSession() { saved=null; verified=false; try { sessionStorage.removeItem('artabaki_token'); } catch(e) {} }
+  function rememberScope(value) { try { localStorage.setItem(scopeKey,value?'1':'0'); } catch(e) {} }
+  function persistToken() { try { sessionStorage.setItem('artabaki_token', JSON.stringify(saved)); } catch(e) {} }
+  function settle(error) { const p=pending; pending=null; if(p) error?p.reject(error):p.resolve(); }
+
 
   const script = document.createElement('script');
   script.src = 'https://accounts.google.com/gsi/client';
@@ -19,14 +27,12 @@
       client_id: C.GOOGLE_CLIENT_ID, scope: C.GOOGLE_SCOPES,
       callback: r => {
         if (!pending) return;
-        if (r.error) return pending.reject(new Error(r.error));
-        driveGranted = google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file');
-        localStorage.setItem('artabaki_drive_scope', driveGranted ? '1' : '0');
-        saved = { t: r.access_token, exp: Date.now() + (r.expires_in - 60) * 1000, drive: driveGranted };
-        sessionStorage.setItem('artabaki_token', JSON.stringify(saved));
-        pending.resolve();
+        if (r.error) return settle(new Error(r.error));
+        const granted = google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file');
+        saved = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000, drive: granted, sub: null };
+        verified=false; settle();
       },
-      error_callback: e => pending.reject(new Error(e.type))
+      error_callback: e => settle(new Error(e.type))
     });
   };
   script.onerror = () => { script.remove(); };
@@ -40,29 +46,42 @@
   }[e.message] || (navigator.onLine ? 'Gagal: ' + e.message : 'Koneksi terputus. Cek internetmu.'));
 
   // Dipanggil langsung dari ketukan agar popup tidak diblokir
-  function token(force) {
-    if (!force && saved && Date.now() < saved.exp) return Promise.resolve();
+  function token(mode = 'drive') {
+    if (mode === 'drive' && A.hasDrive(saved, sub)) return Promise.resolve();
     if (!client) return Promise.reject(new Error('Google belum termuat, coba lagi sebentar'));
+    if (pending) return Promise.reject(new Error('Proses Google masih berlangsung'));
     return new Promise((resolve, reject) => {
       pending = { resolve, reject };
-      client.requestAccessToken(force ? { prompt: 'select_account' } : {});
+      const login = mode === 'login' || mode === 'switch';
+      const options = login ? {scope:'openid email profile', include_granted_scopes:false, prompt:'select_account'} : {scope:C.GOOGLE_SCOPES, prompt:mode==='grant' || get(scopeKey)!=='1'?'consent':'', login_hint:profile.email || undefined};
+      try { client.requestAccessToken(options); } catch(e) { settle(e); }
     });
   }
 
   async function api(url, method = 'GET', body) {
     const res = await fetch(url, { method, headers: { Authorization: 'Bearer ' + saved.t, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
     if (!res.ok) {
-      if (res.status === 401) { saved = null; throw new Error('Sesi Google habis. Ketuk sekali lagi untuk menyambungkan ulang'); }
+      if (res.status === 401) { clearSession(); throw new Error('Sesi Google habis. Sambungkan ulang Drive.'); }
+      if (res.status === 403) { verified=false; throw new Error('Akses Google ditolak. Periksa izin atau kuota Drive.'); }
       throw new Error('Google menolak (' + res.status + ')');
     }
     return res.json();
   }
 
-  async function findOrCreate() {
-    const q = encodeURIComponent(`trashed=false and mimeType='application/vnd.google-apps.spreadsheet'`);
-    const found = (await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id,name,appProperties)`)).files
-      .find(f => (f.appProperties || {}).app !== 'arta-baki-snapshot' && ((f.appProperties || {}).app === C.SPREADSHEET_APP_TAG || (f.appProperties || {}).artabaki === '1' || f.name === C.SPREADSHEET_NAME));
+  async function findExistingFile() {
+    const q=encodeURIComponent("trashed=false and mimeType='application/vnd.google-apps.spreadsheet'");
+    const files=[];let pageToken='';
+    do {
+      const page=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&pageSize=100&fields=nextPageToken,files(id,name,appProperties)${pageToken?'&pageToken='+encodeURIComponent(pageToken):''}`);
+      files.push(...(page.files||[])); pageToken=page.nextPageToken||'';
+    } while(pageToken);
+    const matches=files.filter(f=>(f.appProperties||{}).app!=='arta-baki-snapshot'&&((f.appProperties||{}).app===C.SPREADSHEET_APP_TAG||(f.appProperties||{}).artabaki==='1'||f.name===C.SPREADSHEET_NAME));
+    return matches.find(f=>f.id===get(key('file')))||matches[0];
+  }
+  async function findOrCreate(create=true) {
+    const found = await findExistingFile();
     if (found) return { id: found.id, isNew: false };
+    if (!create) return { id: '', isNew: false };
     const f = await api(SHEETS, 'POST', { properties: { title: C.SPREADSHEET_NAME }, sheets: TABS.map((title, index) => ({ properties: { title, index, gridProperties: { hideGridlines: title === 'Ringkasan' } } })) });
     await api(`https://www.googleapis.com/drive/v3/files/${f.spreadsheetId}`, 'PATCH', { appProperties: { app: C.SPREADSHEET_APP_TAG } });
     return { id: f.spreadsheetId, isNew: true };
@@ -130,20 +149,19 @@
   }
 
   async function signIn(force) {
-    await token(force);
-    driveGranted = !!(saved && saved.drive);
-    const p = await api('https://www.googleapis.com/oauth2/v3/userinfo');
-    const file = driveGranted ? await findOrCreate() : { id: '', isNew: false };
-    const k = n => `arta_baki_${p.sub}_${n}`;
-    // Rev15A: data lama tanpa identitas tidak boleh otomatis diberikan ke akun baru.
-    // Tetap simpan key lama agar pemilik dapat memulihkan sendiri melalui backup JSON.
-    localStorage.setItem(k('profile'), JSON.stringify({ name: p.name, email: p.email, picture: p.picture }));
-    if (file.id) localStorage.setItem(k('file'), file.id);
-    else localStorage.removeItem(k('file'));
-    if (!get(k('nick')) && p.given_name) localStorage.setItem(k('nick'), p.given_name);
-    if (!file.isNew && !get(k('data'))) sessionStorage.setItem('artabaki_offer', '1');
-    localStorage.setItem('artabaki_sub', p.sub);
-    location.reload();
+    const previous=saved, previousVerified=verified;
+    try {
+      await token(force?'switch':'login');
+      const p = await api('https://www.googleapis.com/oauth2/v3/userinfo');
+      if (!p.sub) throw new Error('Identitas Google tidak tersedia');
+      const k = n => `arta_baki_${p.sub}_${n}`;
+      localStorage.setItem(k('profile'), JSON.stringify({ name: p.name, email: p.email, picture: p.picture }));
+      if (!get(k('nick')) && p.given_name) localStorage.setItem(k('nick'), p.given_name);
+      // Login identitas tidak memberi izin atau membuat spreadsheet Drive.
+      saved.sub=p.sub; saved.drive=false; persistToken();
+      localStorage.setItem('artabaki_sub', p.sub);
+      location.reload();
+    } catch(e) { saved=previous; verified=previousVerified; persistToken(); throw e; }
   }
 
   function loginScreen() {
@@ -203,7 +221,7 @@
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `<div class="gd-head"><svg class="gd-logo" viewBox="0 0 24 22" aria-hidden="true"><path fill="#1ea362" d="M8 1 0 15l4 6 8-14z"/><path fill="#fbbc04" d="M8 1h8l8 14h-8z"/><path fill="#4285f4" d="M8 15h16l-4 6H4z"/></svg><h2>Sinkronisasi Google Drive</h2></div>
-    <span class="gd-badge" id="gd-badge"></span>
+    <button type="button" class="gd-badge off" id="gd-badge" aria-label="Periksa atau sambungkan Google Drive"><span class="gd-indicator" aria-hidden="true"></span><span id="gd-badge-label"></span></button>
     <div class="gd-last"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><div><small>Sinkronisasi terakhir</small><strong id="gd-last"></strong></div></div>
     <p class="text-muted" id="gd-status" role="status"></p>
     <a class="gd-open" id="gd-open-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener"><svg class="g-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Buka Spreadsheet</span><b aria-hidden="true">›</b></a>
@@ -216,19 +234,37 @@
     settingsStack.insertBefore(card, settingsStack.firstElementChild);
     settingsStack.insertBefore(nick.closest('.card'), card);
   }
-  const status = m => {
-    const stamp = get(key('stamp')), badge = document.getElementById('gd-badge');
-    badge.textContent = driveGranted ? '✓ Terhubung' : 'Belum terhubung';
-    badge.classList.toggle('off', !driveGranted);
-    document.getElementById('gd-last').textContent = stamp ? new Date(stamp).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + new Date(stamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Belum pernah';
-    const p = document.getElementById('gd-status');
-    p.textContent = String(m).startsWith('Terhubung') ? '' : m;
-    p.hidden = !p.textContent;
-  };
-  const when = () => !driveGranted ? 'Belum diberi izin Drive · Data tetap tersimpan di perangkat ini.' : get(key('stamp')) ? 'Terhubung · Sinkron terakhir: ' + new Date(get(key('stamp'))).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Terhubung · Belum pernah disimpan';
-  status(when());
-  if (!driveGranted) { const warning=document.createElement('div'); warning.className='error-banner show'; warning.style.margin='12px 0'; warning.textContent='Izin Google Drive belum dicentang, sehingga sinkronisasi spreadsheet belum aktif. Data tetap tersimpan sementara di HP ini.'; document.querySelector('.app-main')?.prepend(warning); }
-  const openLink=document.getElementById('gd-open-link'); if(fileId) openLink.href=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(fileId)}`;
+  let busy=false, leaving=false, phase='', lastError='', notice='';
+  const controls=['gd-save','gd-load','gd-format','gd-grant','gd-badge','auth-out','auth-switch'];
+  const openLink=document.getElementById('gd-open-link');
+  function setFile(id) {
+    localStorage.setItem(key('file'),id);
+    openLink.href=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}`;
+    openLink.hidden=false;
+  }
+  if(fileId) openLink.href=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(fileId)}`;
+  else openLink.hidden=true;
+  const when = () => '';
+  function status(message) { if(message!==undefined) notice=message; paint(); }
+  function paint() {
+    const state=A.driveState({online:navigator.onLine,phase,error:lastError,verified,valid:A.hasDrive(saved,sub),hadPermission:get(scopeKey)==='1',hasFile:!!get(key('file'))});
+    const badge=document.getElementById('gd-badge');
+    document.getElementById('gd-badge-label').textContent=state.label;
+    badge.dataset.state=state.kind;
+    badge.classList.toggle('off',state.kind!=='connected');
+    badge.setAttribute('aria-busy',String(!!phase));
+    badge.title=state.kind==='connected'?'Ketuk untuk memeriksa koneksi':'Ketuk untuk menyambungkan atau memeriksa kembali';
+    controls.forEach(id=>{document.getElementById(id).disabled=busy||leaving;});
+    const stamp=get(key('stamp')), date=new Date(stamp||'');
+    document.getElementById('gd-last').textContent=Number.isFinite(date.getTime())?date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' · '+date.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Belum pernah';
+    const p=document.getElementById('gd-status');
+    p.textContent=phase||state.kind==='offline'||state.kind==='pending'||state.kind==='off'?state.detail:notice||state.detail; p.hidden=!p.textContent;
+  }
+  window.addEventListener('online',()=>{verified=false;notice='';lastError='';paint();});
+  window.addEventListener('offline',()=>{verified=false;notice='';lastError='';paint();});
+  window.addEventListener('focus',()=>paint());
+  setInterval(()=>{if(!document.hidden&&!busy)paint();},30000);
+  paint();
 
   const summary = d => `${d.transactions.length} transaksi, ${d.debts.length} piutang, ${d.onlineOrders.length} pesanan`;
   const S = window.ArtaSafety;
@@ -265,17 +301,18 @@
       'Ringkasan':[['ARTA BAKI — Ringkasan Keuangan'],['Terakhir disimpan',stamp],['Indikator','Nominal','Keterangan'],['Total Saldo Awal',initial,'Rupiah'],['Total Pemasukan (kas lunas)',inc,'Rupiah'],['Total Pengeluaran (kas lunas)',exp,'Rupiah'],['Saldo Saat Ini',balance,'Rupiah'],['Total Piutang Aktif',data.debts.filter(d=>d.jenis==='piutang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Total Utang Aktif',data.debts.filter(d=>d.jenis==='utang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Pesanan Aktif',data.onlineOrders.filter(o=>o.status!=='Diterima').length,'Pesanan']]
     };
   }
-  function rememberRemote(stamp,hash) {
-    try {localStorage.setItem(key('stamp'),stamp);localStorage.setItem(key('remote_hash'),hash);return true;} catch(e){return false;}
+  function rememberRemote(stamp,hash,localHash) {
+    try {localStorage.setItem(key('stamp'),stamp);localStorage.setItem(key('remote_hash'),hash);localStorage.setItem(key('backup_local_hash'),localHash);return true;} catch(e){return false;}
   }
   async function verifyAccount(){
-    if(!driveGranted)throw new Error('Izin Drive belum aktif. Ketuk Berikan Izin Drive.');
+    if(!saved || !saved.drive || Date.now()>=saved.exp){clearSession();rememberScope(false);throw new Error('Izin Drive belum aktif. Ketuk Berikan Izin Drive.');}
     const account=await api('https://www.googleapis.com/oauth2/v3/userinfo');
-    if(account.sub!==sub||get('artabaki_sub')!==sub)throw new Error('Akun Google berbeda. Gunakan Ganti Akun.');
+    if(account.sub!==sub||get('artabaki_sub')!==sub){clearSession();throw new Error('Akun Google berbeda. Gunakan Ganti Akun.');}
+    saved.sub=sub; rememberScope(true); persistToken();
   }
   async function save() {
     await verifyAccount();
-    const data=app.exportData(), local=app.localFingerprint(), id=(await findOrCreate()).id;
+    const data=app.exportData(), local=app.localFingerprint(), id=(await findOrCreate()).id; setFile(id); verified=true;
     S.validate(data,{complete:true});
     await ensureSheetLayout(id);
     const remote=await readRemote(id), hash=await fingerprint(remote.raw);
@@ -293,13 +330,13 @@
     await api(`${SHEETS}/${id}:batchUpdate`,'POST',{requests});
     const confirmed=await readRemote(id);
     if(confirmed.stamp!==stamp||confirmed.raw!==JSON.stringify(data))throw new Error('Versi Drive tidak dapat dipastikan. Snapshot JSON tersimpan; periksa sebelum mencoba lagi.');
-    const marked=rememberRemote(stamp,await fingerprint(confirmed.raw));
+    const marked=rememberRemote(stamp,await fingerprint(confirmed.raw),await fingerprint(local));
     let formatted=true;try{await formatSpreadsheet(id,data);}catch(e){formatted=false;}
-    status(when());app.toast(!marked?'Data tersimpan di Drive; status lokal gagal diperbarui.':!formatted?'Data tersimpan; format spreadsheet belum dirapikan.':'Tersimpan ke Drive dan snapshot JSON dibuat.');
+    status(!marked?'Cadangan berhasil, status lokal gagal disimpan.':!formatted?'Cadangan berhasil, format belum dirapikan.':'Cadangan dan snapshot berhasil disimpan.');app.toast(!marked?'Data tersimpan di Drive; status lokal gagal diperbarui.':!formatted?'Data tersimpan; format spreadsheet belum dirapikan.':'Tersimpan ke Drive dan snapshot JSON dibuat.');
   }
   async function load() {
     await verifyAccount();
-    const id=(await findOrCreate()).id, local=app.localFingerprint();
+    const id=(await findOrCreate(false)).id, local=app.localFingerprint(); verified=true; if(!id)return status('Belum ada cadangan di Drive.'); setFile(id);
     const remote=await readRemote(id);if(!remote.raw)return status('Belum ada data di Drive.');
     const data=JSON.parse(remote.raw);S.validate(data);
     if(!(await app.confirm('Ambil dari Drive?',`Data di HP ini akan diganti dengan ${summary(data)} dari Drive. Cadangan lokal sebelum pemulihan disimpan terlebih dahulu.`, 'Ambil')))return status(when());
@@ -308,39 +345,52 @@
     if(latest.raw!==remote.raw||latest.stamp!==remote.stamp||app.localFingerprint()!==local)throw new Error('Data berubah saat konfirmasi. Ulangi pemulihan.');
     localStorage.setItem(key('backup_before_drive_restore'),local);
     if(!app.importData(data))throw new Error('Data gagal disimpan secara lokal');
-    const marked=rememberRemote(remote.stamp,await fingerprint(remote.raw));
+    const restoredLocal=app.localFingerprint();
+    const marked=rememberRemote(remote.stamp,await fingerprint(remote.raw),await fingerprint(restoredLocal));
     try{localStorage.setItem(key('onboard'),'1');}catch(e){}
-    status(when());app.toast(marked?'Data diambil dari Drive':'Data dipulihkan; status sinkron lokal belum tersimpan.');
+    status(marked?'Data berhasil dipulihkan dari Drive.':'Data dipulihkan, status lokal belum tersimpan.');app.toast(marked?'Data diambil dari Drive':'Data dipulihkan; status sinkron lokal belum tersimpan.');
   }
-  let busy=false;
-  [['gd-save',save],['gd-load',load]].forEach(([btnId,job])=>{
-    document.getElementById(btnId).addEventListener('click',()=>{
-      if(busy)return;busy=true;const run=token(false);
-      for(const id of ['gd-save','gd-load','gd-format','gd-grant'])document.getElementById(id).disabled=true;
-      status('Memproses…');run.then(job).catch(e=>status(friendly(e))).finally(()=>{busy=false;for(const id of ['gd-save','gd-load','gd-format','gd-grant'])document.getElementById(id).disabled=false;});
-    });
-  });
-
-  document.getElementById('gd-format').addEventListener('click', async()=>{ try { await token(false); await verifyAccount(); const id=(await findOrCreate()).id; await formatSpreadsheet(id,app.exportData()); app.toast('Format Spreadsheet dirapikan'); } catch(e) { status(e.message); } });
-
-  document.getElementById('gd-grant').addEventListener('click', () => {
-    if (!client) return app.toast('Google belum siap, coba lagi sebentar');
-    pending = { resolve: async () => { try { driveGranted = !!saved.drive; if (!driveGranted) throw new Error('Izin Drive belum dicentang'); const file = await findOrCreate(); localStorage.setItem(key('file'), file.id); document.getElementById('gd-open-link').href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(file.id)}`; document.querySelector('.error-banner.show')?.remove(); status(when()); app.toast('Izin Google Drive aktif'); } catch(e) { status(e.message); } }, reject: e => status(friendly(e)) };
-    client.requestAccessToken({ prompt: 'consent', scope: C.GOOGLE_SCOPES });
-  });
-
-  const leave = () => {
-    saved = null;
-    sessionStorage.removeItem('artabaki_token');
-    localStorage.removeItem('artabaki_sub');
-    location.reload();
-  };
-  document.getElementById('auth-out').onclick = leave;
-  document.getElementById('auth-switch').onclick = () => signIn(true).catch(e => app.toast(friendly(e)));
-
-  // Perangkat baru: tawarkan data yang sudah ada di Drive
-  if (get('artabaki_offer', sessionStorage)) {
-    sessionStorage.removeItem('artabaki_offer');
-    document.getElementById('gd-load').click();
+  async function connect() {
+    await verifyAccount();
+    // Verifikasi akses Drive aktual tanpa membuat file sebelum pengguna menyimpan.
+    const match=await findExistingFile();
+    if(match) setFile(match.id);
+    else { localStorage.removeItem(key('file')); openLink.hidden=true; }
+    verified=true;
+    status(match?'Akses Google Drive berhasil diverifikasi.':'Izin aktif. Spreadsheet dibuat saat cadangan pertama.');
   }
+  function runDrive(label, job, mode='drive') {
+    if(busy||leaving)return;
+    if(!navigator.onLine){notice='Tidak ada koneksi internet. Data tetap di perangkat.';paint();return;}
+    busy=true;phase=label;lastError='';notice='';paint();
+    // Popup OAuth dimulai pada ketukan pengguna, bukan dari timer.
+    const run=token(mode);
+    return run.then(job).catch(e=>{lastError=friendly(e);notice=lastError; if(!A.hasDrive(saved,sub))verified=false; app.toast(lastError);}).finally(()=>{busy=false;phase='';paint();});
+  }
+  document.getElementById('gd-save').onclick=()=>runDrive('Menyimpan…',save);
+  document.getElementById('gd-load').onclick=()=>runDrive('Mengambil…',load);
+  document.getElementById('gd-format').onclick=()=>runDrive('Merapikan…',async()=>{await verifyAccount();const id=get(key('file'));if(!id)throw new Error('Belum ada spreadsheet. Simpan ke Drive dahulu.');await formatSpreadsheet(id,app.exportData());verified=true;status('Format spreadsheet berhasil dirapikan.');});
+  document.getElementById('gd-grant').onclick=()=>runDrive('Menghubungkan…',connect,'grant');
+  document.getElementById('gd-badge').onclick=()=>runDrive('Memeriksa…',connect);
+  // Sesi yang masih valid perlu diverifikasi di server; jangan membuka popup otomatis.
+  if(A.hasDrive(saved,sub)&&navigator.onLine) runDrive('Memeriksa…',connect);
+  async function confirmLeave(switching) {
+    if(busy||leaving)return;
+    leaving=true;paint();
+    try {
+      const before=app.localFingerprint();
+      const hash=await fingerprint(before).catch(()=>null);
+      const backed=A.backupMatches(hash,get(key('backup_local_hash'))||get(key('remote_hash')),get(key('stamp')));
+      const text=backed?'Data saat ini cocok dengan cadangan Drive terakhir di perangkat ini.':'Ada data yang belum dapat dipastikan tercadangkan ke Drive. Sebaiknya cadangkan terlebih dahulu.';
+      const ok=await app.confirm(switching?'Ganti akun Google?':'Keluar dari akun?',`${text}\n\nData lokal akun ini tetap tersimpan di browser, tetapi bisa hilang jika penyimpanan browser dibersihkan.`,switching?'Ganti akun':'Tetap keluar',{danger:true,backup:()=>document.getElementById('btn-export-json').click()});
+      if(!ok)return;
+      if(app.localFingerprint()!==before||get('artabaki_sub')!==sub){app.toast('Data atau akun berubah. Periksa kembali sebelum keluar.');return;}
+      if(switching){await signIn(true);return;}
+      clearSession();localStorage.removeItem('artabaki_drive_scope');localStorage.removeItem('artabaki_sub');location.reload();
+    }catch(e){app.toast(friendly(e));}finally{leaving=false;paint();}
+  }
+  document.getElementById('auth-out').onclick=()=>confirmLeave(false);
+  document.getElementById('auth-switch').onclick=()=>confirmLeave(true);
+  window.addEventListener('storage',e=>{if(e.key==='artabaki_sub'&&get('artabaki_sub')!==sub){clearSession();location.reload();}});
+  try {sessionStorage.removeItem('artabaki_offer');}catch(e){}
 })();

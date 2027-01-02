@@ -1,17 +1,22 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-rev16-safety-20270102';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-rev17-architecture-20270102';
 const APP_SHELL = [
-  './auth.js',
-  './drive.js',
+  './auth.js?v=17',
   './privasi.html',
   './syarat.html',
   './privacy.html',
-  './syarat.html',
   './config.js',
   './categories.js',
-  './money.js',
+  './money.js?v=17',
   './wallet-engine.js',
   './safety.js',
+  './app.css',
+  './bootstrap-theme.js',
+  './bootstrap-lock.js',
+  './account-state.js',
+  './transaction-engine.js',
+  './data-model.js',
+  './app.js',
   './push.js',
   './',
   './index.html',
@@ -55,7 +60,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith('artabaki-cache-') && key !== CACHE_NAME).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );

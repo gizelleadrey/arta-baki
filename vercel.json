@@ -44,7 +44,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/ 'sha256-/mg7GN6L1rL92qQp2JDW1PKzj0QJur/JAHMeJYDjHWE=' 'sha256-ESGGOfIkyU6qN91uBSkD7HfrueSQffAjhdp1zPCWot0=' 'sha256-RebpwvAoISugwKq0PIMz/+/0xkhqjViimvqjmcHlKVc=' 'sha256-lrNjUi7h8ZEf00yGRcHTx/qDCIJAmrv3D3OnpFtxvJA=' 'sha256-uRTmMeOBAHPCdBqlBrwircgRFiue3X9ecGdYx1PuB/A='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https:; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://sheets.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; worker-src 'self'; manifest-src 'self'"
+          "value": "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/ 'sha256-uRTmMeOBAHPCdBqlBrwircgRFiue3X9ecGdYx1PuB/A=' 'sha256-RebpwvAoISugwKq0PIMz/+/0xkhqjViimvqjmcHlKVc='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https:; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://sheets.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; worker-src 'self'; manifest-src 'self'"
         }
       ]
     }

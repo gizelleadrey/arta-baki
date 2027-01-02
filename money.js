@@ -41,8 +41,8 @@
     el.addEventListener('focus', () => setTimeout(() => el.select(), 0));
   }
 
-  const scan = () => document.querySelectorAll('input[type="number"]').forEach(upgrade);
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  const scan = (root=document) => {if(root.matches?.('input[type="number"]'))upgrade(root);root.querySelectorAll?.('input[type="number"]').forEach(upgrade);};
+  new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.isConnected)scan(n);}).observe(document.body, { childList: true, subtree: true });
   scan();
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -65,7 +65,7 @@
       <div class="row-wrap" style="gap:6px">${['Tunai / Cash','BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay'].filter(n=>!data.wallets.some(w=>w.name.toLowerCase()===n.toLowerCase())).map(n=>`<button type="button" class="btn btn-soft btn-sm" data-wallet-quick="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
       ${data.wallets.some(w=>w.archived) ? '<details><summary>Dompet diarsipkan</summary>'+data.wallets.filter(w=>w.archived).map(w=>`<div class="row-wrap" style="margin-top:8px"><span>${esc(w.name)} · Rp${(balances[w.id]||0).toLocaleString('id-ID')}${w.recovered?' (riwayat lama, saldo awal belum diketahui)':''}</span><button type="button" class="btn btn-outline btn-sm" data-wallet-restore="${esc(w.id)}">Aktifkan</button></div>`).join('')+'</details>':''}
       <div class="ask-actions"><button type="button" class="btn btn-outline">Tutup</button><button type="submit" class="btn btn-primary">Simpan saldo awal</button></div></form>`;
-      scan();
+      scan(box);
       box.querySelector('.ask-actions button').onclick = () => box.remove();
       const commit = next => { if (!app.importData(next)) return false; render(); return true; };
       const addWallet = name => {
