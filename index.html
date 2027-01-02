@@ -2766,6 +2766,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
 <script src="./config.js"></script>
 <script src="./wallet-engine.js"></script>
+<script src="./safety.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2957,23 +2958,33 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   }
 
   let migrationRaw = null;
+  let storedRaw = lsGet(STORAGE_KEY);
   let state = (() => {
-    const raw = lsGet(STORAGE_KEY);
+    const raw = storedRaw;
     if (!raw) return createDefaultData();
     try { const parsed = JSON.parse(raw); if (parsed.walletSchema !== 1) migrationRaw = raw; return normalizeData(parsed); } catch (e) { migrationRaw = raw; return createDefaultData(); }
   })();
 
+  let committedState = JSON.stringify(state);
   function saveState() {
-    // Keep the exact pre-migration payload before the first overwrite.
-    if (migrationRaw !== null) {
-      if (lsGet(UKEY("backup_before_rev15a")) === null && !lsSet(UKEY("backup_before_rev15a"), migrationRaw)) { updateStorageStatus(); return false; }
-      migrationRaw = null;
+    try {
+      if (SUB && lsGet('artabaki_sub') !== SUB) throw new Error('Akun berubah. Muat ulang aplikasi.');
+      if (migrationRaw !== null && lsGet(UKEY('backup_before_rev15a')) === null && !lsSet(UKEY('backup_before_rev15a'), migrationRaw)) throw new Error('Cadangan migrasi gagal');
+      W.migrate(state);
+      const next = JSON.stringify(state);
+      storedRaw = ArtaSafety.commit(localStorage, STORAGE_KEY, storedRaw, next);
+      committedState = next; migrationRaw = null; storageOk = true;
+    } catch(e) {
+      state = JSON.parse(committedState); storageOk = false;
+      updateStorageStatus(); closeModal(); renderAll();
+      showToast('Gagal menyimpan. Data sebelumnya dipertahankan. ' + e.message);
+      return false;
     }
-    W.migrate(state);
-    const ok = lsSet(STORAGE_KEY, JSON.stringify(state));
-    updateStorageStatus();
-    return ok;
+    updateStorageStatus(); return true;
   }
+  window.addEventListener('storage', e => {
+    if (e.key === STORAGE_KEY || e.key === 'artabaki_sub') showToast('Data / akun berubah di tab lain. Muat ulang sebelum menyimpan.');
+  });
 
   /* ===== UTILITIES ===== */
   function todayISO() {
@@ -2995,7 +3006,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     return String(abs);
   }
   function formatDateID(iso) {
-    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '-';
+    if (!ArtaSafety.date(iso)) return '-';
     const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
     if (!y || m < 1 || m > 12 || d < 1 || d > 31) return '-';
     return `${d} ${MONTHS_SHORT[m - 1]} ${y}`;
@@ -3760,7 +3771,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     tx.status = 'Lunas';
     tx.cek = true;
     const undoOrder = receiveOrder(tx);
-    saveState();
+    if (!saveState()) return;
     renderAll();
     updateSyncUI();
     showToast('Ditandai Lunas (lokal) ✓', () => {
@@ -3770,7 +3781,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       tx.syncStatus = prev.syncStatus;
       if (prev.syncExpected) tx.syncExpected = prev.syncExpected;
       else delete tx.syncExpected;
-      saveState();
+      if (!saveState()) return;
       renderAll();
       updateSyncUI();
     });
@@ -3923,7 +3934,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         <div class="ring-box">
           <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
             <circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--dot-dim)" stroke-width="6"/>
-            <circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--${pct >= 100 ? 'income' : esc(tg.color || 'primary')})" stroke-width="6"
+            <circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--${pct >= 100 ? 'income' : (['primary','income','expense','planned','muted'].includes(tg.color)?tg.color:'primary')})" stroke-width="6"
               stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round"/>
           </svg>
           <span class="ring-pct tabular">${pct}%</span>
@@ -4040,7 +4051,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   function updateStorageStatus() {
     const el = document.getElementById('storage-status-label');
     if (!el) return;
-    el.textContent = storageOk ? 'localStorage aktif (tersimpan di HP)' : 'Memori sesi sementara';
+    el.textContent = storageOk ? 'localStorage aktif (tersimpan di HP)' : 'Penyimpanan bermasalah — perubahan yang gagal tidak disimpan';
   }
 
   function renderAll() {
@@ -4338,7 +4349,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       const source = readWallet('tx-wallet');
       if (source === '' && (!tx || tx.walletId !== '')) { showToast('Pilih sumber dana atau opsi tidak mengubah saldo'); return; }
       if (!catSel.value || !methodSel.value || !Number.isSafeInteger(Number(amountEl.value)) || Number(amountEl.value) <= 0) { showToast('Lengkapi kategori, metode dan nominal yang valid'); return; }
-      const previous = JSON.parse(JSON.stringify(state));
+      
       const obj = {
         id: tx ? tx.id : uid('tx'),
         date: dateEl.value || todayISO(),
@@ -4376,7 +4387,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         obj.syncStatus = 'new';
         state.transactions.push(obj);
       }
-      if (!saveState()) { state = previous; showToast('Gagal menyimpan transaksi. Data sebelumnya tetap utuh.'); return; }
+      if (!saveState()) return;
       closeModal(); renderAll(); updateSyncUI();
       showToast(tx ? 'Transaksi diperbarui (lokal)' : 'Transaksi dicatat (lokal)');
     });
@@ -4418,7 +4429,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       const amount = Math.max(1, Math.round(Number(document.getElementById('tr-amt').value) || 0));
       if (fromId === toId || !activeWallets().some(w => w.id === fromId) || !activeWallets().some(w => w.id === toId) || (!Number.isSafeInteger(Number(document.getElementById('tr-amt').value)) || Number(document.getElementById('tr-amt').value) <= 0)) { showToast('Pilih dua dompet berbeda dan nominal valid'); return; }
       state.transfers.push({ id: uid('tr'), date: todayISO(), from, to, fromId, toId, amount, note: document.getElementById('tr-note').value.trim() });
-      if (!saveState()) { state.transfers.pop(); showToast('Transfer gagal disimpan'); return; }
+      if (!saveState()) return;
       closeModal(); renderAll();
       showToast(`Transfer ${formatRupiah(amount)} berhasil`);
     });
@@ -4462,7 +4473,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     });
     document.getElementById('btn-save-ctrl').addEventListener('click', () => {
       state.spendingLimit = val;
-      saveState(); closeModal(); renderAll();
+      if (!saveState()) return; closeModal(); renderAll();
       showToast(`Batas bulanan: ${formatRupiah(val)}`);
     });
   }
@@ -4534,7 +4545,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     }));
     document.querySelectorAll('[data-undo-tr]').forEach(c => c.addEventListener('click', () => {
       state.transfers = state.transfers.filter(t => t.id !== c.dataset.undoTr);
-      saveState(); closeModal(); renderAll(); showToast('Pindah dana dibatalkan');
+      if (!saveState()) return; closeModal(); renderAll(); showToast('Pindah dana dibatalkan');
     }));
 
     const selA = document.getElementById('sp-a');
@@ -4590,7 +4601,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         if (!activeWallets().some(w => w.id === selA.value) || !activeWallets().some(w => w.id === selB.value)) { showToast('Pilih dua dompet aktif'); return; }
         if (amtB <= 0) { showToast('Porsi B masih Rp0'); return; }
         state.transfers.push({ id: uid('tr'), date: todayISO(), from: walletName(selA.value), to: walletName(selB.value), fromId: selA.value, toId: selB.value, amount: amtB, note: `Bagi Dana (${100 - pctA}%)` });
-        if (!saveState()) { state.transfers.pop(); showToast('Transfer gagal disimpan'); return; }
+        if (!saveState()) return;
         closeModal(); renderAll();
         showToast(`Transfer bagi dana ${formatRupiah(amtB)} selesai`);
       } else {
@@ -4598,7 +4609,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         const tB = state.targets.find(t => t.id === selB.value);
         if (tA) tA.saved += amtA;
         if (tB) tB.saved += amtB;
-        saveState(); closeModal(); renderAll();
+        if (!saveState()) return; closeModal(); renderAll();
         showToast('Dana dialokasikan ke 2 target ✓');
       }
     });
@@ -4615,7 +4626,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('form-budget-category').addEventListener('submit', e => {
       e.preventDefault();
       const name = document.getElementById('budget-category-name').value.trim();
-      if (!name) return showToast('Nama kategori wajib diisi');
+      if (!name || (Object.hasOwn(Object.prototype,name)||name==='prototype')) return showToast('Nama kategori tidak valid');
       if (state.categoriesExpense.some(x => x.toLocaleLowerCase() === name.toLocaleLowerCase() && x !== oldName)) return showToast('Kategori dengan nama tersebut sudah ada');
       if (editing && oldName !== name) {
         state.categoriesExpense = state.categoriesExpense.map(x => x === oldName ? name : x);
@@ -4635,7 +4646,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         state.categoriesExpense.push(name);
         state.archivedExpenseCategories = (state.archivedExpenseCategories || []).filter(x => x.toLocaleLowerCase() !== name.toLocaleLowerCase());
       }
-      saveState(); closeModal(); renderAll(); showToast(editing ? 'Kategori diperbarui' : 'Kategori ditambahkan');
+      if (!saveState()) return; closeModal(); renderAll(); showToast(editing ? 'Kategori diperbarui' : 'Kategori ditambahkan');
     });
   }
 
@@ -4649,7 +4660,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       if (!ok) return;
       state.categoriesExpense = state.categoriesExpense.filter(x => x !== name);
       state.archivedExpenseCategories = [...new Set([...(state.archivedExpenseCategories || []), name])];
-      saveState(); renderAll(); showToast('Kategori dihapus. Riwayat lama tetap aman.');
+      if (!saveState()) return; renderAll(); showToast('Kategori dihapus. Riwayat lama tetap aman.');
     });
   }
 
@@ -4705,7 +4716,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         if (![...s.options].some(o => o.value === v)) s.add(new Option(v, v));
         s.value = v; syncCustomSelect(s);
       });
-      saveState(); closeModal(); renderAnggaran();
+      if (!saveState()) return; closeModal(); renderAnggaran();
       showToast(`Anggaran ${MONTHS_ID[Number(mo) - 1]} ${y} disimpan`);
     });
   }
@@ -4762,7 +4773,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       ['name', 'deadline', 'kind', 'priority', 'wallet', 'freq', 'icon', 'color', 'note'].forEach(k => { obj[k] = el(k).value.trim(); });
       if (tg) { const i = state.targets.findIndex(x => x.id === tg.id); if (i >= 0) state.targets[i] = obj; }
       else state.targets.push(obj);
-      saveState(); closeModal(); renderAnggaran();
+      if (!saveState()) return; closeModal(); renderAnggaran();
       showToast('Target disimpan');
     });
   }
@@ -4793,7 +4804,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         state.debts.push(obj);
         if(obj.autoTransaction && obj.wallet){ const incoming=obj.jenis==='utang'; const category=incoming?'Pinjaman Masuk (Utang)':'Pinjaman Keluar (Piutang)'; state.transactions.push({id:uid('tx'),date:obj.date,type:incoming?'Pemasukan':'Pengeluaran',category:(incoming?state.categoriesIncome:state.categoriesExpense).includes(category)?category:'Lainnya',desc:(incoming?'Pinjaman dari ':'Pinjaman ke ')+obj.name,method:obj.wallet,walletId:W.exact(state.wallets,obj.wallet),note:obj.desc,amount:obj.amount,status:'Lunas',cek:true,syncStatus:'new'}); }
       }
-      saveState();closeModal();renderAll();updateSyncUI();showToast('Catatan utang & piutang disimpan');
+      if (!saveState()) return;closeModal();renderAll();updateSyncUI();showToast('Catatan utang & piutang disimpan');
     });
   }
 
@@ -5157,7 +5168,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
       state.lastSyncedAt = formatSyncTimestamp();
       state.lastSyncAction = 'tarik';
-      saveState();
+      if (!saveState()) return;
       populatePeriodSelectors(true);
       renderAll();
       updateSyncUI();
@@ -5190,7 +5201,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         const json = parseSheetsJsonResponse(await res.text());
         if (json.status !== 'success' || !Array.isArray(json.belanja)) throw new Error(json.message || 'Apps Script belum versi baru.');
         applySheetOrders(json.belanja);
-        saveState();
+        if (!saveState()) return;
         renderAll();
       } catch (err) {
         updateSyncUI('Gagal kirim belanja: ' + (err.message || err), 'Gagal', 'badge-expense');
@@ -5218,7 +5229,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         const json = parseSheetsJsonResponse(await res.text());
         if (json.status !== 'success' || !Array.isArray(json.piutang)) throw new Error(json.message || 'Apps Script belum versi baru.');
         applySheetDebts(json.piutang);
-        saveState();
+        if (!saveState()) return;
         renderAll();
       } catch (err) {
         updateSyncUI('Gagal kirim piutang: ' + (err.message || err), 'Gagal', 'badge-expense');
@@ -5331,7 +5342,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
       state.lastSyncedAt = formatSyncTimestamp();
       state.lastSyncAction = 'kirim';
-      saveState();
+      if (!saveState()) return;
       renderAll();
       updateSyncUI();
 
@@ -5592,7 +5603,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     state.transactions.push(t);
     o.txId = t.id;
   }
-  function commitOrders(msg, undo) { saveState(); renderAll(); updateSyncUI(); showToast(msg, undo); }
+  function commitOrders(msg, undo) { if (!saveState()) return; renderAll(); updateSyncUI(); showToast(msg, undo); }
 
   function renderBelanja() {
     const all = state.onlineOrders;
@@ -5742,7 +5753,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       else if (b.dataset.act === 'arrive') openArriveModal(o.id);
       else {
         state.onlineOrders.splice(i, 1);
-        commitOrders('Pesanan dihapus (transaksinya tetap ada)', () => { state.onlineOrders.splice(i, 0, o); saveState(); renderAll(); });
+        commitOrders('Pesanan dihapus (transaksinya tetap ada)', () => { state.onlineOrders.splice(i, 0, o); if (!saveState()) return; renderAll(); });
       }
     });
   }
@@ -5794,14 +5805,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     if (SUB && !localStorage.getItem(UKEY('onboard'))) setTimeout(() => {
       openModal('Selamat datang di Arta Baki', `<form id="form-nick" class="stack-md">
         <div class="field"><label for="first-nick">Mau dipanggil siapa?</label><input type="text" id="first-nick" value="${esc(getNick())}" class="input" maxlength="20" required></div>
-        <div class="field"><label for="first-tpl">Template kategori (opsional)</label><select id="first-tpl" class="select" aria-label="Template kategori"><option value="" selected>Mulai tanpa kategori</option><option>Umum</option><option>Mahasiswa / Pelajar</option><option>Karyawan / Pekerja</option></select></div>
         <button type="submit" class="btn btn-primary">Mulai</button></form>`);
       document.getElementById('form-nick').addEventListener('submit', e => {
         e.preventDefault();
         setNick(document.getElementById('first-nick').value);
         localStorage.setItem(UKEY('onboard'), '1');
-        const firstTemplate = document.getElementById('first-tpl').value;
-        if (firstTemplate) window.ArtaKategori.apply(firstTemplate, true);
         closeModal();
       });
     }, 600);
@@ -5824,7 +5832,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('btn-bell').addEventListener('click', openNotificationSheet);
     document.getElementById('notification-close').addEventListener('click', () => document.getElementById('notification-sheet').classList.remove('open'));
     document.getElementById('notification-sheet').addEventListener('click', e => { if (e.target.id === 'notification-sheet') e.currentTarget.classList.remove('open'); });
-    document.getElementById('notification-read-all').addEventListener('click', () => { const ids=buildNotifications().map(x=>x.id); const old=JSON.parse(localStorage.getItem('arta_baki_notifications_read_ids')||'[]'); localStorage.setItem('arta_baki_notifications_read_ids',JSON.stringify([...new Set([...old,...ids])])); renderNotifications(); showToast(ids.length ? 'Semua notifikasi ditandai sudah dibaca.' : 'Tidak ada notifikasi baru.'); });
+    document.getElementById('notification-read-all').addEventListener('click', () => { const ids=buildNotifications().map(x=>x.id); const old=JSON.parse(localStorage.getItem(UKEY('notifications_read_ids'))||'[]'); localStorage.setItem(UKEY('notifications_read_ids'),JSON.stringify([...new Set([...old,...ids])])); renderNotifications(); showToast(ids.length ? 'Semua notifikasi ditandai sudah dibaca.' : 'Tidak ada notifikasi baru.'); });
     document.getElementById('btn-about')?.addEventListener('click', openAboutSheet);
     document.getElementById('btn-about-drawer')?.addEventListener('click', () => {
       closeMenu(true);
@@ -5838,12 +5846,12 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const permissionLabel=document.getElementById('reminder-permission-status');
     const refreshPermission=()=>{ if(!('Notification' in window)) permissionLabel.textContent='Notifikasi tidak didukung browser ini'; else permissionLabel.textContent=Notification.permission==='granted'?'Izin notifikasi: Aktif':Notification.permission==='denied'?'Izin notifikasi: Diblokir di Browser':'Izin notifikasi: Belum Diizinkan'; };
     refreshPermission();
-    ['remind-debt','remind-order','remind-budget','remind-drive'].forEach(id=>{const el=document.getElementById(id);const savedPref=localStorage.getItem('arta_baki_'+id);if(savedPref!==null)el.checked=savedPref==='1';el.addEventListener('change',()=>localStorage.setItem('arta_baki_'+id,el.checked?'1':'0'));});
+    ['remind-debt','remind-order','remind-budget','remind-drive'].forEach(id=>{const el=document.getElementById(id);const savedPref=localStorage.getItem(UKEY(id));if(savedPref!==null)el.checked=savedPref==='1';el.addEventListener('change',()=>localStorage.setItem(UKEY(id),el.checked?'1':'0'));});
     document.getElementById('btn-reminder-enable').addEventListener('click', async()=>{ if(!('Notification' in window)) return showToast('Browser ini tidak mendukung notifikasi'); if(Notification.permission==='granted') return showToast('Notifikasi sudah aktif'); const ok=await askConfirm('Aktifkan notifikasi?', 'Arta Baki akan menampilkan pengingat lokal untuk jatuh tempo, pesanan, anggaran, dan sinkronisasi Drive saat aplikasi aktif.', 'Lanjutkan'); if(!ok)return; const perm=await Notification.requestPermission(); refreshPermission(); showToast(perm==='granted'?'Notifikasi diaktifkan':perm==='denied'?'Izin diblokir browser':'Izin belum diberikan'); });
     document.getElementById('btn-reminder-test').addEventListener('click', async()=>{ if(!('Notification' in window)||Notification.permission!=='granted') return showToast('Aktifkan izin notifikasi terlebih dahulu'); const reg=await navigator.serviceWorker?.ready; if(reg?.showNotification) await reg.showNotification('Arta Baki', {body:'Notifikasi berhasil diuji.',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png'}); else new Notification('Arta Baki',{body:'Notifikasi berhasil diuji.',icon:'./icons/icon-192.png'}); });
     const checkLocalReminders=async()=>{
       if(!('Notification' in window)||Notification.permission!=='granted')return;
-      const day=todayISO(), once=JSON.parse(localStorage.getItem('arta_baki_local_notif_days')||'{}');
+      const day=todayISO(), once=JSON.parse(localStorage.getItem(UKEY('local_notif_days'))||'{}');
       const send=async(key,title,body,data={})=>{if(once[key])return;const reg=await navigator.serviceWorker?.ready;if(reg?.showNotification)await reg.showNotification(title,{body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:key,data});else new Notification(title,{body,icon:'./icons/icon-192.png',data});once[key]=1;};
       if(document.getElementById('remind-debt').checked){
         const due=(state.debts||[]).filter(d=>d.dueDate&&!d.lunas&&Math.ceil((new Date(d.dueDate+'T23:59:59')-new Date())/86400000)<=3);
@@ -5860,7 +5868,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         const sub=localStorage.getItem('artabaki_sub'), stamp=sub?localStorage.getItem(`arta_baki_${sub}_stamp`):null, age=stamp?(Date.now()-new Date(stamp).getTime())/86400000:999;
         if(localStorage.getItem('artabaki_drive_scope')!=='1'||age>7)await send('drive-'+day,'Pengingat Sinkronisasi Drive',localStorage.getItem('artabaki_drive_scope')==='1'?'Sudah lebih dari 7 hari sejak sinkronisasi terakhir.':'Izin Google Drive belum aktif.');
       }
-      localStorage.setItem('arta_baki_local_notif_days',JSON.stringify(once));
+      localStorage.setItem(UKEY('local_notif_days'),JSON.stringify(once));
     };
     checkLocalReminders(); document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLocalReminders();});
     // FAB menyingkir saat digulir ke bawah agar tidak menutupi teks
@@ -5877,7 +5885,9 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 
   window.ArtaBaki = {
     exportData: () => JSON.parse(JSON.stringify(state)),
-    importData: raw => { const previous = state; state = normalizeData(raw); if (!saveState()) { state = previous; showToast('Gagal menyimpan data. Perubahan dibatalkan.'); return false; } renderAll(); return true; },
+    importData: raw => { try { ArtaSafety.validate(raw); state = normalizeData(raw); if (!saveState()) return false; renderAll(); return true; } catch(e) { showToast('Data ditolak: '+e.message); return false; } },
+    validateData: raw => ArtaSafety.validate(raw),
+    localFingerprint: () => JSON.stringify(state),
     walletBalances: () => ({ ...computeWalletBalances() }),
     toast: m => showToast(m),
     confirm: (t, m, ok, opts) => askConfirm(t, m, ok, opts)
@@ -5904,7 +5914,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const limit = Number(state.spendingLimit)||0;
     if(document.getElementById('remind-budget')?.checked&&limit>0&&spent>=limit*.8) items.push({id:`budget-${month}`,title:spent>=limit?'Batas bulanan terlampaui':'Pengeluaran mendekati batas',body:`${formatRupiah(spent)} dari ${formatRupiah(limit)}`,view:'anggaran',targetType:'budget',targetId:month});
     if(document.getElementById('remind-drive')?.checked){const sub=localStorage.getItem('artabaki_sub'),stamp=sub?localStorage.getItem(`arta_baki_${sub}_stamp`):null,age=stamp?(Date.now()-new Date(stamp).getTime())/86400000:999;if(localStorage.getItem('artabaki_drive_scope')!=='1'||age>7)items.push({id:`drive-${todayISO()}`,title:'Sinkronisasi Google Drive',body:localStorage.getItem('artabaki_drive_scope')==='1'?'Lebih dari 7 hari belum disinkronkan.':'Izin Drive belum aktif.',view:'atur',targetType:'drive',targetId:'settings'});}
-    const read = JSON.parse(localStorage.getItem('arta_baki_notifications_read_ids') || '[]');
+    const read = JSON.parse(localStorage.getItem(UKEY('notifications_read_ids')) || '[]');
     return items.sort((a,b)=>String(a.sortDate||'').localeCompare(String(b.sortDate||'')) || a.id.localeCompare(b.id)).map(x => ({...x, read:read.includes(x.id)}));
   }
 
@@ -5942,9 +5952,9 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
   }
 
   function markNotificationRead(id) {
-    const read = JSON.parse(localStorage.getItem('arta_baki_notifications_read_ids') || '[]');
+    const read = JSON.parse(localStorage.getItem(UKEY('notifications_read_ids')) || '[]');
     if (!read.includes(id)) read.push(id);
-    localStorage.setItem('arta_baki_notifications_read_ids', JSON.stringify(read));
+    localStorage.setItem(UKEY('notifications_read_ids'), JSON.stringify(read));
   }
 
   function renderNotifications() {
@@ -6228,11 +6238,11 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     const addRef = (inputId, arr, label) => {
       const inp = document.getElementById(inputId);
       const val = inp.value.trim();
-      if (!val) return;
+      if (!val || Object.hasOwn(Object.prototype,val) || val==='prototype') return showToast('Nama tidak valid');
       if (arr.includes(val)) { showToast(`${label} sudah ada`); return; }
       arr.push(val); inp.value = '';
       if (arr === state.categoriesExpense && !state.budgets[val]) state.budgets[val] = { amount: 0, note: '' };
-      saveState(); renderAll(); showToast(`${label} ditambahkan`);
+      if (!saveState()) return; renderAll(); showToast(`${label} ditambahkan`);
     };
     document.getElementById('btn-add-cat-exp').addEventListener('click', () => addRef('new-cat-exp', state.categoriesExpense, 'Kategori'));
     document.getElementById('btn-add-cat-inc').addEventListener('click', () => addRef('new-cat-inc', state.categoriesIncome, 'Kategori'));
@@ -6243,7 +6253,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('btn-sheets-push')?.addEventListener('click', () => pushAllToSheets());
     const BACKUP_SCHEMA_VERSION = 2;
     const BACKUP_MODULES = ['transactions','wallets','transfers','categoriesExpense','archivedExpenseCategories','categoriesIncome','paymentMethods','budgets','monthlyBudgets','targets','debts','debtRows','onlineOrders','orderIds','pendingDeletes','lastSyncedAt','lastSyncAction'];
-    const BACKUP_PREF_KEYS = [THEME_KEY,HIDE_KEY,'arta_baki_remind-debt','arta_baki_remind-order','arta_baki_remind-budget','arta_baki_remind-drive','arta_baki_notifications_read_ids','arta_baki_local_notif_days',UKEY('category_template'),UKEY('nick'),UKEY('avatar'),UKEY('onboard'),UKEY('stamp'),UKEY('backup_last_at')];
+    const BACKUP_PREF_KEYS = [THEME_KEY,HIDE_KEY,UKEY('remind-debt'),UKEY('remind-order'),UKEY('remind-budget'),UKEY('remind-drive'),UKEY('notifications_read_ids'),UKEY('local_notif_days'),UKEY('nick'),UKEY('avatar'),UKEY('onboard'),UKEY('stamp'),UKEY('backup_last_at')];
     function updateGlobalBackupStatus() {
       const label = document.getElementById('global-backup-last');
       if (!label) return;
@@ -6281,22 +6291,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         if (!payload.monthlyBudgets || typeof payload.monthlyBudgets !== 'object' || Array.isArray(payload.monthlyBudgets)) throw new Error('Struktur anggaran bulanan tidak valid');
         if (!payload.budgets || typeof payload.budgets !== 'object' || Array.isArray(payload.budgets)) throw new Error('Struktur anggaran tidak valid');
       }
-      const ids = new Set();
-      for (const tx of payload.transactions) {
-        if (!tx || typeof tx !== 'object' || !tx.id || !Number.isFinite(Number(tx.amount))) throw new Error('Ada transaksi dengan struktur tidak valid');
-        if (ids.has(String(tx.id))) throw new Error('Ditemukan ID transaksi duplikat');
-        ids.add(String(tx.id));
-      }
-      for (const [key, label] of [['debts','utang/piutang'],['targets','target'],['onlineOrders','pesanan']]) {
-        if (!Array.isArray(payload[key])) continue;
-        const seen = new Set();
-        for (const item of payload[key]) {
-          if (!item || typeof item !== 'object' || !item.id) throw new Error(`Data ${label} tidak valid`);
-          if (seen.has(String(item.id))) throw new Error(`Ditemukan ID ${label} duplikat`);
-          seen.add(String(item.id));
-        }
-      }
-      if (Array.isArray(payload.targets) && payload.targets.some(t => !Number.isFinite(Number(t.goal)))) throw new Error('Nominal target tidak valid');
+      ArtaSafety.validate(payload, {complete:envelope});
       return { payload, envelope };
     }
     document.getElementById('btn-export-json').addEventListener('click', () => {
@@ -6312,31 +6307,23 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('input-import-json').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > 20*1024*1024) { showToast("Backup terlalu besar (maksimum 20 MB)"); e.target.value=""; return; }
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result));
           const checked = validateGlobalBackup(parsed);
+          const before = JSON.stringify(state);
           const legacyNote = checked.envelope ? '' : ' File ini merupakan backup JSON lama tanpa metadata akun dan schema global.';
-          if (!(await askConfirm('Pulihkan backup global?', `File berhasil dibaca dan validasi struktur dasar lolos.${legacyNote}\nData lokal saat ini akan dicadangkan dahulu sebagai file terpisah, lalu diganti dengan isi backup.`, 'Pulihkan Data'))) return;
+          if (!(await askConfirm('Pulihkan backup global?', `File lolos validasi struktur. Preferensi perangkat tidak ditimpa.${legacyNote}\nData lokal saat ini akan dicadangkan dahulu sebagai file terpisah, lalu diganti dengan isi backup.`, 'Pulihkan Data'))) return;
           // Simpan snapshot kondisi aktif sebelum restore; tidak mengubah data aktif jika validasi/unduhan gagal.
+          if (JSON.stringify(state)!==before) throw new Error("Data berubah saat konfirmasi. Ulangi restore.");
           const preRestore = makeGlobalBackup();
+          if (!lsSet(UKEY("backup_before_json_restore"),before)) throw new Error("Cadangan lokal gagal disimpan. Data aktif tidak diubah.");
           downloadFile(`backup_sebelum_restore_${todayISO()}.json`, JSON.stringify(preRestore, null, 2), 'application/json');
           const restored = normalizeData(checked.payload);
-          const previousState = state;
-          const previousPrefs = {};
-          BACKUP_PREF_KEYS.forEach(k => { previousPrefs[k] = localStorage.getItem(k); });
-          if (checked.envelope && parsed.preferences && typeof parsed.preferences === 'object') {
-            Object.entries(parsed.preferences).forEach(([k,v]) => {
-              if (BACKUP_PREF_KEYS.includes(k) && typeof v === 'string') localStorage.setItem(k, v);
-            });
-          }
           state = restored;
-          if (!saveState()) {
-            state = previousState;
-            BACKUP_PREF_KEYS.forEach(k => previousPrefs[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, previousPrefs[k]));
-            throw new Error('Penyimpanan perangkat penuh atau tidak tersedia. Data aktif dipertahankan.');
-          }
+          if (!saveState()) throw new Error('Data aktif dipertahankan.');
           populatePeriodSelectors(false); renderAll(); updateSyncUI(); updateGlobalBackupStatus();
           showToast(`Restore selesai · ${state.transactions.length} transaksi · ${state.targets.length} target`);
         } catch (err) {
@@ -6362,7 +6349,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
     document.getElementById('btn-reset-empty').addEventListener('click', async () => {
       if (!(await askConfirm('Kosongkan data lokal?', 'Semua data di HP ini akan dihapus. Google Sheets tidak berubah.\nPastikan sudah Cadangkan JSON dulu.', 'Kosongkan'))) return;
       state = createDefaultData();
-      saveState(); populatePeriodSelectors(false); renderAll(); updateSyncUI();
+      if (!saveState()) return; populatePeriodSelectors(false); renderAll(); updateSyncUI();
       showToast('Data lokal dikosongkan');
     });
 
@@ -6389,13 +6376,13 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           state.pendingDeletes = (Array.isArray(state.pendingDeletes) ? state.pendingDeletes : []).filter(p => p.id !== removed.id);
           state.pendingDeletes.push(pendingEntry);
         }
-        saveState(); renderAll(); updateSyncUI();
+        if (!saveState()) return; renderAll(); updateSyncUI();
         showToast('Transaksi dihapus (lokal)', () => {
           if (pendingEntry) {
             state.pendingDeletes = state.pendingDeletes.filter(p => p.id !== pendingEntry.id);
           }
           state.transactions.splice(Math.min(idx, state.transactions.length), 0, removed);
-          saveState(); renderAll(); updateSyncUI();
+          if (!saveState()) return; renderAll(); updateSyncUI();
         });
       }
       else if (act === 'edit-budget') openBudgetModal(btn.dataset.cat);
@@ -6408,14 +6395,14 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         askConfirm('Hapus target?', `Target "${target.name}" dan progres pencapaiannya akan dihapus dari perangkat ini. Pastikan sudah mencadangkan data jika ingin menyimpannya.`, 'Hapus Target').then(ok => {
           if (!ok) return;
           state.targets = state.targets.filter(t => t.id !== id);
-          saveState(); renderAnggaran(); showToast('Target dihapus');
+          if (!saveState()) return; renderAnggaran(); showToast('Target dihapus');
         });
       }
       else if (act === 'add-target-saving') {
         const tg = state.targets.find(t => t.id === id);
         if (!tg) return;
         askAmount('Tambah Tabungan', `Untuk target "${tg.name}"`, 50000, add => {
-          tg.saved += add; saveState(); renderAnggaran(); showToast(`+${formatRupiah(add)} ditambahkan`);
+          tg.saved += add; if (!saveState()) return; renderAnggaran(); showToast(`+${formatRupiah(add)} ditambahkan`);
         });
       }
       else if (act === 'pay-debt') {
@@ -6428,7 +6415,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           d.paid = Math.min(d.amount, d.paid + bayar);
           if (d.paid >= d.amount) d.lunas = true;
           if (d.autoTransaction !== false) { const type=isDebt?'Pengeluaran':'Pemasukan'; const preferred=isDebt?'Bayar Utang':'Pelunasan Piutang'; const categories=isDebt?state.categoriesExpense:state.categoriesIncome; state.transactions.push({id:uid('tx'),date:todayISO(),type,category:categories.includes(preferred)?preferred:'Lainnya',desc:(isDebt?'Cicilan utang kepada ':'Pelunasan piutang dari ')+d.name,method:d.wallet||state.paymentMethods[0]||'Lainnya',walletId:W.exact(state.wallets,d.wallet),note:d.desc,amount:bayar,status:'Lunas',cek:true,syncStatus:'new'}); }
-          saveState(); renderAll(); updateSyncUI(); showToast('Pembayaran dicatat ✓');
+          if (!saveState()) return; renderAll(); updateSyncUI(); showToast('Pembayaran dicatat ✓');
         });
       }
       else if (act === 'edit-debt') openDebtModal(id);
@@ -6436,15 +6423,15 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         const idx = state.debts.findIndex(x => x.id === id);
         if (idx < 0) return;
         const removed = state.debts.splice(idx, 1)[0];
-        saveState(); renderAll();
-        showToast('Piutang dihapus', () => { state.debts.splice(idx, 0, removed); saveState(); renderAll(); });
+        if (!saveState()) return; renderAll();
+        showToast('Piutang dihapus', () => { state.debts.splice(idx, 0, removed); if (!saveState()) return; renderAll(); });
       }
       else if (act === 'del-ref') {
         const k = btn.dataset.kind;
         const i = Number(btn.dataset.idx);
         const arr = k === 'exp' ? state.categoriesExpense : (k === 'inc' ? state.categoriesIncome : state.paymentMethods);
         if (arr.length <= 1) { showToast('Minimal sisakan 1 item'); return; }
-        arr.splice(i, 1); saveState(); renderAtur();
+        arr.splice(i, 1); if (!saveState()) return; renderAtur();
       }
     });
 
@@ -6459,7 +6446,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
       }
       tx.cek = inp.checked;
       if (tx.cek && tx.status === 'Terencana') { tx.status = 'Lunas'; receiveOrder(tx); }
-      saveState(); renderAll(); updateSyncUI();
+      if (!saveState()) return; renderAll(); updateSyncUI();
       showToast('Status disimpan lokal');
     });
 

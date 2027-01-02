@@ -19,7 +19,7 @@
     show(!!sub);
     btn.disabled = false;
     btn.removeAttribute('aria-disabled');
-    if (sub) save('POST', sub).catch(() => {}); // perbarui zona waktu
+    if (sub) { btn.disabled=true; try { await save('POST', sub); show(true); } catch(e) { say('Langganan perangkat ada, tetapi pendaftaran server belum terkonfirmasi. Matikan dan aktifkan kembali.'); } finally { btn.disabled=false; } }
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       try {
