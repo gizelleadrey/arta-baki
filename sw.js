@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev14-webpush-20270101';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-rev15a-wallet-20270102';
 const APP_SHELL = [
   './auth.js',
   './drive.js',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './config.js',
   './categories.js',
   './money.js',
+  './wallet-engine.js',
   './push.js',
   './',
   './index.html',

@@ -1,0 +1,16 @@
+PANDUAN PASANG WEB PUSH
+1. Buat kunci: npx web-push generate-vapid-keys
+   (di HP bisa lewat Termux atau Google Cloud Shell)
+2. Vercel > proyek Arta Baki > Storage/Marketplace > Upstash Redis (gratis) > Connect.
+3. Vercel > Settings > Environment Variables (Production):
+   VAPID_PUBLIC_KEY   = kunci publik
+   VAPID_PRIVATE_KEY  = kunci privat (RAHASIA)
+   VAPID_SUBJECT      = mailto:emailmu
+   CRON_SECRET        = teks acak minimal 16 karakter (RAHASIA)
+4. config.js: isi VAPID_PUBLIC_KEY dengan kunci publik yang sama.
+5. Upload SEMUA file ke GitHub, termasuk folder api, lib, dan package.json. Deploy.
+6. Buka aplikasi > Pengaturan > Aktifkan pengingat harian.
+7. Tes: Vercel > Settings > Cron Jobs > Run pada zonamu (/api/cron/wita).
+
+Jadwal (UTC): WIT 23.00, WITA 00.00, WIB 01.00 = pukul 08.00 setempat.
+Paket Hobby bisa meleset sampai sekitar 1 jam, dan hanya untuk pemakaian non-komersial.

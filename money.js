@@ -48,28 +48,66 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function openSaldo() {
     if (document.getElementById('saldo-pop')) return;
-    const data = app.exportData();
+    const W = window.ArtaWallet;
     const box = document.createElement('div');
     box.id = 'saldo-pop';
     box.className = 'ask-overlay';
-    box.innerHTML = `<form class="ask-box stack-md" style="max-height:90vh; overflow:auto"><h3>Isi saldo awal dompetmu</h3>
-      <div id="wallet-edit-list">${data.wallets.map((w, i) => `<div class="field wallet-edit-row" data-wallet-index="${i}"><label for="saldo-${i}">${esc(w.name)}</label><div class="wallet-edit-controls"><input type="number" id="saldo-${i}" class="input" value="${Number(w.initial) || ''}"><button type="button" class="btn btn-outline btn-sm" data-wallet-rename="${i}">Nama</button><button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${i}">Hapus</button></div></div>`).join('')}</div>
-      <div class="row-wrap"><input id="new-wallet-name" class="input" placeholder="Nama dompet baru" style="flex:1;min-width:0"><button type="button" class="btn btn-outline" id="add-wallet">+ Tambah dompet</button></div>
-      <div class="row-wrap" style="gap:6px">${['BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay'].map(n=>`<button type="button" class="btn btn-soft btn-sm" data-wallet-quick="${n}">+ ${n}</button>`).join('')}</div>
-      <div class="ask-actions"><button type="button" class="btn btn-outline">Lewati</button><button type="submit" class="btn btn-primary">Simpan</button></div></form>`;
-    document.body.appendChild(box);
-    scan();
-    box.querySelector('.ask-actions button').onclick = () => box.remove();
-    const addWallet = name => { name=String(name||'').trim(); if(!name) return; const next=app.exportData(); if(next.wallets.some(w=>w.name.toLowerCase()===name.toLowerCase())) return app.toast('Nama dompet sudah ada'); next.wallets.push({name,initial:0}); if(!next.paymentMethods.some(x=>x.toLowerCase()===name.toLowerCase())) next.paymentMethods.push(name); app.importData(next); box.remove(); openSaldo(); };
-    box.querySelector('#add-wallet').onclick = () => addWallet(box.querySelector('#new-wallet-name').value);
-    box.querySelectorAll('[data-wallet-quick]').forEach(b=>b.onclick=()=>addWallet(b.dataset.walletQuick));
-    box.querySelectorAll('[data-wallet-rename]').forEach(b=>b.onclick=async()=>{const i=Number(b.dataset.walletRename), name=await app.confirm('Ubah nama dompet','Riwayat transaksi ikut memakai nama baru.','Simpan',{value:app.exportData().wallets[i].name}); const next=app.exportData(); if(name&&next.wallets.some((w,j)=>j!==i&&w.name.toLowerCase()===name.toLowerCase())) return app.toast('Nama dompet sudah ada'); if(name){const oldName=next.wallets[i].name; next.wallets[i].name=name.trim(); next.paymentMethods=next.paymentMethods.map(x=>x===oldName?name.trim():x); next.transactions.forEach(t=>{if(t.method===oldName)t.method=name.trim();}); next.transfers.forEach(t=>{if(t.from===oldName)t.from=name.trim();if(t.to===oldName)t.to=name.trim();}); next.debts.forEach(d=>{if(d.wallet===oldName)d.wallet=name.trim();}); app.importData(next);box.remove();openSaldo();}});
-    box.querySelectorAll('[data-wallet-delete]').forEach(b=>b.onclick=async()=>{const i=Number(b.dataset.walletDelete); let next=app.exportData(); if(next.wallets.length<=1)return app.toast('Minimal satu dompet harus tersedia'); if(!(await app.confirm(`Hapus ${next.wallets[i].name}?`,'Riwayat transaksi lama tetap tersimpan.','Hapus',{danger:true})))return; next=app.exportData(); const removed=next.wallets.splice(i,1)[0]; if(removed && next.paymentMethods.length>1) next.paymentMethods=next.paymentMethods.filter(x=>x!==removed.name); app.importData(next);box.remove();openSaldo();});
-    box.querySelector('form').onsubmit = e => {
-      e.preventDefault(); const next = app.exportData();
-      next.wallets.forEach((w, i) => { const input=document.getElementById('saldo-' + i); if(input) w.initial = Number(input.value) || 0; });
-      app.importData(next); box.remove(); app.toast('Saldo awal disimpan');
-    };
+    const drafts = new Map();
+    function readDrafts() {
+      box.querySelectorAll('[data-opening-id]').forEach(input => drafts.set(input.dataset.openingId, input.value));
+    }
+    function render() {
+      const data = app.exportData(), balances = app.walletBalances();
+      box.innerHTML = `<form class="ask-box stack-md" role="dialog" aria-modal="true" aria-label="Kelola dompet" style="max-height:90vh; overflow:auto"><h3>Kelola dompet &amp; saldo awal</h3>
+      <p class="text-muted" style="margin:0">Saldo awal adalah titik awal pencatatan, bukan saldo terkini.</p>
+      <div id="wallet-edit-list">${data.wallets.filter(w=>!w.archived).map(w => `<div class="field wallet-edit-row"><label for="saldo-${esc(w.id)}">${esc(w.name)} · saldo kini Rp${(balances[w.id]||0).toLocaleString('id-ID')}</label><div class="wallet-edit-controls"><input type="number" id="saldo-${esc(w.id)}" data-opening-id="${esc(w.id)}" class="input" value="${esc(drafts.get(w.id) ?? w.initial)}"><button type="button" class="btn btn-outline btn-sm" data-wallet-rename="${esc(w.id)}">Nama</button><button type="button" class="btn btn-danger-outline btn-sm" data-wallet-delete="${esc(w.id)}">Hapus</button></div></div>`).join('') || '<p class="text-muted">Belum ada dompet aktif.</p>'}</div>
+      <div class="row-wrap"><input id="new-wallet-name" maxlength="60" class="input" placeholder="Nama dompet baru" style="flex:1;min-width:0"><button type="button" class="btn btn-outline" id="add-wallet">+ Tambah dompet</button></div>
+      <div class="row-wrap" style="gap:6px">${['Tunai / Cash','BCA','BRI','Mandiri','SeaBank','DANA','GoPay','ShopeePay'].filter(n=>!data.wallets.some(w=>w.name.toLowerCase()===n.toLowerCase())).map(n=>`<button type="button" class="btn btn-soft btn-sm" data-wallet-quick="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+      ${data.wallets.some(w=>w.archived) ? '<details><summary>Dompet diarsipkan</summary>'+data.wallets.filter(w=>w.archived).map(w=>`<div class="row-wrap" style="margin-top:8px"><span>${esc(w.name)} · Rp${(balances[w.id]||0).toLocaleString('id-ID')}${w.recovered?' (riwayat lama, saldo awal belum diketahui)':''}</span><button type="button" class="btn btn-outline btn-sm" data-wallet-restore="${esc(w.id)}">Aktifkan</button></div>`).join('')+'</details>':''}
+      <div class="ask-actions"><button type="button" class="btn btn-outline">Tutup</button><button type="submit" class="btn btn-primary">Simpan saldo awal</button></div></form>`;
+      scan();
+      box.querySelector('.ask-actions button').onclick = () => box.remove();
+      const commit = next => { if (!app.importData(next)) return false; render(); return true; };
+      const addWallet = name => {
+        name=String(name||'').trim(); if(!name || name.length>60) return app.toast('Isi nama dompet (maks. 60 karakter)');
+        readDrafts(); const next=app.exportData();
+        if(next.wallets.some(w=>w.name.toLowerCase()===name.toLowerCase())) return app.toast('Nama sudah ada; periksa juga dompet arsip');
+        next.wallets.push({id:W.newId(),name,initial:0,archived:false});
+        commit(next);
+      };
+      box.querySelector('#add-wallet').onclick = () => addWallet(box.querySelector('#new-wallet-name').value);
+      box.querySelectorAll('[data-wallet-quick]').forEach(b=>b.onclick=()=>addWallet(b.dataset.walletQuick));
+      box.querySelectorAll('[data-wallet-rename]').forEach(b=>b.onclick=async()=>{
+        readDrafts(); const id=b.dataset.walletRename, old=app.exportData().wallets.find(w=>w.id===id); if(!old)return;
+        const value=await app.confirm('Ubah nama dompet','Saldo dan riwayat tetap terhubung. Metode pembayaran tidak ikut diubah.','Simpan',{value:old.name});
+        if(typeof value!=='string')return; const name=value.trim(); if(!name || name.length>60)return app.toast('Nama tidak valid');
+        const next=app.exportData(), w=next.wallets.find(w=>w.id===id); if(!w)return;
+        if(next.wallets.some(x=>x.id!==id && x.name.toLowerCase()===name.toLowerCase()))return app.toast('Nama dompet sudah ada');
+        const previous=w.name; w.name=name;
+        next.transfers.forEach(t=>{if(t.fromId===id)t.from=name;if(t.toId===id)t.to=name;});
+        next.debts.forEach(d=>{if(d.wallet===previous)d.wallet=name;});
+        next.targets.forEach(t=>{if(t.wallet===previous)t.wallet=name;});
+        commit(next);
+      });
+      box.querySelectorAll('[data-wallet-delete]').forEach(b=>b.onclick=async()=>{
+        readDrafts(); const id=b.dataset.walletDelete; let next=app.exportData(); const w=next.wallets.find(w=>w.id===id); if(!w)return;
+        if((app.walletBalances()[id]||0)!==0)return app.toast('Selesaikan atau pindahkan saldo terlebih dahulu');
+        const archive=W.referenced(next,id);
+        if(!(await app.confirm(`${archive?'Arsipkan':'Hapus'} ${w.name}?`,archive?'Riwayat tetap utuh dan dompet dapat diaktifkan kembali.':'Dompet tanpa saldo dan riwayat akan dihapus.','Lanjutkan',{danger:true})))return;
+        next=app.exportData(); const fresh=next.wallets.find(w=>w.id===id); if(!fresh || (app.walletBalances()[id]||0)!==0)return app.toast('Saldo berubah. Coba lagi.');
+        if(W.referenced(next,id)) fresh.archived=true; else next.wallets=next.wallets.filter(w=>w.id!==id);
+        drafts.delete(id); commit(next);
+      });
+      box.querySelectorAll('[data-wallet-restore]').forEach(b=>b.onclick=()=>{
+        readDrafts(); const next=app.exportData(), w=next.wallets.find(w=>w.id===b.dataset.walletRestore); if(w){w.archived=false;commit(next);}
+      });
+      box.querySelector('form').onsubmit = e => {
+        e.preventDefault(); readDrafts(); const next=app.exportData();
+        next.wallets.filter(w=>!w.archived && drafts.has(w.id)).forEach(w=>{w.initial=Number(drafts.get(w.id))||0;});
+        if(app.importData(next)){box.remove();app.toast('Saldo awal disimpan');}
+      };
+    }
+    document.body.appendChild(box); render();
   }
 
   // Tombol Beranda membuka popup di tempat

@@ -17,12 +17,12 @@
   ];
   const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const has = (arr, v) => arr.some(x => x.toLowerCase() === v.toLowerCase());
-  const save = change => { const d = app.exportData(); change(d); app.importData(d); render(); };
+  const save = change => { const d = app.exportData(); change(d); if(app.importData(d)) render(); };
   let bulk = '', picked = new Set();
 
   function apply(name, replace) {
     const tpl = T[name];
-    localStorage.setItem('artabaki_category_template', name);
+    localStorage.setItem(`arta_baki_${localStorage.getItem('artabaki_sub') || 'guest'}_category_template`, name);
     save(d => [['categoriesIncome', list(tpl[0]).concat(PIUTANG_IN)], ['categoriesExpense', list(tpl[1]).concat(PIUTANG_OUT)]].forEach(([k, items]) => {
       d[k] = replace ? items : d[k].concat(items.filter(v => !has(d[k], v)));
     }));
@@ -76,13 +76,13 @@
   function render() {
     const d = app.exportData();
     card.innerHTML = `<h3 style="margin:0 0 12px">Kategori &amp; Metode Bayar</h3>
-      <div class="field"><label for="cat-tpl">Template</label><div class="row-wrap"><select id="cat-tpl" class="select" style="flex:1">${Object.keys(T).map(n => `<option ${((localStorage.getItem('artabaki_category_template') || 'Umum')===n)?'selected':''}>${e(n)}</option>`).join('')}</select><button type="button" class="btn btn-outline" data-act="tpl">Pakai</button></div></div>` +
+      <div class="field"><label for="cat-tpl">Template</label><div class="row-wrap"><select id="cat-tpl" class="select" style="flex:1">${Object.keys(T).map(n => `<option ${((localStorage.getItem(`arta_baki_${localStorage.getItem('artabaki_sub') || 'guest'}_category_template`) || 'Umum')===n)?'selected':''}>${e(n)}</option>`).join('')}</select><button type="button" class="btn btn-outline" data-act="tpl">Pakai</button></div></div>` +
       GROUPS.map(([key, title, tips]) => `<div data-key="${key}" style="margin-top:18px">
         <div class="row-wrap" style="justify-content:space-between"><strong>${title}</strong><button type="button" class="btn btn-sm btn-outline" data-act="bulk">${bulk === key ? 'Selesai' : 'Hapus'}</button></div>
         <div class="row-wrap" style="margin:8px 0">${d[key].map(v => `<button type="button" class="chip-btn" data-act="item" data-v="${e(v)}" aria-pressed="${bulk === key && picked.has(v)}">${LOCKED.includes(v) ? '🔒 ' : bulk === key ? (picked.has(v) ? '☑ ' : '☐ ') : ''}${e(v)}</button>`).join('')}</div>
         ${bulk === key ? `<button type="button" class="btn btn-danger-outline" data-act="drop">Hapus ${picked.size} item</button>` : `<div class="row-wrap"><input type="text" class="input" style="flex:1; min-width:0" maxlength="40" placeholder="Tambah…" aria-label="Tambah ${title}"><button type="button" class="btn btn-outline" data-act="add">Tambah</button></div>
         <div class="row-wrap" style="margin-top:8px">${list(tips).filter(v => !has(d[key], v)).map(v => `<button type="button" class="btn btn-sm btn-soft" data-act="tip" data-v="${e(v)}">+ ${e(v)}</button>`).join('')}</div>`}
-      </div>`).join('') + '<p class="text-muted" style="margin:12px 0 0">Ketuk nama untuk menggantinya. PayLater dan Kartu Kredit tidak memotong saldo dompet; catat pembayaran tagihannya terpisah.</p>';
+      </div>`).join('') + '<p class="text-muted" style="margin:12px 0 0">Ketuk nama untuk menggantinya. Pilih sumber dana di transaksi. Kredit / PayLater dapat dicatat tanpa mengubah saldo kas; catat pembayaran tagihannya terpisah.</p>';
   }
 
   card.addEventListener('click', ev => {

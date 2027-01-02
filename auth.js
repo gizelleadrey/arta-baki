@@ -134,9 +134,8 @@
     const p = await api('https://www.googleapis.com/oauth2/v3/userinfo');
     const file = driveGranted ? await findOrCreate() : { id: '', isNew: false };
     const k = n => `arta_baki_${p.sub}_${n}`;
-    // Data lama di HP ini diwariskan ke akun pertama yang masuk
-    const old = get('artabaki_data_v1');
-    if (old && !get(k('data'))) { localStorage.setItem(k('data'), old); localStorage.removeItem('artabaki_data_v1'); }
+    // Rev15A: data lama tanpa identitas tidak boleh otomatis diberikan ke akun baru.
+    // Tetap simpan key lama agar pemilik dapat memulihkan sendiri melalui backup JSON.
     localStorage.setItem(k('profile'), JSON.stringify({ name: p.name, email: p.email, picture: p.picture }));
     if (file.id) localStorage.setItem(k('file'), file.id);
     else localStorage.removeItem(k('file'));
@@ -235,6 +234,8 @@
 
   async function save() {
     if (!driveGranted) throw new Error('Izin Drive belum aktif. Ketuk Berikan Izin Drive.');
+    const account = await api('https://www.googleapis.com/oauth2/v3/userinfo');
+    if (account.sub !== sub) throw new Error('Akun Google berbeda. Gunakan Ganti Akun sebelum sinkronisasi.');
     const data = app.exportData(), id = (await findOrCreate()).id;
     await ensureSheetLayout(id);
     const remote = await readStamp(id);
@@ -259,13 +260,15 @@
 
   async function load() {
     if (!driveGranted) throw new Error('Izin Drive belum aktif. Ketuk Berikan Izin Drive.');
+    const account = await api('https://www.googleapis.com/oauth2/v3/userinfo');
+    if (account.sub !== sub) throw new Error('Akun Google berbeda. Gunakan Ganti Akun sebelum sinkronisasi.');
     const id = (await findOrCreate()).id;
     const r = await api(`${SHEETS}/${id}/values/Data!A:A`);
     if (!r.values) return status('Belum ada data di Drive.');
     const data = JSON.parse(r.values.map(v => v[0]).join(''));
     const stamp = await readStamp(id);
     if (!(await app.confirm('Ambil dari Drive?', `Data di HP ini akan diganti dengan ${summary(data)} dari Drive.`, 'Ambil'))) return status(when());
-    app.importData(data);
+    if (!app.importData(data)) throw new Error('Data gagal disimpan secara lokal');
     localStorage.setItem(key('stamp'), stamp);
     localStorage.setItem(key('onboard'), '1');
     status(when());
