@@ -8,5 +8,6 @@ window.ARTA_BAKI_CONFIG = {
   GOOGLE_CLIENT_ID: '888117974673-slmffjti4abjb81gm8nqja9999c2gkon.apps.googleusercontent.com',
   GOOGLE_SCOPES: 'openid email profile https://www.googleapis.com/auth/drive.file',
   SPREADSHEET_NAME: 'Arta Baki - Data Keuangan',
-  SPREADSHEET_APP_TAG: 'arta-baki'
+  SPREADSHEET_APP_TAG: 'arta-baki',
+  VAPID_PUBLIC_KEY: '' // isi dengan kunci PUBLIK VAPID
 };

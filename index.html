@@ -2551,7 +2551,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
           <p class="text-muted reminder-note">Pengingat berjalan saat aplikasi dibuka atau aktif di HP.</p>
           <div class="reminder-section webpush-section">
             <h3>Web Push</h3>
-            <p class="text-muted">Notifikasi saat aplikasi tertutup belum tersedia. Web Push menunggu konfigurasi server selesai.</p>
+            <p class="text-muted">Notifikasi saat aplikasi tertutup belum tersedia.</p>
             <button type="button" class="btn btn-outline" id="btn-webpush-setup" disabled aria-disabled="true">Daftarkan Web Push · Belum tersedia</button>
           </div>
         </article>
@@ -5840,7 +5840,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         for(const d of due) await send('due-'+d.id+'-'+day,'Pengingat Utang & Piutang',`${d.name} · ${d.jenis==='utang'?'Utang':'Piutang'} · ${formatRupiah(Math.max(0,Number(d.amount||0)-Number(d.paid||0)))} · jatuh tempo ${formatDateID(d.dueDate)}`,{type:'debt',targetId:d.id,notificationId:'due-'+d.id+'-'+day});
       }
       if(document.getElementById('remind-order').checked){
-        for(const o of (state.onlineOrders||[])){if(o.status==='Diterima'||!o.eta)continue;const late=Math.floor((new Date()-new Date(o.eta+'T23:59:59'))/86400000);if(late>=0)await send('order-'+o.id+'-'+day,'Pesanan belum diterima',`${o.item||o.platform} · melewati estimasi ${late} hari`);}
+        for(const o of (state.onlineOrders||[])){if(o.status==='Diterima'||!o.eta)continue;const late=Math.round((new Date(todayISO()+'T00:00:00')-new Date(o.eta+'T00:00:00'))/86400000);if(late>=0)await send('order-'+o.id+'-'+day,'Pesanan belum diterima',`${o.item||o.platform} · ${late === 0 ? 'estimasi tiba hari ini' : `melewati estimasi ${late} hari`}`);}
       }
       if(document.getElementById('remind-budget').checked){
         const month=day.slice(0,7),spent=(state.transactions||[]).filter(t=>t.type==='Pengeluaran'&&t.status==='Lunas'&&String(t.date).startsWith(month)).reduce((a,t)=>a+Number(t.amount||0),0),limit=Number(state.spendingLimit)||0;
@@ -5887,7 +5887,7 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
         dueDate:d.dueDate, sortDate:d.dueDate
       });
     });
-    (state.onlineOrders || []).forEach(o => { if (document.getElementById('remind-order')?.checked && o.status !== 'Diterima' && o.eta) { const days = Math.floor((now - new Date(o.eta+'T23:59:59'))/86400000); if(days>=0) items.push({id:`order-${o.id}-${todayISO()}`,title:'Pesanan belum diterima',body:`${o.item || o.platform} · melewati estimasi ${days} hari`,view:'belanja',targetType:'order',targetId:o.id,sortDate:o.eta}); } });
+    (state.onlineOrders || []).forEach(o => { if (document.getElementById('remind-order')?.checked && o.status !== 'Diterima' && o.eta) { const days = Math.round((new Date(todayISO()+'T00:00:00')-new Date(o.eta+'T00:00:00'))/86400000); if(days>=0) items.push({id:`order-${o.id}-${todayISO()}`,title:'Pesanan belum diterima',body:`${o.item || o.platform} · ${days === 0 ? 'estimasi tiba hari ini' : `melewati estimasi ${days} hari`}`,view:'belanja',targetType:'order',targetId:o.id,sortDate:o.eta}); } });
     const month = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
     const spent = (state.transactions || []).filter(t=>t.type==='Pengeluaran'&&t.status==='Lunas'&&String(t.date).startsWith(month)).reduce((a,t)=>a+Number(t.amount||0),0);
     const limit = Number(state.spendingLimit)||0;
@@ -6518,5 +6518,6 @@ body.fab-away .fab-add { transform: translateY(140%); opacity: 0; pointer-events
 <script src="./categories.js"></script>
 <script src="./money.js"></script>
 <div class="notification-sheet" id="notification-sheet" role="dialog" aria-modal="true" aria-label="Notifikasi"><div class="notification-sheet-inner"><div class="row-between"><h2 style="margin:0">Notifikasi</h2><button type="button" class="btn btn-outline btn-sm" id="notification-close">×</button></div><div id="notification-list" style="margin-top:12px"></div><div class="row-wrap" style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" id="notification-read-all">Tandai semua dibaca</button></div></div></div>
+<script src="./push.js" defer></script>
 </body>
 </html>

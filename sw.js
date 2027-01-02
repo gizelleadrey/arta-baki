@@ -1,5 +1,5 @@
 /* Service Worker — Arta Baki (PWA Offline-First) */
-const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev12-proporsi-20270101';
+const CACHE_NAME = 'artabaki-cache-v1.0.0-stage2-rev14-webpush-20270101';
 const APP_SHELL = [
   './auth.js',
   './drive.js',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './config.js',
   './categories.js',
   './money.js',
+  './push.js',
   './',
   './index.html',
   './manifest.json',
@@ -141,5 +142,13 @@ self.addEventListener('notificationclick', event => {
     const client = clients.find(c => 'focus' in c);
     if (client) { await client.focus(); client.postMessage({type:'ARTA_BAKI_OPEN_NOTIFICATION', payload:data}); return; }
     return self.clients.openWindow(targetUrl);
+  }));
+});
+
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data.json(); } catch (e) {}
+  event.waitUntil(self.registration.showNotification(d.title || 'Arta Baki', {
+    body: d.body || 'Ada pengingat untukmu.', icon: './icons/icon-192.png', badge: './icons/icon-monochrome-192.png', tag: 'arta-baki-harian'
   }));
 });

@@ -44,5 +44,19 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/wit",
+      "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/cron/wita",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/wib",
+      "schedule": "0 1 * * *"
+    }
   ]
 }
