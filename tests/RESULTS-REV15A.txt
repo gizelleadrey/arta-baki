@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: akun baru hanya tunai nol, tanpa data pribadi/finansial
+ok 1 - akun baru hanya tunai nol, tanpa data pribadi/finansial
+  ---
+  duration_ms: 2.223544
+  type: 'test'
+  ...
+# Subtest: akun baru adalah salinan independen
+ok 2 - akun baru adalah salinan independen
+  ---
+  duration_ms: 0.270012
+  type: 'test'
+  ...
+# Subtest: dompet khusus BCA/DANA tidak masuk bucket generik
+ok 3 - dompet khusus BCA/DANA tidak masuk bucket generik
+  ---
+  duration_ms: 1.728738
+  type: 'test'
+  ...
+# Subtest: QRIS dapat menggunakan dua sumber dana berbeda
+ok 4 - QRIS dapat menggunakan dua sumber dana berbeda
+  ---
+  duration_ms: 0.546401
+  type: 'test'
+  ...
+# Subtest: transaksi terencana dan nonkas tidak mengurangi saldo
+ok 5 - transaksi terencana dan nonkas tidak mengurangi saldo
+  ---
+  duration_ms: 0.652399
+  type: 'test'
+  ...
+# Subtest: pemasukan menambah saldo yang tepat
+ok 6 - pemasukan menambah saldo yang tepat
+  ---
+  duration_ms: 0.283672
+  type: 'test'
+  ...
+# Subtest: rename dompet dan metode tidak mengubah relasi
+ok 7 - rename dompet dan metode tidak mengubah relasi
+  ---
+  duration_ms: 0.981067
+  type: 'test'
+  ...
+# Subtest: transaksi lama ambigu tetap tercatat tanpa menebak dompet
+ok 8 - transaksi lama ambigu tetap tercatat tanpa menebak dompet
+  ---
+  duration_ms: 4.823135
+  type: 'test'
+  ...
+# Subtest: migrasi berulang idempotent, backup JSON roundtrip mempertahankan ID
+ok 9 - migrasi berulang idempotent, backup JSON roundtrip mempertahankan ID
+  ---
+  duration_ms: 0.818146
+  type: 'test'
+  ...
+# Subtest: transfer memakai dua ID dan menjaga total saldo setelah rename
+ok 10 - transfer memakai dua ID dan menjaga total saldo setelah rename
+  ---
+  duration_ms: 0.635955
+  type: 'test'
+  ...
+# Subtest: transfer historis ke dompet terhapus mempertahankan kedua sisi
+ok 11 - transfer historis ke dompet terhapus mempertahankan kedua sisi
+  ---
+  duration_ms: 0.54519
+  type: 'test'
+  ...
+# Subtest: arsip tetap menjaga saldo dan referensi
+ok 12 - arsip tetap menjaga saldo dan referensi
+  ---
+  duration_ms: 0.376289
+  type: 'test'
+  ...
+# Subtest: dompet kosong dan kategori kosong tidak dipopulasi kembali
+ok 13 - dompet kosong dan kategori kosong tidak dipopulasi kembali
+  ---
+  duration_ms: 0.148231
+  type: 'test'
+  ...
+# Subtest: pesanan tertaut mengikuti referensi transaksi
+ok 14 - pesanan tertaut mengikuti referensi transaksi
+  ---
+  duration_ms: 0.362409
+  type: 'test'
+  ...
+# Subtest: nama bebas termasuk prototype keys aman
+ok 15 - nama bebas termasuk prototype keys aman
+  ---
+  duration_ms: 0.1949
+  type: 'test'
+  ...
+# Subtest: referensi ID hilang tidak diam-diam dialokasikan ulang
+ok 16 - referensi ID hilang tidak diam-diam dialokasikan ulang
+  ---
+  duration_ms: 0.146227
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.140061
