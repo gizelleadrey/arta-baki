@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
   for (let i = 0; i < flat.length; i += 100) {
     const jobs = [];
     for (let k = i; k < Math.min(i + 100, flat.length); k += 2) {
-      jobs.push(webpush.sendNotification(JSON.parse(flat[k + 1]), payload, { TTL: 43200 })
+      jobs.push(webpush.sendNotification(JSON.parse(flat[k + 1]), payload, { TTL: 43200, urgency: 'high' })
         .then(() => { sent++; })
         .catch(async e => {
           if (e.statusCode === 404 || e.statusCode === 410) { removed++; await redis('HDEL', `push:${zone}`, flat[k]); }
