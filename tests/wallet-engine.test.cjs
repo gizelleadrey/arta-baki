@@ -1,17 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const W = require('../wallet-engine.js');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-// Execute actual app initialization and normalization functions in isolation.
-const defaultsSource = html.slice(html.indexOf('  function createDefaultData()'),html.indexOf('  let migrationRaw'));
-const sandbox = {W, todayISO:()=> '2027-01-02'};
-vm.createContext(sandbox);
-vm.runInContext(defaultsSource+'\nthis.defaults=createDefaultData;this.normalize=normalizeData;',sandbox);
-const clean = () => JSON.parse(JSON.stringify(sandbox.defaults()));
-const norm = d => JSON.parse(JSON.stringify(sandbox.normalize(d)));
+const D=require('../data-model.js');
+const clean=()=>JSON.parse(JSON.stringify(D.createDefaultData()));
+const norm=d=>JSON.parse(JSON.stringify(D.normalizeData(d)));
 const fixture = () => ({...clean(),wallets:[{name:'BCA',initial:1000000},{name:'DANA',initial:200000}],transactions:[],transfers:[]});
 const tx=(method,amount,type='Pengeluaran',status='Lunas',more={})=>({id:Math.random().toString(),method,amount,type,status,...more});
 const total=d=>Object.values(W.balances(d)).reduce((a,b)=>a+b,0);
