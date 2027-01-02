@@ -7,7 +7,7 @@
   function query(transactions,{q='',year='all',month='all',type='all',status='all',quick='all',sort='date-desc'}={},walletName=()=>'',page=0){
     let income=0,expense=0;const filtered=[];
     for(const t of transactions){
-      if(!matchesPeriod(t,year,month)||(quick==='cod'&&t.status!=='Terencana')||(['Pengeluaran','Pemasukan'].includes(quick)&&t.type!==quick)||(type!=='all'&&t.type!==type)||(status!=='all'&&t.status!==status))continue;
+      if(!matchesPeriod(t,year,month)||(quick==='cod'&&t.status!=='Terencana')||(['Pengeluaran','Pemasukan','Transfer','Pelunasan Kredit'].includes(quick)&&t.type!==quick)||(type!=='all'&&t.type!==type)||(status!=='all'&&t.status!==status))continue;
       if(q&&!`${t.desc} ${t.category} ${t.method} ${walletName(t.walletId)} ${t.note}`.toLowerCase().includes(q.toLowerCase()))continue;
       filtered.push(t);
       if(t.status==='Lunas'){if(t.type==='Pemasukan')income+=t.amount;else if(t.type==='Pengeluaran')expense+=t.amount;}

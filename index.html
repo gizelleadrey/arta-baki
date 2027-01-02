@@ -179,7 +179,7 @@
           <div class="hero-limit-box">
             <div class="hero-limit-row">
               <span>Batas belanja periode ini</span>
-              <span class="tabular money-val" id="hero-limit-text">Rp0 / Rp500.000</span>
+              <span class="tabular money-val" id="hero-limit-text">Belum diatur</span>
             </div>
             <div class="hero-bar-track">
               <div class="hero-bar-fill" id="hero-limit-fill" style="width:0%"></div>
@@ -273,7 +273,7 @@
             <div id="chart-proportion"></div>
           </article>
 
-          <article class="card"><div class="mb-2"><h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Utang &amp; Piutang</h2></div><div class="debt-grid"><button type="button" class="debt-box utang" data-go-debt="utang"><span class="debt-ar" aria-hidden="true">↓</span><span class="debt-txt"><span>Utang</span><strong class="tabular money-val" id="dash-utang-total">Rp0</strong><small id="dash-utang-count"></small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="debt-box piutang" data-go-debt="piutang"><span class="debt-ar" aria-hidden="true">↑</span><span class="debt-txt"><span>Piutang</span><strong class="tabular money-val" id="dash-piutang-total">Rp0</strong><small id="dash-piutang-count"></small></span><span class="chev" aria-hidden="true">›</span></button></div><button type="button" class="btn btn-outline btn-sm" id="btn-dash-controls" style="margin-top:12px"><span aria-hidden="true">⇄</span><span>Atur Kontrol &amp; Batas Bulanan</span><b aria-hidden="true">›</b></button></article>
+          <article class="card"><div class="mb-2"><h2><svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Utang &amp; Piutang</h2></div><div class="debt-grid"><button type="button" class="debt-box utang" data-go-debt="utang"><span class="debt-ar" aria-hidden="true">↓</span><span class="debt-txt"><span>Utang</span><strong class="tabular money-val" id="dash-utang-total">Rp0</strong><small id="dash-utang-count"></small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="debt-box piutang" data-go-debt="piutang"><span class="debt-ar" aria-hidden="true">↑</span><span class="debt-txt"><span>Piutang</span><strong class="tabular money-val" id="dash-piutang-total">Rp0</strong><small id="dash-piutang-count"></small></span><span class="chev" aria-hidden="true">›</span></button></div></article>
         </div>
       </div>
     </section>
@@ -294,6 +294,7 @@
           <button type="button" class="chip-btn" data-tx-quick="cod" aria-pressed="false">Belum Selesai</button>
           <button type="button" class="chip-btn" data-tx-quick="Pengeluaran" aria-pressed="false">Pengeluaran</button>
           <button type="button" class="chip-btn" data-tx-quick="Pemasukan" aria-pressed="false">Pemasukan</button>
+          <button type="button" class="chip-btn" data-tx-quick="Transfer" aria-pressed="false">Transfer</button><button type="button" class="chip-btn" data-tx-quick="Pelunasan Kredit" aria-pressed="false">Pelunasan Kredit</button>
         </div>
 
         <div class="card">
@@ -310,12 +311,12 @@
               <label for="tx-filter-month">Bulan</label>
               <select id="tx-filter-month" class="select" aria-label="Pilih Bulan"></select>
             </div>
-            <div class="field tx-adv tx-gone">
+            <div class="field tx-adv">
               <label for="tx-filter-type">Tipe</label>
               <select id="tx-filter-type" class="select" aria-label="Pilih Tipe">
                 <option value="all">Semua</option>
                 <option value="Pemasukan">Pemasukan</option>
-                <option value="Pengeluaran">Pengeluaran</option>
+                <option value="Pengeluaran">Pengeluaran</option><option value="Transfer">Transfer</option><option value="Pelunasan Kredit">Pelunasan Kredit</option>
               </select>
             </div>
             <div class="field tx-adv tx-wide">
@@ -748,6 +749,7 @@
 <script src="./account-state.js"></script>
 <script src="./transaction-engine.js"></script>
 <script src="./data-model.js"></script>
+<script src="./ledger-extra.js"></script>
 <script src="./app.js"></script>
 <script src="./auth.js?v=17"></script>
 <script src="./categories.js"></script>

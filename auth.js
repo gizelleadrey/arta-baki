@@ -290,15 +290,15 @@
     const refs = [['Saldo Awal Dompet','Nominal'], ...data.wallets.map(w=>[w.name,w.initial]), [''], ['Kategori Pengeluaran'], ...data.categoriesExpense.map(v=>[v]), [''], ['Kategori Pemasukan'], ...data.categoriesIncome.map(v=>[v]), [''], ['Metode Bayar'], ...data.paymentMethods.map(v=>[v])];
     const rows = Array.from({length:Math.max(chunks.length,refs.length)},(_,i)=>[chunks[i]??null,i===0?stamp:null,null,...(refs[i]||[])]);
     const inc=data.transactions.filter(t=>t.type==='Pemasukan'&&t.status==='Lunas'&&t.walletId!==null).reduce((a,t)=>a+t.amount,0);
-    const exp=data.transactions.filter(t=>t.type==='Pengeluaran'&&t.status==='Lunas'&&t.walletId!==null).reduce((a,t)=>a+t.amount,0);
+    const exp=data.transactions.filter(t=>['Pengeluaran','Pelunasan Kredit'].includes(t.type)&&t.status==='Lunas'&&t.walletId!==null).reduce((a,t)=>a+t.amount,0);
     const initial=data.wallets.reduce((a,w)=>a+w.initial,0);
     const balance=Object.values(window.ArtaWallet.balances(data)).reduce((a,v)=>a+v,0);
     return {
-      'Transaksi':[['Tanggal','Tipe','Kategori','Deskripsi','Metode','Nominal','Status'],...data.transactions.map(t=>[t.date,t.type,t.category,t.desc,t.method,t.amount,t.status])],
+      'Transaksi':[['Tanggal','Tipe','Kategori','Deskripsi','Metode','Nominal','Status'],...window.ArtaLedger.rows(data).map(t=>[t.date,t.type,t.category,t.transfer&&t.note?t.desc+' · '+t.note:t.desc,t.method,t.amount,t.status])],
       'Utang & Piutang':[['ID','Jenis','Nama Pihak','Tanggal','Jatuh Tempo','Nominal','Terbayar','Sisa','Status','Dompet','Catatan'],...data.debts.map(d=>[d.id,d.jenis,d.name,d.date,d.dueDate||'',d.amount,d.paid,Math.max(0,d.amount-d.paid),d.lunas?'Lunas':'Aktif',d.wallet||'',d.desc])],
       'Belanja':[['Platform','Tanggal','Barang','Total','Status'],...data.onlineOrders.map(o=>[o.platform,o.date,o.item,o.total,o.status])],
       'Data':rows,
-      'Ringkasan':[['ARTA BAKI — Ringkasan Keuangan'],['Terakhir disimpan',stamp],['Indikator','Nominal','Keterangan'],['Total Saldo Awal',initial,'Rupiah'],['Total Pemasukan (kas lunas)',inc,'Rupiah'],['Total Pengeluaran (kas lunas)',exp,'Rupiah'],['Saldo Saat Ini',balance,'Rupiah'],['Total Piutang Aktif',data.debts.filter(d=>d.jenis==='piutang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Total Utang Aktif',data.debts.filter(d=>d.jenis==='utang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Pesanan Aktif',data.onlineOrders.filter(o=>o.status!=='Diterima').length,'Pesanan']]
+      'Ringkasan':[['ARTA BAKI — Ringkasan Keuangan'],['Terakhir disimpan',stamp],['Indikator','Nominal','Keterangan'],['Total Saldo Awal',initial,'Rupiah'],['Total Pemasukan (kas lunas)',inc,'Rupiah'],['Total Keluar Kas (termasuk pelunasan kredit)',exp,'Rupiah'],['Saldo Saat Ini',balance,'Rupiah'],['Total Piutang Aktif',data.debts.filter(d=>d.jenis==='piutang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Total Utang Aktif',data.debts.filter(d=>d.jenis==='utang'&&!d.lunas).reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0),'Rupiah'],['Pesanan Aktif',data.onlineOrders.filter(o=>o.status!=='Diterima').length,'Pesanan'],['Pengeluaran (termasuk pembelian kredit, tanpa pelunasan)',data.transactions.filter(t=>t.type==='Pengeluaran'&&t.status==='Lunas').reduce((a,t)=>a+t.amount,0),'Rupiah'],['Pelunasan Kredit',data.transactions.filter(t=>t.type==='Pelunasan Kredit').reduce((a,t)=>a+t.amount,0),'Rupiah']]
     };
   }
   function rememberRemote(stamp,hash,localHash) {

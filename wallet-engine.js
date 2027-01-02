@@ -17,7 +17,7 @@
     return hits.length === 1 ? hits[0].id : '';
   }
   function suggest(wallets, method) {
-    if (/paylater|kartu kredit/i.test(method || '')) return null;
+    if (/pay\s*later|kartu\s*kredit|\bkredit\b|credit\s*card/i.test(method || '')) return null;
     return exact(wallets, method);
   }
   function migrate(data) {

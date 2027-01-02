@@ -24,10 +24,10 @@ function validate(raw,{complete=false}={}){
    if(k!=='debtRows'&&(k!=='wallets'||own(o,'id'))){if(typeof o.id!=='string'||!o.id.trim()||seen.has(o.id)||forbidden.has(o.id))fail(k+': ID tidak valid/duplikat');seen.add(o.id);}
    switch(k){
     case 'wallets':text(o,['name'],k);if(!o.name?.trim())fail('Nama dompet kosong');num(o,['initial'],k,['initial']);flag(o,['archived','recovered'],k);break;
-    case 'transactions':text(o,['category','desc','method','note','legacyWalletId','syncStatus'],k);num(o,['amount'],k,['amount']);dates(o,['date'],k,['date']);choice(o,'type',['Pemasukan','Pengeluaran'],k,true);choice(o,'status',['Lunas','Terencana'],k);flag(o,['cek'],k);ref(o,'walletId',k);break;
+    case 'transactions':text(o,['category','desc','method','note','legacyWalletId','syncStatus','creditTxId'],k);flag(o,['credit'],k);num(o,['amount'],k,['amount']);dates(o,['date'],k,['date']);choice(o,'type',['Pemasukan','Pengeluaran','Pelunasan Kredit'],k,true);choice(o,'status',['Lunas','Terencana'],k);flag(o,['cek'],k);ref(o,'walletId',k);break;
     case 'transfers':text(o,['from','to','fromId','toId','note'],k);num(o,['amount'],k,['amount']);dates(o,['date'],k,['date']);ref(o,'fromId',k);ref(o,'toId',k);if(o.fromId&&o.fromId===o.toId)fail('Transfer ke dompet sama');break;
     case 'targets':text(o,['name','note','kind','priority','wallet','freq','icon','color'],k);num(o,['goal','saved'],k,['goal']);if(Number(o.goal)<1)fail('Target harus positif');dates(o,['deadline'],k);break;
-    case 'debts':text(o,['name','desc','wallet','sync'],k);num(o,['amount','paid'],k,['amount']);if(Number(o.paid||0)>Number(o.amount))fail('Pembayaran melebihi utang');dates(o,['date','dueDate'],k,['date']);choice(o,'jenis',['utang','piutang'],k);flag(o,['lunas','autoTransaction'],k);break;
+    case 'debts':text(o,['name','desc','wallet','sync','creditTxId'],k);num(o,['amount','paid'],k,['amount']);if(Number(o.paid||0)>Number(o.amount))fail('Pembayaran melebihi utang');dates(o,['date','dueDate'],k,['date']);choice(o,'jenis',['utang','piutang'],k);flag(o,['lunas','autoTransaction'],k);break;
     case 'onlineOrders':text(o,['platform','item','courier','resi','method','category','note','txId','sync'],k);num(o,['price','shipping','fee','discount','total'],k,['total']);dates(o,['date','eta','receivedDate'],k,['date']);choice(o,'status',['Diterima','Belum Diterima'],k);choice(o,'scheme',['COD','Non-COD'],k);ref(o,'walletId',k);break;
     case 'pendingDeletes':if(!Number.isInteger(o.rowNumber)||o.rowNumber<2)fail('Baris hapus tidak valid');break;
     case 'debtRows':if(!Number.isInteger(o.row)||o.row<2||typeof o.name!=='string')fail('Baris utang tidak valid');break;
@@ -36,6 +36,9 @@ function validate(raw,{complete=false}={}){
  }
  const bucket=b=>{if(!obj(b))fail('Struktur anggaran tidak valid');for(const v of Object.values(b)){if(!obj(v)||!money(v.amount)||(own(v,'note')&&typeof v.note!=='string'))fail('Nominal anggaran tidak valid');}};
  if(complete||own(raw,'budgets'))bucket(raw.budgets);if(complete||own(raw,'monthlyBudgets')){if(!obj(raw.monthlyBudgets))fail('Anggaran bulanan tidak valid');for(const [k,v] of Object.entries(raw.monthlyBudgets)){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k))fail('Periode anggaran tidak valid');bucket(v);}}
+ if(own(raw,'targetIcons')&&(!Array.isArray(raw.targetIcons)||raw.targetIcons.some(x=>typeof x!=='string'||x.length>40||!x.trim())))fail('Daftar ikon tidak valid');
+ for(const t of raw.transfers||[]){if(own(t,'allocations')){if(!Array.isArray(t.allocations)||!t.allocations.length||new Set(t.allocations.map(a=>a?.targetId)).size!==t.allocations.length||t.allocations.some(a=>!obj(a)||typeof a.targetId!=='string'||!money(a.amount)||Number(a.amount)<=0||!(raw.targets||[]).some(x=>x.id===a.targetId))||t.allocations.reduce((n,a)=>n+Number(a.amount),0)!==Number(t.amount))fail('Alokasi target tidak valid');}}
+ if(own(raw,'spendingLimitRange')&&(!money(raw.spendingLimitRange)||Number(raw.spendingLimitRange)<1))fail('Jangkauan penggaris tidak valid');
  if(own(raw,'spendingLimit')&&!money(raw.spendingLimit))fail('Batas pengeluaran tidak valid');return raw;
 }
 function commit(storage,key,expected,next){if(storage.getItem(key)!==expected)fail('Data di tab lain berubah. Muat ulang aplikasi sebelum melanjutkan.');storage.setItem(key,next);return next;}

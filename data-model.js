@@ -9,6 +9,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
     return {
       appVersion: '3.0-pwa',
       spendingLimit: 0,
+      spendingLimitRange: 5000000,
       limitV2: true,
       wallets: [
         { id: W.CASH_ID, name: 'Tunai / Cash', initial: 0, archived: false }
@@ -26,6 +27,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
       budgets: budgets,
       monthlyBudgets: {},
       targets: [],
+      targetIcons: [],
       debts: [],
       onlineOrders: [],
       debtRows: [],
@@ -40,6 +42,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
       appVersion: '3.0-pwa',
       // 500.000 bawaan versi lama dianggap belum diatur
       spendingLimit: !raw.limitV2 && Number(raw.spendingLimit) === 500000 ? 0 : Math.max(0, Number(raw.spendingLimit) || 0),
+      spendingLimitRange: Number.isSafeInteger(Number(raw.spendingLimitRange))&&Number(raw.spendingLimitRange)>0?Number(raw.spendingLimitRange):5000000,
       limitV2: true,
       wallets: Array.isArray(raw.wallets)
         ? raw.wallets.filter(w => w && typeof w === 'object').map(w => ({ id: w.id, name: String(w.name || '').trim(), initial: Number(w.initial) || 0, archived: Boolean(w.archived), recovered: Boolean(w.recovered) })).filter(w => w.name)
@@ -50,7 +53,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
         from: String(tr.from || 'Tunai / Cash'), fromId: tr.fromId, toId: tr.toId,
         to: String(tr.to || 'Rekening Bank'),
         amount: Math.max(0, Math.round(Number(tr.amount) || 0)),
-        note: String(tr.note || '')
+        note: String(tr.note || ''), ...(Array.isArray(tr.allocations)?{allocations:tr.allocations.map(a=>({targetId:String(a.targetId),amount:Number(a.amount)}))}:{})
       })) : [],
       categoriesExpense: Array.isArray(raw.categoriesExpense) ? [...new Set(raw.categoriesExpense.map(String).map(x => x.trim()).filter(Boolean))] : [...new Set([
         ...(Array.isArray(raw.transactions) ? raw.transactions.filter(t => t && t.type === 'Pengeluaran').map(t => String(t.category || '').trim()) : []),
@@ -65,7 +68,8 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
         const item = {
           id: String(t.id || ('tx-' + (i + 1) + '-' + Date.now())),
           date: String(t.date || todayISO()),
-          type: t.type === 'Pemasukan' ? 'Pemasukan' : 'Pengeluaran',
+          type: ['Pemasukan','Pelunasan Kredit'].includes(t.type)?t.type:'Pengeluaran',
+          ...(typeof t.credit==='boolean'?{credit:t.credit}:{}), ...(typeof t.creditTxId==='string'?{creditTxId:t.creditTxId}:{}),
           category: String(t.category || 'Pengeluaran Lainnya'),
           desc: String(t.desc || ''),
           method: String(t.method ?? ''),
@@ -110,6 +114,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
         [todayISO().slice(0, 7)]: Object.fromEntries(Object.entries(raw.budgets || {}).filter(([, v]) => v && Number(v.amount) > 0))
       },
       budgets: (raw.budgets && typeof raw.budgets === 'object') ? { ...raw.budgets } : {},
+      targetIcons: Array.isArray(raw.targetIcons)?[...new Set(raw.targetIcons.filter(x=>typeof x==='string'&&x.length<=40))]:[],
       targets: Array.isArray(raw.targets) ? raw.targets.map((tg, i) => ({
         id: String(tg.id || ('tg-' + (i + 1))),
         name: String(tg.name || 'Target'),
@@ -137,6 +142,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
         const paid = Math.max(0, Math.round(Number(db.paid) || 0));
         return {
           id: String(db.id || ('d-' + (i + 1))),
+          ...(typeof db.creditTxId==='string'?{creditTxId:db.creditTxId}:{}),
           rowNumber: Number(db.rowNumber) || 0,
           sync: String(db.sync || ''),
           name: String(db.name || ''),
