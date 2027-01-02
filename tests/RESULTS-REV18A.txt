@@ -1,0 +1,24 @@
+Rev18A — hasil pengujian aktual
+Node unit tests: 49 lulus, 0 gagal (37 regresi + 12 tambahan).
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 576.26757
+
+DOM Chromium Rev18A (data sintetis):
+wallet full-width, aligned actions, 25m spending limit, duplicate control removed OK
+transfer both balances and transaction projection OK
+inline method, credit purchase and repayment OK
+funded split, zero initial amount, priority colors and custom icon OK
+inline wallet, allocation reversal, credit order forced linkage OK
+about layout 8 checks OK; no uncaught JS errors
+
+DOM Chromium Rev18 regression: validation/draft, keyboard, transaction save, rollback retry, 48 halaman + 8 formulir tanpa overflow horizontal. Lulus sebelum penyempurnaan akhir minor.
+Sintaks semua JavaScript dan JSON: lulus.
+Integrasi Google, perangkat nyata, PWA live, Web Push: belum diuji.
