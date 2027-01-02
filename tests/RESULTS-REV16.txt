@@ -1,0 +1,197 @@
+
+> test
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: complete modern and empty state accepted
+ok 1 - complete modern and empty state accepted
+  ---
+  duration_ms: 4.814039
+  type: 'test'
+  ...
+# Subtest: legacy transactions-only allowed
+ok 2 - legacy transactions-only allowed
+  ---
+  duration_ms: 0.405502
+  type: 'test'
+  ...
+# Subtest: invalid dates, leap years, injection
+ok 3 - invalid dates, leap years, injection
+  ---
+  duration_ms: 0.84157
+  type: 'test'
+  ...
+# Subtest: invalid amounts rejected
+ok 4 - invalid amounts rejected
+  ---
+  duration_ms: 3.79141
+  type: 'test'
+  ...
+# Subtest: duplicate IDs, absent wallet, unknown status rejected
+ok 5 - duplicate IDs, absent wallet, unknown status rejected
+  ---
+  duration_ms: 0.503588
+  type: 'test'
+  ...
+# Subtest: prototype pollution and inherited names rejected
+ok 6 - prototype pollution and inherited names rejected
+  ---
+  duration_ms: 0.282419
+  type: 'test'
+  ...
+# Subtest: malformed nested module rejected
+ok 7 - malformed nested module rejected
+  ---
+  duration_ms: 4.347837
+  type: 'test'
+  ...
+# Subtest: successful commit and stale tab check
+ok 8 - successful commit and stale tab check
+  ---
+  duration_ms: 0.300246
+  type: 'test'
+  ...
+# Subtest: quota failure preserves old persisted value
+ok 9 - quota failure preserves old persisted value
+  ---
+  duration_ms: 2.978723
+  type: 'test'
+  ...
+# Subtest: Sheets one batch clears stale values and writes literal strings, expands grid
+ok 10 - Sheets one batch clears stale values and writes literal strings, expands grid
+  ---
+  duration_ms: 1.642479
+  type: 'test'
+  ...
+# Subtest: conflict check blocks remote overwrite
+ok 11 - conflict check blocks remote overwrite
+  ---
+  duration_ms: 0.255921
+  type: 'test'
+  ...
+# Subtest: valid subscription P-256 and zone
+ok 12 - valid subscription P-256 and zone
+  ---
+  duration_ms: 3.72395
+  type: 'test'
+  ...
+# Subtest: invalid hosts, protocols, port, credentials and fragments rejected
+ok 13 - invalid hosts, protocols, port, credentials and fragments rejected
+  ---
+  duration_ms: 0.945865
+  type: 'test'
+  ...
+# Subtest: invalid push keys rejected
+ok 14 - invalid push keys rejected
+  ---
+  duration_ms: 2.478441
+  type: 'test'
+  ...
+# Subtest: akun baru hanya tunai nol, tanpa data pribadi/finansial
+ok 15 - akun baru hanya tunai nol, tanpa data pribadi/finansial
+  ---
+  duration_ms: 3.904588
+  type: 'test'
+  ...
+# Subtest: akun baru adalah salinan independen
+ok 16 - akun baru adalah salinan independen
+  ---
+  duration_ms: 0.355548
+  type: 'test'
+  ...
+# Subtest: dompet khusus BCA/DANA tidak masuk bucket generik
+ok 17 - dompet khusus BCA/DANA tidak masuk bucket generik
+  ---
+  duration_ms: 2.445962
+  type: 'test'
+  ...
+# Subtest: QRIS dapat menggunakan dua sumber dana berbeda
+ok 18 - QRIS dapat menggunakan dua sumber dana berbeda
+  ---
+  duration_ms: 0.618518
+  type: 'test'
+  ...
+# Subtest: transaksi terencana dan nonkas tidak mengurangi saldo
+ok 19 - transaksi terencana dan nonkas tidak mengurangi saldo
+  ---
+  duration_ms: 1.550222
+  type: 'test'
+  ...
+# Subtest: pemasukan menambah saldo yang tepat
+ok 20 - pemasukan menambah saldo yang tepat
+  ---
+  duration_ms: 0.476187
+  type: 'test'
+  ...
+# Subtest: rename dompet dan metode tidak mengubah relasi
+ok 21 - rename dompet dan metode tidak mengubah relasi
+  ---
+  duration_ms: 0.596666
+  type: 'test'
+  ...
+# Subtest: transaksi lama ambigu tetap tercatat tanpa menebak dompet
+ok 22 - transaksi lama ambigu tetap tercatat tanpa menebak dompet
+  ---
+  duration_ms: 7.01011
+  type: 'test'
+  ...
+# Subtest: migrasi berulang idempotent, backup JSON roundtrip mempertahankan ID
+ok 23 - migrasi berulang idempotent, backup JSON roundtrip mempertahankan ID
+  ---
+  duration_ms: 1.859261
+  type: 'test'
+  ...
+# Subtest: transfer memakai dua ID dan menjaga total saldo setelah rename
+ok 24 - transfer memakai dua ID dan menjaga total saldo setelah rename
+  ---
+  duration_ms: 0.735662
+  type: 'test'
+  ...
+# Subtest: transfer historis ke dompet terhapus mempertahankan kedua sisi
+ok 25 - transfer historis ke dompet terhapus mempertahankan kedua sisi
+  ---
+  duration_ms: 0.692468
+  type: 'test'
+  ...
+# Subtest: arsip tetap menjaga saldo dan referensi
+ok 26 - arsip tetap menjaga saldo dan referensi
+  ---
+  duration_ms: 0.414235
+  type: 'test'
+  ...
+# Subtest: dompet kosong dan kategori kosong tidak dipopulasi kembali
+ok 27 - dompet kosong dan kategori kosong tidak dipopulasi kembali
+  ---
+  duration_ms: 1.783048
+  type: 'test'
+  ...
+# Subtest: pesanan tertaut mengikuti referensi transaksi
+ok 28 - pesanan tertaut mengikuti referensi transaksi
+  ---
+  duration_ms: 0.556467
+  type: 'test'
+  ...
+# Subtest: nama bebas termasuk prototype keys aman
+ok 29 - nama bebas termasuk prototype keys aman
+  ---
+  duration_ms: 0.230092
+  type: 'test'
+  ...
+# Subtest: referensi ID hilang tidak diam-diam dialokasikan ulang
+ok 30 - referensi ID hilang tidak diam-diam dialokasikan ulang
+  ---
+  duration_ms: 0.224133
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 267.811594
+
+Static verification: JS syntax, JSON parse, CSP hashes, config baseline equality PASS.
+Browser smoke: BLOCKED (ERR_BLOCKED_BY_ADMINISTRATOR). Live Google/Redis/Web Push not tested.
